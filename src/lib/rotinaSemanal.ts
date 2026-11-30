@@ -83,6 +83,7 @@ export function normalizarCheckout(c: any): CheckoutV2 {
     kpis_resposta: Array.isArray(c?.kpis_resposta) ? c.kpis_resposta.map((k: any) => ({ ...respostaVazia(k.indicador_id), ...k, responsavel: normalizarResponsavel(k.responsavel), vinculos: normalizarVinculos(k.vinculos) })) : [],
     envio_token: c?.envio_token, primeiro_envio_em: c?.primeiro_envio_em,
     ...(c?.completude ? { completude: c.completude } : {}),
+    ...(Array.isArray(c?.farol_justificativas) ? { farol_justificativas: c.farol_justificativas } : {}),
     atas: Array.isArray(c?.atas) ? c.atas.filter((a: any) => a?.gov_acao_id).map((a: any) => ({ gov_acao_id: a.gov_acao_id, titulo: a.titulo ?? "", status: a.status ?? "", comentario: a.comentario ?? "" })) : [],
   };
 }

@@ -3,6 +3,7 @@ import {
   alternar, confirmarNoAlvo, kpisDaCadeira, montarRetrato, normalizarCheckin, normalizarCheckout, pendenciasCheckin, pendenciasCheckout,
   periodoSemana, prioridadesHerdadas, responsavelOk, semEmail, idadeSemanas, riscoAberto, respostaVazia,
 } from "@/lib/rotinaSemanal";
+import { mesclarJustificativas } from "@/features/metas/lib/guiaSemanal";
 
 const ind = (id: string, origem: string, cadeira = "A", extra: any = {}) => ({ id, origem, cadeira_id: cadeira, status: "ativo", parent_id: null, peso: 1, ...extra });
 const faixas = [{ nome: "Crítico", min: 0 }, { nome: "Atenção", min: 70 }, { nome: "No alvo", min: 90 }, { nome: "Superado", min: 110 }];
@@ -67,6 +68,18 @@ describe("Rotina semanal", () => {
     expect(co.kpis).toHaveLength(1);
     expect(co.kpis_resposta).toEqual([]);
     expect(normalizarCheckout(null).entregas).toEqual([]);
+  });
+  it("reabrir o formulário mantém a causa, o impacto e a ação dos indicadores fora da meta", () => {
+    const just = { indicador_id: "a", codigo: "A", nome: "Indicador A", cor: "vermelho" as const, competencia: "2026-11", valor: 8, meta: 10, causa: "causa", impacto: "impacto", acao: "ação" };
+    const rascunho = normalizarCheckout(JSON.parse(JSON.stringify({ ...normalizarCheckout(null), farol_justificativas: [just] })));
+    expect(rascunho.farol_justificativas).toEqual([just]);
+    expect(mesclarJustificativas([{ ...just, valor: 9 }], rascunho.farol_justificativas)[0]).toMatchObject({ valor: 9, causa: "causa", impacto: "impacto", acao: "ação" });
+    const enviado = normalizarCheckout({ farol_justificativas: [just], primeiro_envio_em: "2026-12-04T12:00:00Z" });
+    expect(enviado.farol_justificativas).toEqual([just]);
+  });
+  it("registro sem justificativas (formulário anterior) continua sem o campo", () => {
+    expect("farol_justificativas" in normalizarCheckout({ entregas: [] })).toBe(false);
+    expect("farol_justificativas" in normalizarCheckout({ farol_justificativas: "texto" })).toBe(false);
   });
   it("período, idade e reabertura de riscos", () => {
     expect(periodoSemana("2026-10-26")).toBe("Checkout 19/10 a 25/10 · Check-in 26/10 a 30/10/26");
