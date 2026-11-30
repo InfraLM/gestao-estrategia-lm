@@ -58,7 +58,7 @@ export function BlocoFarol({ lista, unidades, onChange, podeEditar, carregando, 
               <p className="text-sm font-medium">{j.codigo} · {j.nome}</p>
               <span className={cn("rounded px-2 py-0.5 text-xs", obrig ? "bg-destructive/15 text-destructive" : "bg-yellow-100 text-yellow-900 dark:bg-yellow-500/20 dark:text-yellow-200")}>{obrig ? "Vermelho · obrigatório" : "Amarelo · opcional"}</span>
             </div>
-            <p className="text-xs text-muted-foreground">{fmtMes(j.competencia)}: realizado {fmtNumero(j.valor, unidades[j.indicador_id] ?? null)} · meta {fmtNumero(j.meta, unidades[j.indicador_id] ?? null)}</p>
+            <p className="text-xs text-muted-foreground">{fmtMes(j.competencia)}: {j.valor == null ? "sem número lançado" : <>realizado {fmtNumero(j.valor, unidades[j.indicador_id] ?? null)}</>} · meta {fmtNumero(j.meta, unidades[j.indicador_id] ?? null)}</p>
             {(["causa", "impacto", "acao"] as const).map((c) => (
               <div key={c} className="space-y-1">
                 <Label htmlFor={`farol-${j.indicador_id}-${c}`}>{c === "causa" ? "Por que ficou fora da meta?" : c === "impacto" ? "Qual o impacto?" : "O que você vai fazer, e até quando?"}{obrig ? " *" : " (opcional)"}</Label>
