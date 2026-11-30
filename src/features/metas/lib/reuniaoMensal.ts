@@ -10,7 +10,7 @@ import { doMapaArvore } from "@/lib/bscRev03";
 import type { CorFarol } from "@/lib/farol";
 import { periodoApontamento, previstoNoMes } from "@/lib/frequenciaApontamento";
 import { addDias } from "@/lib/rotinaSemanal";
-import { MESES_2S26, fmtNum, type Cadeira, type Objetivo } from "@/hooks/useMetasBase";
+import { MESES_2S26, fmtData, fmtNum, type Cadeira, type Objetivo } from "@/hooks/useMetasBase";
 
 export type Analise = { causa: string; impacto: string; acao: string; responsavel: string | null; prazo: string | null; planoExecutado: string | null; enviadoEm: string };
 export type EstadoAnalise = "completa" | "incompleta" | "sem";
@@ -130,3 +130,16 @@ export function faltaPreencher(l: LinhaReuniao[]): { cadeira: string; semNumero:
     semAnalise: g.linhas.filter((x) => x.cor === "vermelho" && x.estado !== "completa").map((x) => x.nome),
   })).filter((g) => g.semNumero.length || g.semAnalise.length);
 }
+
+// ---- Textos usados na tela e no PDF ----
+const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+export const mesPorExtenso = (mes: string) => `${MESES[Number(mes.slice(5)) - 1]}/${mes.slice(0, 4)}`;
+export const fmtDif = (d: number | null) => (d == null ? "" : `${d > 0 ? "+" : ""}${(d * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`);
+export const metaTexto = (l: LinhaReuniao) => (l.meta == null ? "sem meta em número" : `${fmtNum(l.meta)}${l.unidade ? ` ${l.unidade}` : ""}`);
+export const realizadoComDif = (l: LinhaReuniao) => `${l.realizadoTexto}${l.difPct == null ? "" : ` (${fmtDif(l.difPct)})`}`;
+/** Responsável, prazo e "o plano foi executado?", só quando existirem. */
+export const detalhesAcao = (a: Analise | null): string[] => !a ? [] : [
+  a.responsavel && `Responsável: ${a.responsavel}`,
+  a.prazo && `Prazo: ${/^\d{4}-\d\d-\d\d$/.test(a.prazo) ? fmtData(a.prazo) : a.prazo}`,
+  a.planoExecutado && `O plano foi executado? ${a.planoExecutado}`,
+].filter((x): x is string => !!x);

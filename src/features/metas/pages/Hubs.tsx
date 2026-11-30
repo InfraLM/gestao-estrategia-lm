@@ -9,6 +9,8 @@ import MetasLancamento from "@/features/metas/pages/MetasLancamento";
 import MatrizApontamentos from "@/features/metas/pages/MatrizApontamentos";
 import CalendarioApontamento from '@/features/metas/components/CalendarioApontamento';
 import FrequenciasPropostas from '@/features/metas/components/FrequenciasPropostas';
+import ReuniaoMensal from "@/features/metas/pages/ReuniaoMensal";
+import { useModuleAccess } from "@/hooks/useModuleAccess";
 import RegrasFarol from '@/features/metas/components/RegrasFarol';
 
 export function OkrsHub() {
@@ -29,9 +31,12 @@ export function CestaHub() {
 
 export function LancamentosHub() {
   const b = useMetasBase();
+  const access = useModuleAccess();
   const ceo = !!b.minhaCadeira && b.cadeiras.find((c) => c.id === b.minhaCadeira)?.nome.trim().toUpperCase() === "CEO";
   return <AbasPagina abas={[
     { id: "matriz", label: "Matriz de apontamentos", conteudo: <MatrizApontamentos /> },
+    // Só super_admin (Naira e Arthur) até a validação da Naira; Governança e CEO leem os formulários de todas as cadeiras.
+    ...(access.roles.includes("super_admin") && (b.isGovernanca || ceo) ? [{ id: "reuniao", label: "Reunião mensal", conteudo: <ReuniaoMensal /> }] : []),
     { id: "lancar", label: "Lançar mês", conteudo: <MetasLancamento /> },
     { id: "calendario", label: "Calendário de apontamento", conteudo: <><CalendarioApontamento indicadores={b.indicadores.filter(i=>i.status==='ativo'&&!i.parent_id&&(i.origem!=='bsc'||['Estratégico','Tático'].includes((i as {nivel?:string}).nivel??'Tático')))} cadeiras={b.cadeiras.filter(c=>c.ativo)} podeEditar={b.isGovernanca||ceo} reload={b.reload}/><FrequenciasPropostas indicadores={b.indicadores} cadeiras={b.cadeiras.filter(c=>c.ativo)} pode={b.isGovernanca||ceo} reload={b.reload}/></> },
     ...(b.isGovernanca ? [{ id: "farol", label: "Regras do farol", conteudo: <RegrasFarol /> }] : []),

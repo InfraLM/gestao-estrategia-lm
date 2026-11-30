@@ -1,22 +1,9 @@
 /** PDF da Reunião Mensal de Resultados, na mesma ordem da tela. É o registro da edição: os números não são congelados no banco. */
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { fmtData, fmtNum } from "@/hooks/useMetasBase";
-import { agrupar, faltaPreencher, resumoReuniao, type LinhaReuniao } from "@/features/metas/lib/reuniaoMensal";
+import { agrupar, detalhesAcao, faltaPreencher, mesPorExtenso, metaTexto, realizadoComDif as realizado, resumoReuniao, type LinhaReuniao } from "@/features/metas/lib/reuniaoMensal";
 
-const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
-export const mesPorExtenso = (mes: string) => `${MESES[Number(mes.slice(5)) - 1]}/${mes.slice(0, 4)}`;
 export const nomePdfReuniao = (mes: string) => `reuniao-mensal-${mes}.pdf`;
-export const fmtDif = (d: number | null) => (d == null ? "" : `${d > 0 ? "+" : ""}${(d * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`);
-export const metaTexto = (l: LinhaReuniao) => (l.meta == null ? "sem meta em número" : `${fmtNum(l.meta)}${l.unidade ? ` ${l.unidade}` : ""}`);
-const realizado = (l: LinhaReuniao) => `${l.realizadoTexto}${l.difPct == null ? "" : ` (${fmtDif(l.difPct)})`}`;
-
-/** Ação com responsável, prazo e "o plano foi executado?" quando existirem. */
-function acaoTexto(l: LinhaReuniao) {
-  const a = l.analise; if (!a) return "";
-  return [a.acao || "não informado", a.responsavel && `Responsável: ${a.responsavel}`, a.prazo && `Prazo: ${/^\d{4}-\d\d-\d\d$/.test(a.prazo) ? fmtData(a.prazo) : a.prazo}`,
-    a.planoExecutado && `O plano foi executado? ${a.planoExecutado}`].filter(Boolean).join("\n");
-}
 
 export function gerarPdfReuniao({ mes, linhas, por, geradoEm, comprimir = true }: { mes: string; linhas: LinhaReuniao[]; por: "cadeira" | "objetivo"; geradoEm: Date; comprimir?: boolean }): jsPDF {
   const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: comprimir });
@@ -42,7 +29,7 @@ export function gerarPdfReuniao({ mes, linhas, por, geradoEm, comprimir = true }
     titulo(g.titulo);
     for (const l of g.linhas) {
       const corpo = l.estado === "sem" ? [["Análise", "Sem análise"]]
-        : [["Causa", l.analise?.causa || "não informado"], ["Impacto", l.analise?.impacto || "não informado"], ["Ação", acaoTexto(l)]];
+        : [["Causa", l.analise?.causa || "não informado"], ["Impacto", l.analise?.impacto || "não informado"], ["Ação", [l.analise?.acao || "não informado", ...detalhesAcao(l.analise)].join("\n")]];
       const outro = por === "cadeira" ? l.objetivo : l.cadeira;
       espaco(26);
       autoTable(doc, { ...cab, startY: y, rowPageBreak: "auto",
