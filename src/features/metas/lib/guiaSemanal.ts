@@ -77,6 +77,13 @@ export function pendenciasFarol(lista: JustificativaFarol[]): PendenciaLike[] {
     .map((j) => ({ campo: `farol-${j.indicador_id}`, texto: `${j.codigo}: está vermelho; explique causa, impacto e ação.` }));
 }
 
+/** Sem a lista conferida não dá para saber o que é obrigatório: o envio espera carregar, e se falhar pede para recarregar. */
+export function pendenciaListaFarol(carregando: boolean, erro: boolean): PendenciaLike[] {
+  if (carregando) return [{ campo: "farol-lista", texto: "Ainda estamos conferindo seus indicadores. Aguarde alguns segundos." }];
+  if (erro) return [{ campo: "farol-lista", texto: "Não foi possível conferir seus indicadores. Recarregue a página antes de enviar." }];
+  return [];
+}
+
 /** Visual novo só para super_admin (Naira e Arthur) até a validação; "?visual=atual" mostra o de hoje para comparar. */
 export function usaVisualNovo(roles: string[], busca: string): boolean {
   if (new URLSearchParams(busca).get("visual") === "atual") return false;

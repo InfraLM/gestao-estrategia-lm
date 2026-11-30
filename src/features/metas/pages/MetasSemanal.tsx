@@ -50,7 +50,7 @@ import { INICIO_FREQUENCIA, periodoApontamento, resumoFrequencia } from '@/lib/f
 import { TextoResumido, PassosCiclo, BlocoFarol } from '@/features/metas/components/GuiaCicloSemanal';
 import { useFarolDaCadeira } from '@/features/metas/hooks/useFarolDaCadeira';
 import { cn } from '@/lib/utils';
-import { pendenciasPorSecao, rotuloContador, faltaTexto, usaVisualNovo, passosDoCiclo, passoDaSecao, pendenciasPorPasso, mesclarJustificativas, pendenciasFarol, secaoDaPendencia, PASSO_LBL, type PassoCiclo } from '@/features/metas/lib/guiaSemanal';
+import { pendenciasPorSecao, rotuloContador, faltaTexto, usaVisualNovo, passosDoCiclo, passoDaSecao, pendenciasPorPasso, mesclarJustificativas, pendenciasFarol, pendenciaListaFarol, secaoDaPendencia, PASSO_LBL, type PassoCiclo } from '@/features/metas/lib/guiaSemanal';
 
 const db = supabase as any;
 export type Prioridade = PrioridadeV2;
@@ -281,6 +281,7 @@ export default function MetasSemanal() {
     [farolCad.itens, co.primeiro_envio_em, co.kpis_retrato, co.farol_justificativas]);
   const pendIn = pendenciasCheckin(ci);
   const pendOut = [...pendenciasCheckout(co, reaproveitaveis), ...(visualNovo ? pendenciasFarol(justFarol) : []),
+    ...(visualNovo && !co.primeiro_envio_em ? pendenciaListaFarol(farolCad.carregando, farolCad.erro) : []),
     ...impedimentos.filter(r => devidoImpedimento(r, cad, sem) && !respostaCompleta(r.resposta_ciclo)).map(r => ({ campo: `impedimento-${r.id}`, texto: `Impedimento: preencha e salve plano, prazo e status — ${r.descricao}` })),
     ...(erroImpedimentos ? [{campo:"bloco-impedimentos",texto:"Não foi possível carregar os impedimentos recebidos."}] : [])];
 
@@ -471,7 +472,7 @@ export default function MetasSemanal() {
   const respostas = co.kpis_resposta.filter((k) => k.ok != null && retrato.some((r) => r.indicador_id === k.indicador_id));
   const T = <A, B>(atual: A, novo: B) => (visualNovo ? novo : atual);
   const porSecao = pendenciasPorSecao([...pendOut, ...pendIn]);
-  const passos = passosDoCiclo(justFarol.length > 0 || retrato.some((k) => k.desvio_critico));
+  const passos = passosDoCiclo(justFarol.length > 0 || (farolCad.erro && !co.primeiro_envio_em) || retrato.some((k) => k.desvio_critico));
   const passoAtual: PassoCiclo = passos.includes(passo) ? passo : passos[0];
   const idxPasso = passos.indexOf(passoAtual);
   const ve = (p: PassoCiclo) => !visualNovo || passoAtual === p;
