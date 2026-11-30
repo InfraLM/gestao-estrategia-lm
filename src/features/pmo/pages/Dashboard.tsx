@@ -189,12 +189,15 @@ export default function Dashboard() {
 
   const projetosFiltrados = useMemo(
     () => projetos.filter(p => isAll || filterClasses.includes(p.classificacao)),
-    [filterClasses, isAll]
+    [projetos, filterClasses, isAll]
   );
 
   // ===== Backend-powered list (search + sort + pagination) =====
   type SortKey = "codigo" | "nome" | "diretor" | "status" | "wave" | "ice" | "budget";
   const [bSearch, setBSearch] = useState("");
+  // A busca no banco espera a pessoa parar de digitar (antes, uma consulta por tecla).
+  const [bBusca, setBBusca] = useState("");
+  useEffect(() => { const t = setTimeout(() => setBBusca(bSearch), 350); return () => clearTimeout(t); }, [bSearch]);
   const [bStatus, setBStatus] = useState<string>("all");
   const [bWave, setBWave] = useState<string>("all");
   const [bSort, setBSort] = useState<SortKey>("ice");
@@ -205,7 +208,7 @@ export default function Dashboard() {
   const [bTotal, setBTotal] = useState(0);
   const [bLoading, setBLoading] = useState(false);
 
-  useEffect(() => { setBPage(1); }, [bSearch, bStatus, bWave, bSort, bDir, bPageSize, filterClasses, showList]);
+  useEffect(() => { setBPage(1); }, [bBusca, bStatus, bWave, bSort, bDir, bPageSize, filterClasses, showList]);
 
   useEffect(() => {
     if (!showList) return;
@@ -216,8 +219,8 @@ export default function Dashboard() {
       if (!isAll) q = q.in("classificacao", filterClasses as any);
       if (bStatus !== "all") q = q.eq("status", bStatus as any);
       if (bWave !== "all") q = q.eq("wave", bWave as any);
-      if (bSearch.trim()) {
-        const s = bSearch.trim().replace(/[,()]/g, " ");
+      if (bBusca.trim()) {
+        const s = bBusca.trim().replace(/[,()]/g, " ");
         q = q.or(`nome.ilike.%${s}%,codigo.ilike.%${s}%,diretor.ilike.%${s}%`);
       }
       q = q.order(bSort, { ascending: bDir === "asc" });
@@ -231,7 +234,7 @@ export default function Dashboard() {
     };
     run();
     return () => { cancel = true; };
-  }, [showList, isAll, filterClasses, bStatus, bWave, bSearch, bSort, bDir, bPage, bPageSize]);
+  }, [showList, isAll, filterClasses, bStatus, bWave, bBusca, bSort, bDir, bPage, bPageSize]);
 
   const toggleSort = (k: SortKey) => {
     if (bSort === k) setBDir(d => d === "asc" ? "desc" : "asc");
@@ -322,7 +325,7 @@ export default function Dashboard() {
       .filter(p => p.budget > 0 && (isAll || filterClasses.includes(p.classificacao)))
       .slice(0, 8)
       .map(p => ({ nome: p.id, planejado: p.budget, realizado: p.realizado })),
-    [filterClasses, isAll]
+    [projetos, filterClasses, isAll]
   );
 
   // Matriz BC × Andamento — soma das classificações ativas
@@ -373,7 +376,7 @@ export default function Dashboard() {
         classificacao: p.classificacao,
         color: CLASS_COLORS[p.classificacao],
       }));
-  }, [filterClasses, isAll]);
+  }, [projetos, filterClasses, isAll]);
 
   const iceQuadrants = useMemo(() => {
     const q = { quickWin: 0, bigBets: 0, fillIns: 0, evitar: 0 };
