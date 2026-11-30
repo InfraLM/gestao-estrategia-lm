@@ -1,7 +1,7 @@
 /** PDF da Reunião Mensal de Resultados, na mesma ordem da tela. É o registro da edição: os números não são congelados no banco. */
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { agrupar, detalhesAcao, faltaPreencher, mesPorExtenso, metaTexto, realizadoComDif as realizado, resumoReuniao, type LinhaReuniao } from "@/features/metas/lib/reuniaoMensal";
+import { agrupar, detalhesAcao, faltaPreencher, mesPorExtenso, metaTexto, resultadoTexto, resumoReuniao, type LinhaReuniao } from "@/features/metas/lib/reuniaoMensal";
 
 export const nomePdfReuniao = (mes: string) => `reuniao-mensal-${mes}.pdf`;
 
@@ -9,7 +9,7 @@ export function gerarPdfReuniao({ mes, linhas, por, geradoEm, comprimir = true }
   const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: comprimir });
   const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 14;
   let y = M + 2;
-  const depois = () => { y = (doc as any).lastAutoTable.finalY + 5; };
+  const depois = () => { y = (doc as any).lastAutoTable.finalY + 7; };
   const espaco = (mm: number) => { if (y + mm > H - M) { doc.addPage(); y = M + 2; } };
   const titulo = (t: string, tam = 11) => { espaco(22); doc.setFont("helvetica", "bold").setFontSize(tam).setTextColor(30); const q = doc.splitTextToSize(t, W - M * 2); doc.text(q, M, y); y += q.length * (tam * 0.45) + 1; };
 
@@ -33,7 +33,7 @@ export function gerarPdfReuniao({ mes, linhas, por, geradoEm, comprimir = true }
       const outro = por === "cadeira" ? l.objetivo : l.cadeira;
       espaco(26);
       autoTable(doc, { ...cab, startY: y, rowPageBreak: "auto",
-        head: [[{ content: `${l.nome}${l.critico ? " · desvio crítico" : ""}${l.estado === "incompleta" ? " · análise incompleta" : ""}\nMeta ${metaTexto(l)} · Realizado ${realizado(l)} · ${outro}`, colSpan: 2 }]],
+        head: [[{ content: `${l.nome}${l.critico ? " · desvio crítico" : ""}${l.estado === "incompleta" ? " · análise incompleta" : ""}\nMeta ${metaTexto(l)} · ${resultadoTexto(l)} · ${outro}`, colSpan: 2 }]],
         body: corpo, headStyles: { fillColor: [253, 236, 236], textColor: 40 }, columnStyles: { 0: { cellWidth: 22, fontStyle: "bold" } } });
       depois();
     }
@@ -43,7 +43,7 @@ export function gerarPdfReuniao({ mes, linhas, por, geradoEm, comprimir = true }
     if (!ls.length) return;
     titulo(nome, 13);
     autoTable(doc, { ...cab, startY: y, head: [["Indicador", por === "cadeira" ? "Cadeira" : "Objetivo", "Meta", "Realizado"]],
-      body: agrupar(ls, por).flatMap((g) => g.linhas.map((l) => [l.nome, g.titulo, metaTexto(l), realizado(l)])) });
+      body: agrupar(ls, por).flatMap((g) => g.linhas.map((l) => [l.nome, g.titulo, metaTexto(l), resultadoTexto(l).replace(/^realizado /, "")])) });
     depois();
   };
   tabela("Amarelos", linhas.filter((l) => l.cor === "amarelo"));

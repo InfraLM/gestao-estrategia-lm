@@ -36,6 +36,7 @@ export function mesPadrao(hoje = new Date()): string {
 }
 
 const txt = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+const comUnidade = (v: number, u: string | null) => (!u ? fmtNum(v) : u.trim() === "R$" ? `R$ ${fmtNum(v)}` : `${fmtNum(v)} ${u}`);
 const ouNulo = (v: unknown) => txt(v) || null;
 
 export function estadoAnalise(a: Analise | null): EstadoAnalise {
@@ -89,7 +90,7 @@ export function linhasReuniao({ mes, indicadores, cadeiras, objetivos, lancs, me
     }));
     const c = celulas[MESES_2S26.indexOf(mes)];
     const unidade: string | null = i.unidade ?? null;
-    const numero = c.valor == null ? null : `${fmtNum(c.valor)}${unidade ? ` ${unidade}` : ""}`;
+    const numero = c.valor == null ? null : comUnidade(c.valor, unidade);
     const declarado = c.fonte === "declarado" && c.farol ? (c.farol === "verde" ? "declarado na meta" : "declarado fora da meta") : null;
     const realizadoTexto = c.fonte === "entrega" ? (c.status_entrega ? STATUS_ENTREGA_LBL[c.status_entrega] : "sem status de entrega")
       : [numero, declarado].filter(Boolean).join(" · ") || "sem número";
@@ -135,8 +136,9 @@ export function faltaPreencher(l: LinhaReuniao[]): { cadeira: string; semNumero:
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 export const mesPorExtenso = (mes: string) => `${MESES[Number(mes.slice(5)) - 1]}/${mes.slice(0, 4)}`;
 export const fmtDif = (d: number | null) => (d == null ? "" : `${d > 0 ? "+" : ""}${(d * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`);
-export const metaTexto = (l: LinhaReuniao) => (l.meta == null ? "sem meta em número" : `${fmtNum(l.meta)}${l.unidade ? ` ${l.unidade}` : ""}`);
-export const realizadoComDif = (l: LinhaReuniao) => `${l.realizadoTexto}${l.difPct == null ? "" : ` (${fmtDif(l.difPct)})`}`;
+export const metaTexto = (l: LinhaReuniao) => (l.meta == null ? "sem meta em número" : comUnidade(l.meta, l.unidade));
+/** Resultado em palavras: "realizado" só quando há número. */
+export const resultadoTexto = (l: LinhaReuniao) => l.valor == null ? l.realizadoTexto : `realizado ${l.realizadoTexto}${l.difPct == null ? "" : ` (${fmtDif(l.difPct)})`}`;
 /** Responsável, prazo e "o plano foi executado?", só quando existirem. */
 export const detalhesAcao = (a: Analise | null): string[] => !a ? [] : [
   a.responsavel && `Responsável: ${a.responsavel}`,

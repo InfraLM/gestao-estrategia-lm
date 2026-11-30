@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { mesPadrao, analiseDoMes, estadoAnalise, linhasReuniao, resumoReuniao, agrupar, faltaPreencher, type CheckoutEnviado, type LinhaReuniao } from "@/features/metas/lib/reuniaoMensal";
+import { mesPadrao, analiseDoMes, estadoAnalise, linhasReuniao, resumoReuniao, agrupar, faltaPreencher, metaTexto, resultadoTexto, type CheckoutEnviado, type LinhaReuniao } from "@/features/metas/lib/reuniaoMensal";
 import { kpisForaDaMeta } from "@/features/metas/lib/farolDaCadeira";
 import { REGRAS_PADRAO } from "@/features/metas/lib/regrasFarol";
 import { MESES_2S26 } from "@/hooks/useMetasBase";
@@ -101,6 +101,19 @@ describe("linhas da reunião", () => {
 describe("agrupar e falta preencher", () => {
   const linha = (id: string, o: Partial<LinhaReuniao> = {}): LinhaReuniao => ({ id, nome: id, cadeiraId: "c1", cadeira: "Comercial", objetivo: "Crescer", unidade: null, cor: "vermelho", critico: false,
     pendente: false, valor: 1, meta: 2, ating: 0.5, difPct: -0.5, realizadoTexto: "1", analise: null, estado: "sem", ...o });
+  it("texto do resultado: número com distância; sem 'realizado' quando não há número", () => {
+    expect(resultadoTexto(linha("a", { valor: 310, realizadoTexto: "310", difPct: -0.225 }))).toBe("realizado 310 (-22,5%)");
+    expect(resultadoTexto(linha("b", { valor: null, realizadoTexto: "declarado fora da meta", difPct: null }))).toBe("declarado fora da meta");
+    expect(resultadoTexto(linha("c", { valor: null, realizadoTexto: "sem número", difPct: null }))).toBe("sem número");
+    expect(resultadoTexto(linha("d", { valor: null, realizadoTexto: "Atrasada", difPct: null }))).toBe("Atrasada");
+  });
+  it("reais vêm antes do número; as outras unidades, depois", () => {
+    expect(metaTexto(linha("a", { meta: 3940000, unidade: "R$" }))).toBe("R$ 3.940.000");
+    expect(metaTexto(linha("b", { meta: 100, unidade: "%" }))).toBe("100 %");
+    expect(metaTexto(linha("c", { meta: null }))).toBe("sem meta em número");
+    const l = linhasReuniao({ ...base, indicadores: [ind("m", { unidade: "R$" })], lancs: [lanc("m", 310)], metas: [meta("m", 400)] });
+    expect(l[0].realizadoTexto).toBe("R$ 310");
+  });
   it("por objetivo, 'Sem objetivo' vai para o fim; crítico primeiro, depois o mais distante, sem número por último", () => {
     const l = [linha("n", { ating: null }), linha("b", { ating: 0.8 }), linha("c", { ating: 0.3 }), linha("k", { critico: true, ating: 0.6 }), linha("s", { objetivo: "Sem objetivo" }), linha("z", { objetivo: "Zelar" })];
     const g = agrupar(l, "objetivo");

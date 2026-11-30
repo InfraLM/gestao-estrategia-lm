@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MESES_2S26 } from "@/hooks/useMetasBase";
 import { useReuniaoMensal } from "@/features/metas/hooks/useReuniaoMensal";
-import { agrupar, detalhesAcao, faltaPreencher, mesPadrao, mesPorExtenso, metaTexto, realizadoComDif, resumoReuniao, type EstadoAnalise, type LinhaReuniao } from "@/features/metas/lib/reuniaoMensal";
+import { agrupar, detalhesAcao, faltaPreencher, mesPadrao, mesPorExtenso, metaTexto, resultadoTexto, resumoReuniao, type EstadoAnalise, type LinhaReuniao } from "@/features/metas/lib/reuniaoMensal";
 import { cn } from "@/lib/utils";
 
 const ESTADO: Record<EstadoAnalise, { txt: string; cls: string }> = {
@@ -36,7 +36,7 @@ function Vermelho({ l, outro }: { l: LinhaReuniao; outro: string }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="break-words font-medium">{l.nome}</p>
-          <p className="text-sm text-muted-foreground">{`meta ${metaTexto(l)} · realizado ${realizadoComDif(l)}`}</p>
+          <p className="text-sm text-muted-foreground">{`meta ${metaTexto(l)} · ${resultadoTexto(l)}`}</p>
           <p className="text-xs text-muted-foreground">{outro}</p>
         </div>
         <div className="flex flex-wrap gap-1 text-xs">
@@ -66,7 +66,7 @@ const Lista = ({ linhas, por }: { linhas: LinhaReuniao[]; por: "cadeira" | "obje
       <ul className="divide-y text-sm">{g.linhas.map((l) => (
         <li key={l.id} className="flex flex-col gap-0.5 py-1.5 sm:flex-row sm:justify-between sm:gap-4">
           <span className="min-w-0 break-words">{l.nome}</span>
-          <span className="text-muted-foreground sm:text-right">{`meta ${metaTexto(l)} · realizado ${realizadoComDif(l)}`}</span>
+          <span className="text-muted-foreground sm:text-right">{`meta ${metaTexto(l)} · ${resultadoTexto(l)}`}</span>
         </li>))}</ul>
     </div>))}</>
 );
