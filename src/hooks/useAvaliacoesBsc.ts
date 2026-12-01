@@ -7,8 +7,8 @@ import rev02 from "@/data/bscRev02.json";
 import { previstoNoMes } from '@/lib/frequenciaApontamento';
 
 /** Situações numéricas dos checkouts ENVIADOS, só os números (sem o resto do formulário), via função autorizada. */
-export async function carregarSituacoesKpi(): Promise<{ data: CheckoutReg[]; alertas: Set<string> }> {
-  const { data } = await (supabase as any).rpc("rotina_situacoes_kpi_frequencia");
+export async function carregarSituacoesKpi(): Promise<{ data: CheckoutReg[]; alertas: Set<string>; erro: unknown }> {
+  const { data, error } = await (supabase as any).rpc("rotina_situacoes_kpi_frequencia");
   const m = new Map<string, CheckoutReg & { cadeira_id: string }>();
   for (const r of (data ?? []) as any[]) {
     const k = `${r.cadeira_id}|${r.semana}`;
@@ -18,7 +18,7 @@ export async function carregarSituacoesKpi(): Promise<{ data: CheckoutReg[]; ale
   const ultimo = new Map<string, any>();
   for (const r of (data ?? []) as any[]) { const u = ultimo.get(r.indicador_id); if (!u || r.semana > u.semana) ultimo.set(r.indicador_id, r); }
   const alertas = new Set([...ultimo.values()].filter((r) => r.plano_sem_iniciativa).map((r) => r.indicador_id as string));
-  return { data: [...m.values()], alertas };
+  return { data: [...m.values()], alertas, erro: error ?? null };
 }
 
 export type ItemBsc = { id: string; nome: string; cadeira_id: string; aval: Avaliacao; origem: string | null; fonte?: Fonte; grupo?: string };
