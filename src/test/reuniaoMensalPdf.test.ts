@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { gerarPdfReuniao, nomePdfReuniao } from "@/features/metas/lib/reuniaoMensalPdf";
+import { gerarPdfReuniao, nomePdfReuniao, paraPdf } from "@/features/metas/lib/reuniaoMensalPdf";
 import type { LinhaReuniao } from "@/features/metas/lib/reuniaoMensal";
 
 const linha = (id: string, o: Partial<LinhaReuniao> = {}): LinhaReuniao => ({ id, nome: `Indicador ${id}`, cadeiraId: "c1", cadeira: "Comercial", objetivo: "Crescer", unidade: null, cor: "vermelho", critico: false,
@@ -25,7 +25,7 @@ describe("PDF da Reunião Mensal", () => {
   it("agrupa por objetivo e mostra o que falta preencher", () => {
     const t = texto([linha("um"), linha("pend", { cor: null, pendente: true })], "objetivo");
     expect(t).toContain("Crescer");
-    expect(t).toContain("Falta preencher");
+    expect(t).toMatch(/FALTA PREENCHER/);
     expect(t).toContain("Indicador pend");
   });
   it("análise longa quebra de página sem cortar o texto nem perder o último", () => {
@@ -46,5 +46,18 @@ describe("PDF da Reunião Mensal", () => {
   });
   it("mês sem vermelhos gera um PDF válido", () => {
     expect(texto([linha("tres", { cor: "verde" })])).toContain("Nenhum indicador vermelho");
+  });
+  it("símbolos fora da fonte do PDF viram equivalentes, sem letras espaçadas", () => {
+    expect(paraPdf("Ocupação ≥ 70% e CSAT ≥ 9,0")).toBe("Ocupação >= 70% e CSAT >= 9,0");
+    expect(paraPdf("Conversão MQL→venda · R$ 248 — ok ✓")).toBe("Conversão MQL->venda · R$ 248 — ok ");
+    const t = texto([linha("x", { nome: "P03 Ocupação ≥ 70%", objetivo: "MQL→venda" })]);
+    expect(t).toContain("P03 Ocupa"); expect(t).toContain(">= 70%"); expect(t).toContain("MQL->venda");
+    expect(t).not.toMatch(/"e 70/);
+  });
+  it("leva a assinatura da LM e numera os vermelhos", () => {
+    const t = texto([linha("um", { critico: true }), linha("dois")]);
+    expect(t).toContain("/Subtype /Image");
+    expect(t).toContain("01"); expect(t).toContain("02");
+    expect(t).toContain("DESVIO CR");
   });
 });
