@@ -32,5 +32,5 @@ export function useFarolDaCadeira(indicadores: any[], cadeiraId: string | null |
     if (!ativo || !cadeiraId || !base.data) return [];
     return kpisForaDaMeta({ indicadores, cadeiraId, meses: MESES_2S26, regras, ...base.data });
   }, [ativo, cadeiraId, base.data, indicadores, regras]);
-  return { itens, carregando: ativo && base.isLoading, erro: base.isError };
+  return { itens, carregando: ativo && base.isPending, erro: base.isLoadingError };
 }
