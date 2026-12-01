@@ -24,6 +24,7 @@ import { useModuleAccess } from "@/hooks/useModuleAccess";
 import ImpedimentosRecebidos from "@/features/metas/components/ImpedimentosRecebidos";
 import { Impedimento, devidoImpedimento, respostaCompleta } from "@/features/metas/lib/impedimentos";
 import PendenciasComites from "@/features/metas/components/PendenciasComites";
+import { podeVerAtasNovas } from "@/lib/atasReunioes";
 import AcoesEntregaCheckout from "@/components/AcoesEntregaCheckout";
 import { filtrarHerdadasJanela } from "@/lib/acoesEntrega";
 import { puxarAcao } from "@/lib/governancaPendencias";
@@ -143,6 +144,10 @@ export default function MetasSemanal() {
 
   useEffect(() => { if (!cad && !b.loading) setCad(b.minhaCadeira ?? b.cadeiras.find((c) => c.ativo)?.id ?? ""); }, [b.loading]);
   const podeEditar = access.canWrite("rotina") && (b.isGovernanca || (!!cad && b.minhaCadeira === cad));
+  // Atas validadas do app de Reuniões (cr17): mesma regra da Reunião mensal (Hubs.tsx) até a chave da Naira ser ligada.
+  const souCeo = !!b.minhaCadeira && b.cadeiras.find((c) => c.id === b.minhaCadeira)?.nome.trim().toUpperCase() === "CEO";
+  const verAtasNovas = podeVerAtasNovas({ superAdmin: access.roles.includes("super_admin"), govOuCeo: b.isGovernanca || souCeo,
+    diretorDaCadeira: !!cad && b.minhaCadeira === cad, admin: access.roles.some((r) => r === "admin" || r === "super_admin") });
   const comp = competenciaDaSemana(semOut);
   const competencia = MESES_2S26.includes(comp) ? comp : null;
   const avalCad = useAvaliacoesBsc(competencia, cad ? [cad] : []);
@@ -718,7 +723,7 @@ export default function MetasSemanal() {
           </div>
 
           <div id="bloco-atas" className={cn("space-y-2", !ve("reunioes") && "hidden")}><h2 className="font-semibold">{T("4. Pendências das reuniões", "Pendências das reuniões")}</h2>
-          <PendenciasComites status={co.atas ?? []} onStatus={(st: AtaStatus) => setCo({ ...co, atas: [...(co.atas ?? []).filter((x) => x.gov_acao_id !== st.gov_acao_id), st] })} cadeira={cad} usuario={b.user?.id} podeEditar={podeEditar} admin={access.roles.some((r) => r === "admin" || r === "super_admin")}
+          <PendenciasComites status={co.atas ?? []} onStatus={(st: AtaStatus) => setCo({ ...co, atas: [...(co.atas ?? []).filter((x) => x.gov_acao_id !== st.gov_acao_id), st] })} cadeira={cad} usuario={b.user?.id} podeEditar={podeEditar} admin={access.roles.some((r) => r === "admin" || r === "super_admin")} verAtasNovas={verAtasNovas}
             vinculadas={ci.prioridades.flatMap((p) => (p.gov_acao_id ? [p.gov_acao_id] : []))}
             onPuxar={(acao) => {
               if (!podeEditar) return;

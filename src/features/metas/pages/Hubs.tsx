@@ -10,6 +10,7 @@ import MatrizApontamentos from "@/features/metas/pages/MatrizApontamentos";
 import CalendarioApontamento from '@/features/metas/components/CalendarioApontamento';
 import FrequenciasPropostas from '@/features/metas/components/FrequenciasPropostas';
 import ReuniaoMensal from "@/features/metas/pages/ReuniaoMensal";
+import AtasRituais from "@/features/governanca/components/AtasRituais";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
 import RegrasFarol from '@/features/metas/components/RegrasFarol';
 
@@ -37,6 +38,8 @@ export function LancamentosHub() {
     { id: "matriz", label: "Matriz de apontamentos", conteudo: <MatrizApontamentos /> },
     // Só super_admin (Naira e Arthur) até a validação da Naira; Governança e CEO leem os formulários de todas as cadeiras.
     ...(access.roles.includes("super_admin") && (b.isGovernanca || ceo) ? [{ id: "reuniao", label: "Reunião mensal", conteudo: <ReuniaoMensal /> }] : []),
+    // Atas validadas do app de Reuniões (cr17): mesma regra da Reunião mensal; o servidor (reunioes-ler) confere de novo.
+    ...(access.roles.includes("super_admin") && (b.isGovernanca || ceo) ? [{ id: "atas", label: "Atas e rituais", conteudo: <AtasRituais /> }] : []),
     { id: "lancar", label: "Lançar mês", conteudo: <MetasLancamento /> },
     { id: "calendario", label: "Calendário de apontamento", conteudo: <><CalendarioApontamento indicadores={b.indicadores.filter(i=>i.status==='ativo'&&!i.parent_id&&(i.origem!=='bsc'||['Estratégico','Tático'].includes((i as {nivel?:string}).nivel??'Tático')))} cadeiras={b.cadeiras.filter(c=>c.ativo)} podeEditar={b.isGovernanca||ceo} reload={b.reload}/><FrequenciasPropostas indicadores={b.indicadores} cadeiras={b.cadeiras.filter(c=>c.ativo)} pode={b.isGovernanca||ceo} reload={b.reload}/></> },
     ...(b.isGovernanca ? [{ id: "farol", label: "Regras do farol", conteudo: <RegrasFarol /> }] : []),

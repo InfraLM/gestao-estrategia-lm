@@ -11,7 +11,7 @@ export function hojeLocal(d = new Date()) {
 export function seloPrazo(prazo: string | null, hoje = hojeLocal()) {
   return !prazo ? "Sem prazo" : prazo < hoje ? "Vencida" : "data";
 }
-export function ordenarPendencias(acoes: GovAcao[], hoje = hojeLocal()) {
+export function ordenarPendencias<T extends GovAcao>(acoes: T[], hoje = hojeLocal()): T[] {
   return [...acoes].sort((a, b) => {
     const grupo = (x: GovAcao) => !x.prazo ? 2 : x.prazo < hoje ? 0 : 1;
     return grupo(a) - grupo(b) || (a.prazo ?? "").localeCompare(b.prazo ?? "") || a.titulo.localeCompare(b.titulo);
