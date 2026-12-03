@@ -140,7 +140,7 @@ export default function AcoesEntregaCheckout({ cadeira, ciclo, podeEditar, indic
           {acaoAtrasada(l, hoje) && <Badge variant="destructive">Atrasada · previsto {fmt(l.data_prevista)}</Badge>}
         </div>
         <div className="grid gap-3 md:grid-cols-2">
-          <div className="space-y-1.5 min-w-0"><Label id={`${id}-fonte-l`}>Projeto/iniciativa</Label>
+          <div className="space-y-1.5 min-w-0"><Label id={`${id}-fonte-l`}>Projeto/iniciativa <span className="text-muted-foreground">(opcional)</span></Label>
             <FonteSelect labelId={`${id}-fonte-l`} valor={fonte} rotulo={rotuloFonte(l)} grupos={opcoes} disabled={bloqueada} onChange={(v) => escolherFonte(l, v)} />
             {!visualNovo && <p className="text-xs text-muted-foreground">Ao escolher, o responsável e os vínculos são sugeridos e podem ser editados.</p>}</div>
           {visualNovo ? <div className="space-y-1 text-sm min-w-0" aria-label="Responsável e vínculo">
@@ -153,7 +153,7 @@ export default function AcoesEntregaCheckout({ cadeira, ciclo, podeEditar, indic
             <PessoaSelect value={l.responsavel_pessoa_id} texto={l.responsavel} disabled={bloqueada} onChange={p => set(l.chave, { responsavel_pessoa_id: p?.id ?? null })} />
           </FormField>}
           <FormField id={`${id}-desc`} label="Descrição da entrega" required error={e.descricao} className="md:col-span-2">
-            <Textarea value={l.descricao} maxLength={2000} disabled={bloqueada} onChange={(ev) => set(l.chave, { descricao: ev.target.value })} />
+            <Textarea placeholder="Ex.: material da aula 3 revisado e enviado à coordenação" value={l.descricao} maxLength={2000} disabled={bloqueada} onChange={(ev) => set(l.chave, { descricao: ev.target.value })} />
           </FormField>
           {!visualNovo && <div className="space-y-1.5 md:col-span-2 min-w-0"><Label>Vínculo estratégico (BSC, OKR, cesta de metas)</Label>
             <GrupoMultiSelect grupos={gruposVinc} disabled={bloqueada} placeholder="Escolher vínculos"
@@ -172,7 +172,7 @@ export default function AcoesEntregaCheckout({ cadeira, ciclo, podeEditar, indic
           {l.status === "em_andamento" && <FormField id={`${id}-prev`} label="Data prevista de conclusão" required error={e.data_prevista}>
             <Input type="date" value={l.data_prevista ?? ""} disabled={!podeEditar} onChange={(ev) => set(l.chave, { data_prevista: ev.target.value || null })} /></FormField>}
           {l.status === "cancelada" && <FormField id={`${id}-mot`} label="Motivo do cancelamento" required error={e.motivo_cancelamento}>
-            <Input value={l.motivo_cancelamento} maxLength={500} disabled={!podeEditar} onChange={(ev) => set(l.chave, { motivo_cancelamento: ev.target.value })} /></FormField>}
+            <Input placeholder="Ex.: o projeto mudou de escopo e a entrega deixou de fazer sentido" value={l.motivo_cancelamento} maxLength={500} disabled={!podeEditar} onChange={(ev) => set(l.chave, { motivo_cancelamento: ev.target.value })} /></FormField>}
         </div>
         {podeEditar && <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" disabled={l.estado === "salvando"} onClick={() => salvar(l)}>{l.estado === "salvando" ? "Salvando…" : "Salvar ação"}</Button>
@@ -187,7 +187,8 @@ export default function AcoesEntregaCheckout({ cadeira, ciclo, podeEditar, indic
   </div>;
 }
 
-function FonteSelect({ labelId, valor, rotulo, grupos, disabled, onChange }: {
+/** Escolha única de projeto ou iniciativa com busca; também usada nas prioridades do formulário semanal (proposta A). */
+export function FonteSelect({ labelId, valor, rotulo, grupos, disabled, onChange }: {
   labelId: string; valor: string; rotulo: string; grupos: { grupo: string; itens: { value: string; label: string }[] }[]; disabled?: boolean; onChange: (v: string) => void;
 }) {
   const [open, setOpen] = useState(false);

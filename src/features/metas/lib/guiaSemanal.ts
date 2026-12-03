@@ -1,3 +1,4 @@
+import { normalizarVinculos, vinculosDoProjeto, vinculosVazios, type Vinculos } from "@/lib/rotinaSemanal";
 /**
  * Apoio ao visual mais didático do formulário semanal (check-in e checkout).
  * Só apresentação: usa as mesmas pendências de pendenciasCheckin/pendenciasCheckout, sem mudar regra de envio.
@@ -109,4 +110,59 @@ export function statusDoEstado(estado: EstadoEntrega | null, herdada: boolean): 
   if (estado === "entregue" || estado === "cancelado") return estado;
   if (estado === "aberto") return herdada ? "" : "nao_entregue";
   return "";
+}
+
+/**
+ * Prioridade da semana com 3 campos (proposta A, aprovada pelo Arthur em 03/12/2026): o diretor escolhe UM projeto
+ * ou UMA iniciativa e os vínculos (BSC, KR, cesta, projeto) vêm do cadastro, só para conferir. O formato gravado
+ * continua o mesmo (iniciativa_id + vinculos); prioridades já salvas mantêm o que tinham até alguém trocar a escolha.
+ */
+type IndFonte = { id: string; origem: string; objetivo_id: string | null; codigo: string; status?: string; parent_id?: string | null };
+export function fonteDaPrioridade(p: { iniciativa_id?: string | null; vinculos?: unknown }): string {
+  if (p.iniciativa_id) return `i:${p.iniciativa_id}`;
+  const n = normalizarVinculos(p.vinculos);
+  if (n.projetos.length === 1) return `p:${n.projetos[0]}`;
+  // Vários projetos, ou KPIs escolhidos à mão sem projeto (formulário antigo): mostra "escolhidos antes" e não apaga nada.
+  return n.projetos.length > 1 || n.bsc.length + n.kr.length + n.cesta.length > 0 ? "varios" : "nenhum";
+}
+/** Códigos dos vínculos para a linha "Vínculo (do cadastro)": projetos primeiro, depois BSC, KR e cesta. */
+export function rotulosDosVinculos(v: unknown, indicadores: { id: string; codigo: string }[], projetos: { id: string; codigo?: string | null; nome: string }[]): string[] {
+  const n = normalizarVinculos(v);
+  const prj = n.projetos.map((id) => { const p = projetos.find((x) => x.id === id); return p ? p.codigo || p.nome : null; });
+  const ind = (pre: string, ids: string[]) => ids.map((id) => { const i = indicadores.find((x) => x.id === id); return i ? `${pre} ${i.codigo}` : null; });
+  return [...prj, ...ind("BSC", n.bsc), ...ind("KR", n.kr), ...ind("Cesta", n.cesta)].filter((x): x is string => !!x);
+}
+export function vinculosDaFonte(valor: string, ctx: {
+  projetos: { id: string; objetivos?: string[] | null; krs?: string[] | null }[];
+  iniciativas: { id: string; indicador_id: string | null }[];
+  indicadores: IndFonte[]; objetivos: { id: string; codigo: string }[];
+  /** Vínculos secundários da iniciativa (mt_acao_vinculos). */
+  secundarios?: { tipo: string; ref_id: string }[];
+}): { iniciativa_id: string; vinculos: Vinculos } {
+  const v = vinculosVazios();
+  if (valor.startsWith("p:")) {
+    const id = valor.slice(2); const p = ctx.projetos.find((x) => x.id === id);
+    const s = p ? vinculosDoProjeto(p, ctx.indicadores, ctx.objetivos) : { bsc: [], kr: [] };
+    return { iniciativa_id: "", vinculos: { ...v, projetos: [id], bsc: s.bsc, kr: s.kr } };
+  }
+  if (!valor.startsWith("i:")) return { iniciativa_id: "", vinculos: v };
+  const id = valor.slice(2);
+  const balde = (ref: string) => {
+    const ind = ctx.indicadores.find((x) => x.id === ref);
+    const b = ind?.origem === "bsc" ? v.bsc : ind?.origem === "okr" ? v.kr : ind?.origem === "cesta" ? v.cesta : null;
+    if (b && !b.includes(ref)) b.push(ref);
+  };
+  const principal = ctx.iniciativas.find((x) => x.id === id)?.indicador_id;
+  if (principal) balde(principal);
+  for (const s of ctx.secundarios ?? []) {
+    if (s.tipo === "projeto") { if (!v.projetos.includes(s.ref_id)) v.projetos.push(s.ref_id); }
+    else balde(s.ref_id);
+  }
+  return { iniciativa_id: id, vinculos: v };
+}
+
+/** Risco com "Quem precisa agir?" preenchido vira impedimento para a outra cadeira (proposta D, 03/12/2026). */
+export function avisoQuemPrecisaAgir(cadeira?: { nome?: string | null; diretor_nome?: string | null } | null): string {
+  const quem = cadeira?.diretor_nome?.trim() || cadeira?.nome?.trim() || "essa cadeira";
+  return `Vira um impedimento para ${quem} responder no formulário da próxima semana.`;
 }

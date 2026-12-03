@@ -63,7 +63,7 @@ export function BlocoFarol({ lista, unidades, onChange, podeEditar, carregando, 
             <p className="text-xs text-muted-foreground">{fmtMes(j.competencia)}: {j.valor == null ? "sem número lançado" : <>realizado {fmtNumero(j.valor, unidades[j.indicador_id] ?? null)}</>} · meta {fmtNumero(j.meta, unidades[j.indicador_id] ?? null)}</p>
             {(["causa", "impacto", "acao"] as const).map((c) => (
               <div key={c} className="space-y-1">
-                <Label htmlFor={`farol-${j.indicador_id}-${c}`}>{c === "causa" ? "Por que ficou fora da meta?" : c === "impacto" ? "Qual o impacto?" : "O que você vai fazer, e até quando?"}{obrig ? " *" : " (opcional)"}</Label>
+                <Label htmlFor={`farol-${j.indicador_id}-${c}`}>{c === "causa" ? "Por que ficou fora da meta?" : c === "impacto" ? "Qual o impacto?" : "O que você vai fazer, e até quando?"}{obrig ? <span className="ml-1 text-muted-foreground">· obrigatório</span> : <span className="text-muted-foreground"> (opcional)</span>}</Label>
                 <Textarea id={`farol-${j.indicador_id}-${c}`} rows={2} maxLength={4000} disabled={!podeEditar} value={j[c]}
                   placeholder={c === "causa" ? "Ex.: a campanha de captação atrasou duas semanas" : c === "impacto" ? "Ex.: 40 matrículas a menos no mês" : "Ex.: nova campanha no ar até 05/12, com o time de marketing"}
                   onChange={(e) => setCampo(j.indicador_id, c, e.target.value)} />

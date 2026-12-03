@@ -100,7 +100,7 @@ function LinhaProjeto({ p, atual, competencia, ciclo, cadeira, podeEditar, userI
       </Button>
       {aberto && <div id={`sr-${p.codigo}-campos`} className="space-y-3">
         <div className="grid gap-2 sm:grid-cols-3"><Sel k="escopo" lbl="Escopo" /><Sel k="custo" lbl="Custo" /><Sel k="cronograma" lbl="Cronograma" /></div>
-        <div className="space-y-1"><Label htmlFor={`sr-${p.codigo}-comentario`} className="text-xs">Comentário (opcional)</Label><Textarea id={`sr-${p.codigo}-comentario`} rows={2} maxLength={4000} value={f.comentario} disabled={!podeEditar} onChange={(e) => setF({ ...f, comentario: e.target.value })} /></div>
+        <div className="space-y-1"><Label htmlFor={`sr-${p.codigo}-comentario`} className="text-xs">Comentário (opcional)</Label><Textarea id={`sr-${p.codigo}-comentario`} placeholder="Ex.: atrasou uma semana por falta de aprovação do orçamento" rows={2} maxLength={4000} value={f.comentario} disabled={!podeEditar} onChange={(e) => setF({ ...f, comentario: e.target.value })} /></div>
         {(pedeSituacao || atual?.confirmacao_status) && <div className="space-y-1 max-w-xs"><Label htmlFor={`sr-${p.codigo}-situacao`} className="text-xs">Confirme a situação do projeto</Label>
           <Select value={f.situacao} onValueChange={(v) => setF({ ...f, situacao: v })} disabled={!podeEditar}>
             <SelectTrigger id={`sr-${p.codigo}-situacao`} className="h-8"><SelectValue placeholder="Situação" /></SelectTrigger>

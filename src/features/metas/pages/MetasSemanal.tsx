@@ -24,7 +24,8 @@ import { useModuleAccess } from "@/hooks/useModuleAccess";
 import ImpedimentosRecebidos from "@/features/metas/components/ImpedimentosRecebidos";
 import { Impedimento, devidoImpedimento, respostaCompleta } from "@/features/metas/lib/impedimentos";
 import PendenciasComites from "@/features/metas/components/PendenciasComites";
-import AcoesEntregaCheckout from "@/components/AcoesEntregaCheckout";
+import AcoesEntregaCheckout, { FonteSelect } from "@/components/AcoesEntregaCheckout";
+import { projetosDaCadeira } from "@/lib/projetosGestao";
 import { filtrarHerdadasJanela } from "@/lib/acoesEntrega";
 import { puxarAcao } from "@/lib/governancaPendencias";
 import {
@@ -35,7 +36,7 @@ import {
 } from "@/lib/rotinaSemanal";
 import { avaliarKpiBsc, AVALIACAO_LBL } from "@/lib/avaliacaoBsc";
 import VinculosAcao, { ProjetoLite } from "@/features/metas/components/VinculosAcao";
-import { prazoCiclo, seloCiclo, atasAnteriores, AtaStatus, vinculosParaGravar } from "@/lib/rotinaSemanal";
+import { prazoCiclo, seloCiclo, atasAnteriores, AtaStatus, vinculosParaGravar, normalizarVinculos, responsavelOk } from "@/lib/rotinaSemanal";
 import { useAvaliacoesBsc } from "@/hooks/useAvaliacoesBsc";
 import rev02 from "@/data/bscRev02.json";
 import { CartaoConformidade } from "@/features/metas/components/Conformidade";
@@ -50,7 +51,7 @@ import { INICIO_FREQUENCIA, periodoApontamento, resumoFrequencia } from '@/lib/f
 import { TextoResumido, PassosCiclo, BlocoFarol, BlocoPergunta, CabecalhoPergunta, EntregueOuAberto } from '@/features/metas/components/GuiaCicloSemanal';
 import { useFarolDaCadeira } from '@/features/metas/hooks/useFarolDaCadeira';
 import { cn } from '@/lib/utils';
-import { pendenciasPorSecao, rotuloContador, faltaTexto, usaVisualNovo, passosDoCiclo, passoDaSecao, pendenciasPorPasso, mesclarJustificativas, pendenciasFarol, pendenciaListaFarol, secaoDaPendencia, PASSO_LBL, estadoDaEntrega, statusDoEstado, type PassoCiclo } from '@/features/metas/lib/guiaSemanal';
+import { pendenciasPorSecao, rotuloContador, faltaTexto, usaVisualNovo, passosDoCiclo, passoDaSecao, pendenciasPorPasso, mesclarJustificativas, pendenciasFarol, pendenciaListaFarol, secaoDaPendencia, PASSO_LBL, estadoDaEntrega, statusDoEstado, fonteDaPrioridade, vinculosDaFonte, rotulosDosVinculos, avisoQuemPrecisaAgir, type PassoCiclo } from '@/features/metas/lib/guiaSemanal';
 
 const db = supabase as any;
 export type Prioridade = PrioridadeV2;
@@ -353,13 +354,17 @@ export default function MetasSemanal() {
 
   // ---------- Riscos ----------
   const [novoRisco, setNovoRisco] = useState({ tipo: "risco", descricao: "", impacto: "", atribuido_cadeira_id: "", prazo_desejado: "" });
+  // Visual novo: cadastro fica fechado até a pessoa pedir; "Continua" só marca na tela (não grava nada).
+  const [novoRiscoAberto, setNovoRiscoAberto] = useState(false);
+  const [riscosContinuam, setRiscosContinuam] = useState<Set<string>>(() => new Set());
+  const marcarContinua = (id: string) => setRiscosContinuam(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const registrarRisco = () => riskOnce.current(async () => {
     if (!novoRisco.descricao.trim()) return;
     setRegistrandoRisco(true);
     try {
       const { data, error } = await db.from("mt_rotina_riscos").insert({ cadeira_id: cad, tipo: novoRisco.tipo, descricao: novoRisco.descricao.trim(), semana_criada: sem, criado_por: b.user?.id, impacto: novoRisco.impacto.trim(), atribuido_cadeira_id: novoRisco.atribuido_cadeira_id || null, prazo_desejado: novoRisco.prazo_desejado || null }).select().single();
       if (error) throw error;
-      setRiscos(prev => [...prev, data]); setNovoRisco({ tipo: novoRisco.tipo, descricao: "", impacto: "", atribuido_cadeira_id: "", prazo_desejado: "" }); void carregarImpedimentos();
+      setRiscos(prev => [...prev, data]); setNovoRisco({ tipo: novoRisco.tipo, descricao: "", impacto: "", atribuido_cadeira_id: "", prazo_desejado: "" }); setNovoRiscoAberto(false); void carregarImpedimentos();
       toast.success("Item registrado. Atribuições serão notificadas no envio do ciclo.");
     } catch (e: any) { toast.error(e?.message ?? "Não foi possível registrar o item"); }
     finally { setRegistrandoRisco(false); }
@@ -583,9 +588,9 @@ export default function MetasSemanal() {
                     {r.desvio_critico && <div id={`kpi-${k.indicador_id}-desvio`} tabIndex={-1} className="space-y-3 border-l-2 border-destructive pl-3">
                       <p className="text-sm font-medium">Desvio crítico</p>
                       {tipo === "entrega" && <FormField id={`kpi-${k.indicador_id}-desvio-valor`} label="Valor do desvio" required><Input value={r.situacao_atual ?? ""} onChange={e => setResp(k.indicador_id, { situacao_atual: e.target.value })} disabled={!podeEditar} /></FormField>}
-                      <FormField id={`kpi-${k.indicador_id}-causa`} label="Causa do desvio" required><Textarea value={r.causa ?? ""} onChange={e => setResp(k.indicador_id, { causa: e.target.value })} disabled={!podeEditar} /></FormField>
-                      <FormField id={`kpi-${k.indicador_id}-impacto-critico`} label="Impacto do desvio" required><Textarea rows={2} maxLength={LIMITE_TEXTO} value={r.impacto} onChange={e => setResp(k.indicador_id, { impacto: e.target.value })} disabled={!podeEditar} /></FormField>
-                      <FormField id={`kpi-${k.indicador_id}-acao-critico`} label="Plano de ação do desvio" required><Textarea rows={3} maxLength={LIMITE_TEXTO} value={r.plano} onChange={e => setResp(k.indicador_id, { plano: e.target.value })} disabled={!podeEditar} /></FormField>
+                      <FormField id={`kpi-${k.indicador_id}-causa`} label="Causa do desvio" required><Textarea placeholder={T(undefined, "Ex.: a campanha começou uma semana depois do previsto")} value={r.causa ?? ""} onChange={e => setResp(k.indicador_id, { causa: e.target.value })} disabled={!podeEditar} /></FormField>
+                      <FormField id={`kpi-${k.indicador_id}-impacto-critico`} label="Impacto do desvio" required><Textarea placeholder={T(undefined, "Ex.: 40 matrículas a menos no mês")} rows={2} maxLength={LIMITE_TEXTO} value={r.impacto} onChange={e => setResp(k.indicador_id, { impacto: e.target.value })} disabled={!podeEditar} /></FormField>
+                      <FormField id={`kpi-${k.indicador_id}-acao-critico`} label="Plano de ação do desvio" required><Textarea placeholder={T(undefined, "Ex.: reforço de anúncios até sexta e mutirão de ligações na segunda")} rows={3} maxLength={LIMITE_TEXTO} value={r.plano} onChange={e => setResp(k.indicador_id, { plano: e.target.value })} disabled={!podeEditar} /></FormField>
                       {erroCampo(`kpi-${k.indicador_id}-desvio`) && <p role="alert" className="text-xs text-destructive">{erroCampo(`kpi-${k.indicador_id}-desvio`)}</p>}
                     </div>}
                     {tipo === "valor_periodo" && <div className={`space-y-2 rounded border-2 p-3 ${r.declaracao === "off" ? "border-destructive bg-destructive/5" : r.declaracao === "on" ? "border-success bg-success/5" : "border-primary/40 bg-muted/40"}`}>
@@ -595,7 +600,7 @@ export default function MetasSemanal() {
                         <Button size="sm" aria-pressed={r.declaracao === "on"} variant={r.declaracao === "on" ? "default" : "outline"} disabled={!podeEditar} onClick={() => setResp(k.indicador_id, { declaracao: r.declaracao === "on" ? null : "on" })}>{T("On track", "Na meta")}</Button>
                         <Button size="sm" aria-pressed={r.declaracao === "off"} variant={r.declaracao === "off" ? "destructive" : "outline"} disabled={!podeEditar} onClick={() => setResp(k.indicador_id, { declaracao: r.declaracao === "off" ? null : "off" })}>{T("Off track", "Fora da meta")}</Button>
                       </div>
-                      {r.declaracao === "off" && <FormField id={`kpi-${k.indicador_id}-just`} label="Justificativa" required error={erroCampo(`kpi-${k.indicador_id}-just`)}><Textarea rows={2} maxLength={LIMITE_TEXTO} value={r.justificativa ?? ""} disabled={!podeEditar} onChange={(e) => setResp(k.indicador_id, { justificativa: e.target.value })} /></FormField>}
+                      {r.declaracao === "off" && <FormField id={`kpi-${k.indicador_id}-just`} label="Justificativa" required error={erroCampo(`kpi-${k.indicador_id}-just`)}><Textarea placeholder={T(undefined, "Ex.: a meta depende do lançamento, que ficou para janeiro")} rows={2} maxLength={LIMITE_TEXTO} value={r.justificativa ?? ""} disabled={!podeEditar} onChange={(e) => setResp(k.indicador_id, { justificativa: e.target.value })} /></FormField>}
                     </div>}
                     {tipo === "entrega" && <div className="grid gap-2 sm:grid-cols-3 rounded bg-muted/40 p-2">
                       <div className="space-y-1"><Label htmlFor={`kpi-${k.indicador_id}-status-entrega`}>Status de entrega</Label>
@@ -686,9 +691,18 @@ export default function MetasSemanal() {
                         <SelectContent><SelectItem value="manter">Manter status</SelectItem>{["a_iniciar", "em_andamento", "concluida", "cancelada"].map((k) => <SelectItem key={k} value={k}>Atualizar para: {STATUS_INI[k]}</SelectItem>)}</SelectContent>
                       </Select>
                     </div>); })()}
-                  {e.status && e.status !== "entregue" && <FormField id={`ent-${i}-motivo`} className="md:col-span-2" label={T("Por que não foi entregue e qual o novo prazo?", e.status === "cancelado" ? "Por que foi cancelada?" : "Por que ficou em aberto e qual o novo prazo?")} required error={erroCampo(`ent-${i}-motivo`)}><Input value={e.motivo} disabled={!podeEditar} onChange={(ev) => set({ motivo: ev.target.value })} /></FormField>}
+                  {e.status && e.status !== "entregue" && <FormField id={`ent-${i}-motivo`} className="md:col-span-2" label={T("Por que não foi entregue e qual o novo prazo?", e.status === "cancelado" ? "Por que foi cancelada?" : "Por que ficou em aberto e qual o novo prazo?")} required error={erroCampo(`ent-${i}-motivo`)}><Input placeholder={T(undefined, e.status === "cancelado" ? "Ex.: a diretoria decidiu adiar o projeto" : "Ex.: faltou a aprovação do jurídico; novo prazo 12/12")} value={e.motivo} disabled={!podeEditar} onChange={(ev) => set({ motivo: ev.target.value })} /></FormField>}
+                  {visualNovo ? <>
+                    {/* Proposta A (03/12/2026): o que veio da prioridade não se escolhe de novo; só corrige responsável incompleto. */}
+                    {(() => { const rs = rotulosDosVinculos(e.vinculos, b.indicadores, projetos); return <div className="space-y-0.5 text-xs text-muted-foreground">
+                      {responsavelOk(e.responsavel) && <p>Responsável: <span className="text-foreground">{nomeResp(e.responsavel ?? { tipo: "eu" }) || "—"}</span></p>}
+                      {rs.length > 0 && <p className="break-words">Vínculo: {rs.join(" · ")}</p>}
+                    </div>; })()}
+                    {!responsavelOk(e.responsavel) && <div className="space-y-1"><Label>Responsável pela entrega</Label>{RespSelect({ id: `ent-${i}-resp`, v: e.responsavel ?? { tipo: "eu" }, on: (r) => set({ responsavel: r }) })}</div>}
+                  </> : <>
                   <div className="md:col-span-2 space-y-1"><Label>Responsável pela entrega</Label>{RespSelect({ id: `ent-${i}-resp`, v: e.responsavel ?? { tipo: "eu" }, on: (r) => set({ responsavel: r }) })}</div>
                   <VinculosAcao id={`ent-${i}-vinc`} valor={e.vinculos} onChange={(v) => set({ vinculos: v })} indicadores={b.indicadores} okrs={b.okrs} objetivos={b.objetivos} projetos={projetos} apoio={apoioVinc} cadeira={cad} disabled={!podeEditar} />
+                  </>}
                 </div>
               );
             })}
@@ -704,10 +718,15 @@ export default function MetasSemanal() {
             <BlocoPergunta ativo={visualNovo} numero={`${nP("riscos")}.1`} titulo="Riscos, impedimentos e decisões pendentes" pergunta="Algo pode atrapalhar ou precisa de decisão?">
             <p className="text-xs text-muted-foreground">Ficam com a cadeira e reaparecem toda semana até serem resolvidos.</p>
             {abertos.length === 0 && <p className="text-sm text-muted-foreground">Nenhum item aberto.</p>}
+            {visualNovo && abertos.length > 0 && <p className="text-sm font-medium">Revise os que estão abertos: resolveu ou continua?</p>}
             {abertos.map((r) => (
-              <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded border p-2 text-sm">
+              <div key={r.id} className={cn("flex flex-wrap items-center justify-between gap-2 rounded border p-2 text-sm", visualNovo && riscosContinuam.has(r.id) && "border-amber-400 bg-amber-50 dark:bg-amber-950/30")}>
                 <span><Badge variant="outline" className="mr-2">{TIPO_RISCO[r.tipo]}</Badge>{r.descricao} <span className="text-muted-foreground">· {idadeSemanas(r.semana_criada, sem)}{r.reaberto_em ? " · reaberto" : ""}</span></span>
-                {podeEditar && <Button size="sm" variant="outline" disabled={!!riscoBusy} onClick={() => mudarRisco(r, true)}>{riscoBusy === r.id ? "Salvando…" : "Resolver"}</Button>}
+                {podeEditar && !visualNovo && <Button size="sm" variant="outline" disabled={!!riscoBusy} onClick={() => mudarRisco(r, true)}>{riscoBusy === r.id ? "Salvando…" : "Resolver"}</Button>}
+                {podeEditar && visualNovo && <div className="flex gap-2">
+                  <Button size="sm" variant="outline" disabled={!!riscoBusy} onClick={() => mudarRisco(r, true)}>{riscoBusy === r.id ? "Salvando…" : "Resolvido"}</Button>
+                  <Button size="sm" variant="outline" aria-pressed={riscosContinuam.has(r.id)} className={cn(riscosContinuam.has(r.id) && "border-amber-500 bg-amber-100 text-amber-900 hover:bg-amber-100 dark:bg-amber-900/40 dark:text-amber-100")} onClick={() => marcarContinua(r.id)}>Continua</Button>
+                </div>}
               </div>
             ))}
             {resolvidos.length > 0 && <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">Resolvidos ({resolvidos.length})</summary>
@@ -717,7 +736,24 @@ export default function MetasSemanal() {
                   {podeEditar && <Button size="sm" variant="ghost" disabled={!!riscoBusy} onClick={() => mudarRisco(r, false)}>{riscoBusy === r.id ? "Salvando…" : "Reabrir"}</Button>}
                 </div>))}
             </details>}
-            {podeEditar && <div className="grid gap-3 sm:grid-cols-2">
+            {podeEditar && visualNovo && !novoRiscoAberto && <Button variant="outline" onClick={() => setNovoRiscoAberto(true)}>+ Novo risco, impedimento ou decisão</Button>}
+            {podeEditar && visualNovo && novoRiscoAberto && <div className="grid gap-3 rounded border p-3 sm:grid-cols-2">
+              <div className="space-y-1.5"><Label htmlFor="risco-tipo">É risco, impedimento ou decisão?</Label><Select value={novoRisco.tipo} onValueChange={(v) => setNovoRisco({ ...novoRisco, tipo: v })}><SelectTrigger id="risco-tipo"><SelectValue /></SelectTrigger>
+                <SelectContent>{Object.entries(TIPO_RISCO).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent></Select></div>
+              <FormField id="risco-descricao" label="O que está acontecendo?" required><Textarea placeholder="Ex.: sem acesso ao sistema X, a migração está parada" maxLength={4000} value={novoRisco.descricao} onChange={(e) => setNovoRisco({ ...novoRisco, descricao: e.target.value })} /></FormField>
+              <FormField id="risco-impacto" label={<>O que acontece se não resolver? <span className="text-muted-foreground">(opcional)</span></>}><Textarea placeholder="Ex.: a turma de janeiro abre sem o material novo" maxLength={4000} value={novoRisco.impacto} onChange={e=>setNovoRisco({...novoRisco,impacto:e.target.value})} /></FormField>
+              <div className="space-y-1.5">
+                <Label htmlFor="risco-atribuido">Quem precisa agir? <span className="text-muted-foreground">(opcional)</span></Label>
+                <Select value={novoRisco.atribuido_cadeira_id || "nenhum"} onValueChange={v=>setNovoRisco({...novoRisco,atribuido_cadeira_id:v==="nenhum"?"":v})}><SelectTrigger id="risco-atribuido"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="nenhum">Ninguém, fica comigo</SelectItem>{b.cadeiras.filter(c=>c.ativo && c.id !== cad).map(c=><SelectItem key={c.id} value={c.id}>{c.nome} · {c.diretor_nome || "Sem diretor vinculado"}</SelectItem>)}</SelectContent></Select>
+                {novoRisco.atribuido_cadeira_id && <p className="text-xs text-muted-foreground">{avisoQuemPrecisaAgir(b.cadeiras.find(x => x.id === novoRisco.atribuido_cadeira_id))}</p>}
+              </div>
+              <FormField id="risco-prazo" label={<>Prazo desejado <span className="text-muted-foreground">(opcional)</span></>}><Input type="date" value={novoRisco.prazo_desejado} onChange={e=>setNovoRisco({...novoRisco,prazo_desejado:e.target.value})}/></FormField>
+              <div className="flex flex-wrap gap-2 sm:col-span-2">
+                <Button variant="outline" disabled={!novoRisco.descricao.trim() || registrandoRisco} onClick={registrarRisco}>{registrandoRisco ? "Registrando…" : "Registrar"}</Button>
+                <Button variant="ghost" disabled={registrandoRisco} onClick={() => setNovoRiscoAberto(false)}>Fechar</Button>
+              </div>
+            </div>}
+            {podeEditar && !visualNovo && <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5"><Label htmlFor="risco-tipo">Tipo do item</Label><Select value={novoRisco.tipo} onValueChange={(v) => setNovoRisco({ ...novoRisco, tipo: v })}><SelectTrigger id="risco-tipo"><SelectValue /></SelectTrigger>
                 <SelectContent>{Object.entries(TIPO_RISCO).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent></Select></div>
               <div className="space-y-1"><Label htmlFor="risco-descricao">Descrição · obrigatória ao registrar</Label><Textarea id="risco-descricao" aria-required="true" aria-label="Descrição do risco ou impedimento" placeholder={T("Descrição", "Ex.: sem acesso ao sistema X, a migração está parada; precisa de decisão do comitê")} maxLength={4000} value={novoRisco.descricao} onChange={(e) => setNovoRisco({ ...novoRisco, descricao: e.target.value })} /></div>
@@ -774,6 +810,47 @@ export default function MetasSemanal() {
             <BlocoPergunta ativo={visualNovo} numero={`${nP("plano")}.1`} titulo={`Prioridades da semana de ${fmtSem(sem)}`} pergunta="O que você vai entregar nesta semana? Isso será cobrado no próximo checkout.">
             {ci.prioridades.map((p, i) => {
               const set = (x: Partial<PrioridadeV2>) => setCi({ ...ci, prioridades: ci.prioridades.map((q, j) => (j === i ? { ...q, ...x } : q)) });
+              const remover = podeEditar && <Button variant="ghost" size="icon" aria-label="Remover prioridade" onClick={() => setCi({ ...ci, prioridades: ci.prioridades.filter((_, j) => j !== i) })}><Trash2 className="h-4 w-4" /></Button>;
+              // Proposta A (03/12/2026): 3 campos; os vínculos vêm do projeto ou da iniciativa escolhida, só para conferir.
+              if (visualNovo) {
+                const fonte = fonteDaPrioridade(p);
+                const grupos = [
+                  { grupo: "Projetos estratégicos (PMO)", itens: projetosDaCadeira(projetos, apoioCad, cad, normalizarVinculos(p.vinculos).projetos).map((x) => ({ value: `p:${x.id}`, label: `${x.codigo ? x.codigo + " · " : ""}${x.nome}${x.apoio ? " · Apoio" : ""}` })) },
+                  { grupo: "Iniciativas", itens: [...inis, ...b.iniciativas.filter((x) => x.id === p.iniciativa_id && !inis.some((y) => y.id === x.id))].map((x) => ({ value: `i:${x.id}`, label: x.titulo })) },
+                ];
+                const rotulo = fonte === "nenhum" ? "Sem projeto/iniciativa" : fonte === "varios" ? "Vínculos escolhidos antes" : grupos.flatMap((g) => g.itens).find((o) => o.value === fonte)?.label ?? (fonte.startsWith("p:") ? "Projeto" : "Iniciativa");
+                const escolher = async (valor: string) => {
+                  let secundarios: { tipo: string; ref_id: string }[] = [];
+                  if (valor.startsWith("i:")) {
+                    const { data, error } = await db.from("mt_acao_vinculos").select("tipo,ref_id").eq("iniciativa_id", valor.slice(2));
+                    if (error) return toast.error("Não foi possível ler os vínculos da iniciativa. Tente de novo.");
+                    secundarios = data ?? [];
+                  }
+                  const novo = vinculosDaFonte(valor, { projetos, iniciativas: b.iniciativas, indicadores: b.indicadores, objetivos: b.objetivos, secundarios });
+                  // Depois da leitura, parte do formulário mais recente (o diretor pode ter digitado enquanto carregava).
+                  const c = ciRef.current; setCi({ ...c, prioridades: c.prioridades.map((q) => (q.id === p.id ? { ...q, ...novo } : q)) });
+                };
+                const rotulos = rotulosDosVinculos(p.vinculos, b.indicadores, projetos);
+                return (
+                  <div key={p.id} className="space-y-3 rounded border bg-background p-3">
+                    {p.gov_acao_id && <Badge variant="secondary">Comitê {p.gov_comite_codigo || "—"}</Badge>}
+                    <div className="flex items-start gap-2">
+                      <FormField id={`pri-${i}-titulo`} className="flex-1" label={`${i + 1}. O que vai entregar?`} required error={erroCampo(`pri-${i}-titulo`)}><Input placeholder="Ex.: fechar o contrato com o fornecedor X" value={p.titulo} disabled={!podeEditar} onChange={(e) => set({ titulo: e.target.value })} /></FormField>
+                      {remover && <div className="pt-7">{remover}</div>}
+                    </div>
+                    <div className="space-y-1.5 min-w-0"><Label id={`pri-${i}-fonte-l`}>De qual projeto ou iniciativa? <span className="text-muted-foreground">(opcional)</span></Label>
+                      <FonteSelect labelId={`pri-${i}-fonte-l`} valor={fonte} rotulo={rotulo} grupos={grupos} disabled={!podeEditar} onChange={(v) => void escolher(v)} />
+                      {fonte !== "nenhum" && <p className="break-words text-xs text-muted-foreground">Vínculo (vem do cadastro): {rotulos.length ? rotulos.join(" · ") : "sem vínculo no cadastro"}</p>}
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-[1fr_160px]">
+                      <FormField id={`pri-${i}-resultado`} label={<>Resultado esperado até sexta <span className="text-muted-foreground">(opcional)</span></>}><Input placeholder="Ex.: contrato assinado e enviado ao financeiro" value={p.resultado} disabled={!podeEditar} onChange={(e) => set({ resultado: e.target.value })} /></FormField>
+                      <FormField id={`pri-${i}-prazo`} label="Prazo" required={!!p.titulo.trim()} error={erroCampo(`pri-${i}-prazo`)}><Input type="date" value={p.prazo} disabled={!podeEditar} onChange={(e) => set({ prazo: e.target.value })} /></FormField>
+                    </div>
+                    {/* Responsável: o diretor. Só aparece para corrigir uma prioridade antiga com responsável incompleto. */}
+                    {!responsavelOk(p.responsavel) && <div className="space-y-1"><Label>Responsável pela entrega</Label>{RespSelect({ id: `pri-${i}-resp`, v: p.responsavel, on: (r) => set({ responsavel: r }) })}</div>}
+                  </div>
+                );
+              }
               return (
                 <div key={p.id} className={cn("grid gap-2 rounded border p-3 md:grid-cols-[1fr_1fr_auto]", visualNovo && "bg-background")}>
                   {p.gov_acao_id && <div className="md:col-span-3"><Badge variant="secondary">Comitê {p.gov_comite_codigo || "—"}</Badge></div>}
@@ -799,7 +876,7 @@ export default function MetasSemanal() {
 
           <section className={cn("scroll-mt-40", !visualNovo && "space-y-3 border-b py-5")} id="bloco-apoio" tabIndex={-1}>
             <BlocoPergunta ativo={visualNovo} numero={`${nP("plano")}.2`} titulo="Apoio e confiança" pergunta="Precisa de apoio de alguém? E qual a sua confiança em cumprir a semana?">
-            <div className="space-y-1"><Label htmlFor="semanal-apoio">Apoio necessário (de quem e para quê) · opcional</Label><Textarea id="semanal-apoio" rows={3} value={ci.apoio} disabled={!podeEditar} onChange={(e) => setCi({ ...ci, apoio: e.target.value })} /></div>
+            <div className="space-y-1"><Label htmlFor="semanal-apoio">{T("Apoio necessário (de quem e para quê) · opcional", <>Apoio necessário (de quem e para quê) <span className="text-muted-foreground">(opcional)</span></>)}</Label><Textarea id="semanal-apoio" placeholder={T(undefined, "Ex.: preciso do Financeiro para liberar a verba do evento até quinta")} rows={3} value={ci.apoio} disabled={!podeEditar} onChange={(e) => setCi({ ...ci, apoio: e.target.value })} /></div>
             <Escala lbl="Confiança em cumprir a semana (1 = baixa, 5 = alta)" v={ci.confianca} on={(n) => setCi({ ...ci, confianca: n })} />
             </BlocoPergunta>
           </section>
