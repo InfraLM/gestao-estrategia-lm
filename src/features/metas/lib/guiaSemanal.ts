@@ -160,3 +160,9 @@ export function vinculosDaFonte(valor: string, ctx: {
   }
   return { iniciativa_id: id, vinculos: v };
 }
+
+/** Risco com "Quem precisa agir?" preenchido vira impedimento para a outra cadeira (proposta D, 03/12/2026). */
+export function avisoQuemPrecisaAgir(cadeira?: { nome?: string | null; diretor_nome?: string | null } | null): string {
+  const quem = cadeira?.diretor_nome?.trim() || cadeira?.nome?.trim() || "essa cadeira";
+  return `Vira um impedimento para ${quem} responder no formulário da próxima semana.`;
+}

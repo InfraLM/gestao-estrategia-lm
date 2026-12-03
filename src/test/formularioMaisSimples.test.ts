@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { fonteDaPrioridade, rotulosDosVinculos, vinculosDaFonte } from "@/features/metas/lib/guiaSemanal";
+import { avisoQuemPrecisaAgir, fonteDaPrioridade, rotulosDosVinculos, vinculosDaFonte } from "@/features/metas/lib/guiaSemanal";
 
 // Formulário semanal mais simples (propostas aprovadas pelo Arthur em 03/12/2026).
 describe("prioridade herda os vínculos do projeto ou da iniciativa (A)", () => {
@@ -38,5 +38,13 @@ describe("prioridade herda os vínculos do projeto ou da iniciativa (A)", () => 
   it("monta a linha de vínculos com os códigos", () => {
     const v = { bsc: ["b1"], kr: ["k1"], cesta: ["sumiu"], projetos: ["p1"] };
     expect(rotulosDosVinculos(v, indicadores, [{ id: "p1", codigo: "P011", nome: "IES" }])).toEqual(["P011", "BSC F1.1", "KR KR1"]);
+  });
+});
+
+describe("quem precisa agir no risco (D 4a)", () => {
+  it("avisa com o nome do diretor; sem diretor, usa a cadeira", () => {
+    expect(avisoQuemPrecisaAgir({ nome: "Marketing", diretor_nome: "Ana" })).toBe("Vira um impedimento para Ana responder no formulário da próxima semana.");
+    expect(avisoQuemPrecisaAgir({ nome: "Marketing", diretor_nome: " " })).toContain("para Marketing responder");
+    expect(avisoQuemPrecisaAgir(undefined)).toContain("para essa cadeira responder");
   });
 });
