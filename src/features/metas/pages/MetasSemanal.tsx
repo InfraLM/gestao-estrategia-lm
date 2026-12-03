@@ -738,8 +738,8 @@ export default function MetasSemanal() {
             </details>}
             {podeEditar && visualNovo && !novoRiscoAberto && <Button variant="outline" onClick={() => setNovoRiscoAberto(true)}>+ Novo risco, impedimento ou decisão</Button>}
             {podeEditar && visualNovo && novoRiscoAberto && <div className="grid gap-3 rounded border p-3 sm:grid-cols-2">
-              <FormField id="risco-tipo" label="É risco, impedimento ou decisão?"><Select value={novoRisco.tipo} onValueChange={(v) => setNovoRisco({ ...novoRisco, tipo: v })}><SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{Object.entries(TIPO_RISCO).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent></Select></FormField>
+              <div className="space-y-1.5"><Label htmlFor="risco-tipo">É risco, impedimento ou decisão?</Label><Select value={novoRisco.tipo} onValueChange={(v) => setNovoRisco({ ...novoRisco, tipo: v })}><SelectTrigger id="risco-tipo"><SelectValue /></SelectTrigger>
+                <SelectContent>{Object.entries(TIPO_RISCO).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent></Select></div>
               <FormField id="risco-descricao" label="O que está acontecendo?" required><Textarea placeholder="Ex.: sem acesso ao sistema X, a migração está parada" maxLength={4000} value={novoRisco.descricao} onChange={(e) => setNovoRisco({ ...novoRisco, descricao: e.target.value })} /></FormField>
               <FormField id="risco-impacto" label={<>O que acontece se não resolver? <span className="text-muted-foreground">(opcional)</span></>}><Textarea placeholder="Ex.: a turma de janeiro abre sem o material novo" maxLength={4000} value={novoRisco.impacto} onChange={e=>setNovoRisco({...novoRisco,impacto:e.target.value})} /></FormField>
               <div className="space-y-1.5">
