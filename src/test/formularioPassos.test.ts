@@ -14,7 +14,7 @@ describe("formulário semanal em passos (decisão da Naira, 26/11)", () => {
   it("cada seção cai no seu passo, e as pendências são contadas por passo", () => {
     expect(passoDaSecao("bloco-extras")).toBe("semana");
     expect(passoDaSecao("bloco-impedimentos")).toBe("riscos");
-    expect(passoDaSecao("bloco-status-report")).toBe("reunioes");
+    expect(passoDaSecao("bloco-status-report")).toBe("semana");
     expect(passoDaSecao("bloco-apoio")).toBe("plano");
     expect(passoDaSecao("bloco-kpis")).toBe("farol");
     expect(secaoDaPendencia("farol-abc")).toBe("bloco-farol");

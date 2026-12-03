@@ -1,9 +1,11 @@
-import { useState } from "react";
-import { Check } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
+import { Check, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { faltaTexto, PASSO_LBL, type PassoCiclo, type JustificativaFarol } from "@/features/metas/lib/guiaSemanal";
+import { faltaTexto, PASSO_LBL, type PassoCiclo, type JustificativaFarol, type EstadoEntrega } from "@/features/metas/lib/guiaSemanal";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 const fmtNumero = (v: number | null, unidade: string | null) => v == null ? "—" : `${v.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}${unidade ? ` ${unidade}` : ""}`;
 const fmtMes = (c: string) => `${c.slice(5, 7)}/${c.slice(0, 4)}`;
@@ -47,8 +49,8 @@ export function BlocoFarol({ lista, unidades, onChange, podeEditar, carregando, 
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        {vermelhos > 0 ? `${vermelhos === 1 ? "1 indicador está vermelho" : `${vermelhos} indicadores estão vermelhos`}: explique a causa, o impacto e o que vai fazer. ` : ""}
-        Os amarelos estão perto da meta: comentar é opcional.
+        Este passo só aparece quando algum indicador seu está fora da meta. <b className="text-foreground">Vermelho:</b> explique causa, impacto e ação (obrigatório). <b className="text-foreground">Amarelo:</b> comentar é opcional.
+        {vermelhos > 0 ? ` Agora: ${vermelhos === 1 ? "1 indicador vermelho" : `${vermelhos} indicadores vermelhos`}.` : ""}
       </p>
       {lista.map((j) => {
         const obrig = j.cor === "vermelho";
@@ -70,6 +72,56 @@ export function BlocoFarol({ lista, unidades, onChange, podeEditar, carregando, 
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/** Título numerado (ex.: "2.1") e a pergunta numa frase, no topo de cada bloco do formulário em passos. */
+export function CabecalhoPergunta({ numero, titulo, pergunta, id }: { numero: string; titulo: string; pergunta?: string; id?: string }) {
+  return (
+    <div className="space-y-0.5">
+      <h2 id={id} className="text-base font-semibold"><span className="mr-2 tabular-nums text-primary">{numero}</span>{titulo}</h2>
+      {pergunta && <p className="text-sm text-muted-foreground">{pergunta}</p>}
+    </div>
+  );
+}
+
+/**
+ * Bloco de pergunta do formulário em passos (pedido da Naira, 02/12/2026, P1): título numerado, pergunta e a área de
+ * resposta com fundo próprio. Com ativo = false devolve só o conteúdo, para o formulário antigo ficar igual.
+ */
+export function BlocoPergunta({ ativo = true, numero, titulo, pergunta, children, className }: {
+  ativo?: boolean; numero: string; titulo: string; pergunta?: string; children: ReactNode; className?: string;
+}) {
+  const id = useId();
+  if (!ativo) return <>{children}</>;
+  return (
+    <div role="group" aria-labelledby={id} className={cn("space-y-2 py-3", className)}>
+      <CabecalhoPergunta id={id} numero={numero} titulo={titulo} pergunta={pergunta} />
+      <div className="min-w-0 space-y-3 rounded-lg border bg-muted/30 p-4">{children}</div>
+    </div>
+  );
+}
+
+/** Resposta da prioridade da semana passada: 2 botões grandes (Entregue / Ainda em aberto) e "Cancelar" num link menor. */
+export function EntregueOuAberto({ estado, onEscolher, disabled, rotulo }: {
+  estado: EstadoEntrega | null; onEscolher: (e: EstadoEntrega | null) => void; disabled?: boolean; rotulo: string;
+}) {
+  if (estado === "cancelado") return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Badge variant="secondary">Cancelada · sai das próximas semanas</Badge>
+      {!disabled && <Button type="button" size="sm" variant="link" className="h-auto p-0 text-xs" onClick={() => onEscolher(null)}>desfazer</Button>}
+    </div>
+  );
+  return (
+    <div className="space-y-1.5">
+      <div role="group" aria-label={rotulo} className="grid grid-cols-2 gap-2 sm:max-w-md">
+        <Button type="button" variant={estado === "entregue" ? "default" : "outline"} aria-pressed={estado === "entregue"} disabled={disabled}
+          className={cn("h-11", estado === "entregue" && "bg-success text-success-foreground hover:bg-success/90")} onClick={() => onEscolher("entregue")}><Check className="mr-1.5 h-4 w-4" />Entregue</Button>
+        <Button type="button" variant={estado === "aberto" ? "secondary" : "outline"} aria-pressed={estado === "aberto"} disabled={disabled}
+          className={cn("h-11", estado === "aberto" && "border-primary")} onClick={() => onEscolher("aberto")}><Clock className="mr-1.5 h-4 w-4" />Ainda em aberto</Button>
+      </div>
+      {!disabled && <Button type="button" size="sm" variant="link" className="h-auto p-0 text-xs text-muted-foreground" onClick={() => onEscolher("cancelado")}>Cancelar esta prioridade</Button>}
     </div>
   );
 }

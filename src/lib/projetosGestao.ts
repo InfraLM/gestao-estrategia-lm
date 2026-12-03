@@ -80,3 +80,15 @@ export function srPendentesPorCadeira(projetos: { codigo: string; status: string
   }
   return out;
 }
+
+/**
+ * Projetos que a cadeira enxerga no formulário semanal (pedido da Naira, 02/12/2026, P4): os que ela é a principal
+ * e os que ela apoia (marcados com apoio = true). Os ids em "manter" (vínculos já salvos) continuam na lista,
+ * para nunca sumir um vínculo gravado.
+ */
+export function projetosDaCadeira<T extends { id: string; cadeira_id?: string | null }>(projetos: T[], apoio: { projeto_id: string; cadeira_id: string }[], cadeira: string, manter: string[] = []): (T & { apoio: boolean })[] {
+  const deApoio = new Set(apoio.filter((a) => a.cadeira_id === cadeira).map((a) => a.projeto_id));
+  return projetos
+    .filter((p) => p.cadeira_id === cadeira || deApoio.has(p.id) || manter.includes(p.id))
+    .map((p) => ({ ...p, apoio: p.cadeira_id !== cadeira && deApoio.has(p.id) }));
+}

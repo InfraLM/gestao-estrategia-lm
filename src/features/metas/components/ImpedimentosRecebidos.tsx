@@ -59,11 +59,11 @@ function Linha({ item: r, cadeira, ciclo, editar, governanca, onReload }: { item
   </article>;
 }
 
-export default function ImpedimentosRecebidos({ itens, cadeira, ciclo, editar, governanca, onReload }: { itens:Impedimento[]; cadeira:string; ciclo:string; editar:boolean; governanca:boolean; onReload:()=>void }) {
+export default function ImpedimentosRecebidos({ itens, cadeira, ciclo, editar, governanca, onReload, semTitulo }: { itens:Impedimento[]; cadeira:string; ciclo:string; editar:boolean; governanca:boolean; onReload:()=>void; semTitulo?:boolean }) {
   const recebidos=itens.filter(r=>devidoImpedimento(r,cadeira,ciclo));
   const outros=itens.filter(r=>!recebidos.some(x=>x.id===r.id));
   return <section id="bloco-impedimentos" className="space-y-2">
-    <h2 className="font-semibold">Impedimentos recebidos e sinalizados</h2>
+    {!semTitulo && <h2 className="font-semibold">Impedimentos recebidos e sinalizados</h2>}
     {!itens.length && <p className="text-sm text-muted-foreground">Nenhum impedimento atribuído.</p>}
     {recebidos.map(r=><Linha key={`${r.id}-${r.resposta_ciclo?.plano ?? ''}-${r.resposta_status}`} item={r} cadeira={cadeira} ciclo={ciclo} editar={editar} governanca={governanca} onReload={onReload}/>)}
     {outros.length>0 && <details open={outros.some(r=>r.cadeira_id===cadeira && !['resolvido','nao_procede'].includes(r.resposta_status))}><summary className="cursor-pointer text-sm">Sinalizados / encerrados ({outros.length})</summary>{outros.map(r=><Linha key={`${r.id}-${r.resposta_status}`} item={r} cadeira={cadeira} ciclo={ciclo} editar={editar} governanca={governanca} onReload={onReload}/>)}</details>}

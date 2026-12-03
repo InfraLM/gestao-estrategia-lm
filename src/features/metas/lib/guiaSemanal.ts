@@ -44,9 +44,10 @@ export function passosDoCiclo(temFarol: boolean): PassoCiclo[] {
 /** Em qual passo fica cada seção do formulário (as seções continuam montadas; só a visível muda). */
 export function passoDaSecao(secao: string): PassoCiclo {
   if (secao === "bloco-farol" || secao === "bloco-kpis") return "farol";
-  if (secao === "bloco-entregas" || secao === "bloco-extras") return "semana";
+  // Status Report dos projetos fica em "Como foi a semana" (pedido da Naira, 02/12/2026, P1).
+  if (secao === "bloco-entregas" || secao === "bloco-extras" || secao === "bloco-status-report") return "semana";
   if (secao === "bloco-riscos" || secao === "bloco-impedimentos") return "riscos";
-  if (secao === "bloco-atas" || secao === "bloco-status-report") return "reunioes";
+  if (secao === "bloco-atas") return "reunioes";
   if (secao === "bloco-prioridades" || secao === "bloco-apoio") return "plano";
   return "revisao";
 }
@@ -88,4 +89,24 @@ export function pendenciaListaFarol(carregando: boolean, erro: boolean): Pendenc
 export function usaVisualNovo(roles: string[], busca: string): boolean {
   if (new URLSearchParams(busca).get("visual") === "atual") return false;
   return roles.includes("super_admin");
+}
+
+/**
+ * Prioridade da semana passada respondida com 2 botões (pedido da Naira, 02/12/2026, P3): Entregue ou Ainda em aberto;
+ * Cancelar fica num link menor. Os status gravados não mudam: só entregue e cancelado tiram a prioridade da pilha.
+ * - herdada (de semanas anteriores): em aberto = "" (como hoje);
+ * - da semana: em aberto = "nao_entregue" (continua pedindo o motivo e o novo prazo).
+ * "parcial" e "nao_entregue" antigos aparecem como "Ainda em aberto".
+ */
+export type EstadoEntrega = "entregue" | "aberto" | "cancelado";
+export function estadoDaEntrega(status: string | null | undefined, herdada: boolean): EstadoEntrega | null {
+  if (status === "entregue" || status === "cancelado") return status;
+  if (status === "parcial" || status === "nao_entregue") return "aberto";
+  return herdada ? "aberto" : null;
+}
+/** Status a gravar para o estado escolhido; null (desfazer) volta para "sem resposta". */
+export function statusDoEstado(estado: EstadoEntrega | null, herdada: boolean): "" | "entregue" | "nao_entregue" | "cancelado" {
+  if (estado === "entregue" || estado === "cancelado") return estado;
+  if (estado === "aberto") return herdada ? "" : "nao_entregue";
+  return "";
 }
