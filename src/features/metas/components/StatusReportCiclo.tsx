@@ -18,8 +18,8 @@ const db = supabase as any;
 export type ResumoSR = { total: number; completos: number; pendentes: string[] };
 
 /** Etapa do checkout no último ciclo do mês: status report de cada projeto em aberto da cadeira principal. */
-export default function StatusReportCiclo({ cadeira, competencia, ciclo, podeEditar, userId, userNome, onResumo }: {
-  cadeira: string; competencia: string; ciclo: string; podeEditar: boolean; userId?: string; userNome: string | null; onResumo: (r: ResumoSR) => void;
+export default function StatusReportCiclo({ cadeira, competencia, ciclo, podeEditar, userId, userNome, onResumo, semTitulo }: {
+  cadeira: string; competencia: string; ciclo: string; podeEditar: boolean; userId?: string; userNome: string | null; onResumo: (r: ResumoSR) => void; semTitulo?: boolean;
 }) {
   const [projs, setProjs] = useState<any[]>([]);
   const [regs, setRegs] = useState<Record<string, any>>({});
@@ -38,8 +38,8 @@ export default function StatusReportCiclo({ cadeira, competencia, ciclo, podeEdi
   }, [projs, regs]);
 
   return (
-    <section className="py-5 border-b space-y-3 scroll-mt-40" id="bloco-status-report" tabIndex={-1}>
-      <h2 className="font-semibold">5. Status report dos projetos · {compLabel(competencia)}</h2>
+    <section className={semTitulo ? "space-y-3 scroll-mt-40" : "py-5 border-b space-y-3 scroll-mt-40"} id="bloco-status-report" tabIndex={-1}>
+      {!semTitulo && <h2 className="font-semibold">5. Status report dos projetos · {compLabel(competencia)}</h2>}
       <p className="text-xs text-muted-foreground">Último ciclo do mês: anexe o status report de cada projeto em aberto em que sua cadeira é a principal e aponte o farol. A falta de anexo fica como pendência, mas não impede o envio do ciclo.</p>
       {!projs.length && <p className="text-sm text-muted-foreground">Nenhum projeto em aberto com esta cadeira como principal. Se faltar algum, peça à Governança em "Responsáveis dos projetos".</p>}
       {projs.map((p) => <LinhaProjeto key={p.id + competencia} p={p} atual={regs[p.codigo]} competencia={competencia} ciclo={ciclo} cadeira={cadeira} podeEditar={podeEditar} userId={userId} userNome={userNome} onSalvo={load} />)}

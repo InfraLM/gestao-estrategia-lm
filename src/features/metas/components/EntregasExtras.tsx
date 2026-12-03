@@ -21,7 +21,7 @@ export function ExtrasLeitura({ conteudo, historico = false }: { conteudo: any; 
   </div>;
 }
 
-export default function EntregasExtras({ lista, onChange, disabled, legado, governanca }: { lista: EntregaExtra[]; onChange: (x: EntregaExtra[]) => void; disabled: boolean; legado: any; governanca: boolean }) {
+export default function EntregasExtras({ lista, onChange, disabled, legado, governanca, semTitulo }: { lista: EntregaExtra[]; onChange: (x: EntregaExtra[]) => void; disabled: boolean; legado: any; governanca: boolean; semTitulo?: boolean }) {
   const [motivos, setMotivos] = useState<MotivoExtra[]>([]);
   const [erro, setErro] = useState(''); const [ocupado, setOcupado] = useState(false);
   const [novo, setNovo] = useState('');
@@ -31,7 +31,7 @@ export default function EntregasExtras({ lista, onChange, disabled, legado, gove
   const salvar = (m: MotivoExtra) => runOnce.current(async () => { setOcupado(true); try { const { error } = await db.from('mt_extra_motivos').update({ nome: m.nome.trim(), ativo: m.ativo }).eq('id', m.id); if (error) throw error; toast.success('Motivo salvo.'); carregar(); } catch (e: any) { toast.error(e?.message ?? 'Não foi possível salvar'); } finally { setOcupado(false); } });
   const adicionar = () => runOnce.current(async () => { if (!novo.trim()) return; setOcupado(true); try { const { error } = await db.from('mt_extra_motivos').insert({ nome: novo.trim(), ordem: motivos.length + 1 }); if (error) throw error; setNovo(''); carregar(); } catch (e: any) { toast.error(e?.message ?? 'Não foi possível adicionar'); } finally { setOcupado(false); } });
   return <div className="space-y-3">
-    <h2 className="font-semibold">Entregas fora do planejado</h2>
+    {!semTitulo && <h2 className="font-semibold">Entregas fora do planejado</h2>}
     {erro && <p className="text-destructive text-sm">{erro}<Button variant="link" onClick={carregar}>Tentar novamente</Button></p>}
     {lista.map((e, i) => {
       const atualizar = (x: Partial<EntregaExtra>) => onChange(lista.map((l, n) => n === i ? { ...l, ...x } : l));

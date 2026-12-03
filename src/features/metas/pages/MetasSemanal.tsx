@@ -47,10 +47,10 @@ import EntregasExtras from '@/features/metas/components/EntregasExtras';
 import { semanaLink } from '@/lib/avisosCiclo';
 import { sugerirDesvio } from '@/features/metas/lib/dashboardRotina';
 import { INICIO_FREQUENCIA, periodoApontamento, resumoFrequencia } from '@/lib/frequenciaApontamento';
-import { TextoResumido, PassosCiclo, BlocoFarol } from '@/features/metas/components/GuiaCicloSemanal';
+import { TextoResumido, PassosCiclo, BlocoFarol, BlocoPergunta, CabecalhoPergunta, EntregueOuAberto } from '@/features/metas/components/GuiaCicloSemanal';
 import { useFarolDaCadeira } from '@/features/metas/hooks/useFarolDaCadeira';
 import { cn } from '@/lib/utils';
-import { pendenciasPorSecao, rotuloContador, faltaTexto, usaVisualNovo, passosDoCiclo, passoDaSecao, pendenciasPorPasso, mesclarJustificativas, pendenciasFarol, pendenciaListaFarol, secaoDaPendencia, PASSO_LBL, type PassoCiclo } from '@/features/metas/lib/guiaSemanal';
+import { pendenciasPorSecao, rotuloContador, faltaTexto, usaVisualNovo, passosDoCiclo, passoDaSecao, pendenciasPorPasso, mesclarJustificativas, pendenciasFarol, pendenciaListaFarol, secaoDaPendencia, PASSO_LBL, estadoDaEntrega, statusDoEstado, type PassoCiclo } from '@/features/metas/lib/guiaSemanal';
 
 const db = supabase as any;
 export type Prioridade = PrioridadeV2;
@@ -114,6 +114,7 @@ export default function MetasSemanal() {
   }, [impedimentos]);
   const [contatos, setContatos] = useState<any[]>([]);
   const [projetos, setProjetos] = useState<ProjetoLite[]>([]);
+  const [apoioCad, setApoioCad] = useState<{ projeto_id: string; cadeira_id: string }[]>([]);
   const [todosKpis, setTodosKpis] = useState<KpiRetrato[]>([]);
   const [desvioEscolha, setDesvioEscolha] = useState(false);
   const [outrosAberto, setOutrosAberto] = useState(false);
@@ -158,18 +159,19 @@ export default function MetasSemanal() {
   const load = async () => {
     if (!cad) return;
     clearTimeout(timer.current); sujo.current = { checkin: false, checkout: false };
-    const [{ data }, { data: rs }, { data: cts }, { data: reg }, { data: arv }, { data: prj }, { data: cg }, { data: indsRev }] = await Promise.all([
+    const [{ data }, { data: rs }, { data: cts }, { data: reg }, { data: arv }, { data: prj }, { data: cg }, { data: indsRev }, { data: apoioRows }] = await Promise.all([
       // Todo o histórico da cadeira: prioridades em aberto empilham de todas as semanas.
       db.from("mt_checkins").select("*").eq("cadeira_id", cad).lte("semana", sem),
       db.from("mt_rotina_riscos").select("*").eq("cadeira_id", cad).order("created_at"),
       db.from("mt_rotina_contatos").select("*").eq("cadeira_id", cad),
       db.from("mt_parametros").select("valor").eq("chave", "regua").maybeSingle(),
       db.from("conteudo_editavel").select("valor,updated_at").eq("chave", "bsc.rev02").maybeSingle(),
-      db.from("projetos").select("id,codigo,nome,objetivos,krs").order("codigo"),
+      db.from("projetos").select("id,codigo,nome,objetivos,krs,cadeira_id").order("codigo"),
       db.from("org_organograma_cargos").select("id").eq("mt_cadeira_id", cad).eq("ativo", true),
       db.from("mt_indicadores").select("nome,nome_anterior").eq("origem", "bsc").not("nome_anterior", "is", null),
+      db.from("projeto_cadeiras_apoio").select("projeto_id,cadeira_id").eq("cadeira_id", cad),
     ]);
-    setProjetos(prj ?? []);
+    setProjetos(prj ?? []); setApoioCad(apoioRows ?? []);
     const ids = (cg ?? []).map((x: any) => x.id);
     if (ids.length) { const { data: f } = await db.from("org_organograma_cargos").select("id,nome,ocupante_nome").in("parent_id", ids).eq("ativo", true).order("ordem"); setLideres(f ?? []); } else setLideres([]);
     const mapa: Record<string, string> = {};
@@ -476,6 +478,10 @@ export default function MetasSemanal() {
   const passoAtual: PassoCiclo = passos.includes(passo) ? passo : passos[0];
   const idxPasso = passos.indexOf(passoAtual);
   const ve = (p: PassoCiclo) => !visualNovo || passoAtual === p;
+  // Número de cada bloco no formulário em passos: "<passo>.<n>" (pedido da Naira, 02/12/2026, P1).
+  const nP = (p: PassoCiclo) => passos.indexOf(p) + 1;
+  const temListaFarol = justFarol.length > 0 || farolCad.carregando || farolCad.erro;
+  const apoioVinc = visualNovo ? apoioCad : undefined;
   const irParaPasso = (p: PassoCiclo) => { setVista("formulario"); setPasso(p); if (p === "plano") setAba("checkin"); else if (p !== "revisao") setAba("checkout"); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const cicloEnviado = seloCiclo(rows.find((x) => x.tipo === "checkin"), rows.find((x) => x.tipo === "checkout"), sem).estado === "enviado";
   const prazoTxt = prazoCiclo(sem).toLocaleString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
@@ -519,10 +525,11 @@ export default function MetasSemanal() {
 
         <TabsContent value="checkout" className="space-y-4">
           {!visualNovo && <p className="text-sm text-muted-foreground">Retrospectiva da semana que passou: KPIs, entregas, riscos e pendências das reuniões.</p>}
-          {visualNovo && ve("farol") && <section className="space-y-3 py-2 scroll-mt-40" id="bloco-farol" tabIndex={-1}>
-            <h2 className="font-semibold">Indicadores fora da meta</h2>
-            <BlocoFarol lista={justFarol} unidades={Object.fromEntries(b.indicadores.map((i) => [i.id, i.unidade ?? null]))} podeEditar={podeEditar && !co.primeiro_envio_em}
-              carregando={farolCad.carregando} erro={farolCad.erro} onChange={(l) => setCo({ ...co, farol_justificativas: l })} />
+          {visualNovo && ve("farol") && <section className="scroll-mt-40" id="bloco-farol" tabIndex={-1}>
+            {temListaFarol && <BlocoPergunta numero={`${nP("farol")}.1`} titulo="Indicadores fora da meta" pergunta="O que explica cada indicador fora da meta?">
+              <BlocoFarol lista={justFarol} unidades={Object.fromEntries(b.indicadores.map((i) => [i.id, i.unidade ?? null]))} podeEditar={podeEditar && !co.primeiro_envio_em}
+                carregando={farolCad.carregando} erro={farolCad.erro} onChange={(l) => setCo({ ...co, farol_justificativas: l })} />
+            </BlocoPergunta>}
           </section>}
           <section className={cn("space-y-3 border-b py-5 scroll-mt-40", visualNovo && !(ve("farol") && retrato.some((k) => k.desvio_critico)) && "hidden")} id="bloco-kpis" tabIndex={-1}>
             <div className={cn("flex flex-wrap items-center justify-between gap-2", visualNovo && "hidden")}>
@@ -531,7 +538,7 @@ export default function MetasSemanal() {
               {podeEditar && sem>=INICIO_FREQUENCIA && !co.primeiro_envio_em && <Button size="sm" variant="outline" onClick={()=>{setOutrosAberto(!outrosAberto);setOutrosSel([]);}}><Plus className="h-4 w-4 mr-1"/>Apontar outros KPIs</Button>}
               {podeEditar && noAlvo.length > 0 && <Button size="sm" variant="outline" onClick={() => setCo({ ...co, kpis_resposta: confirmarNoAlvo(retrato, co.kpis_resposta, sem) })}>Confirmar Sim nos {noAlvo.length} no alvo</Button>}
             </div>
-            {visualNovo && <h3 className="text-sm font-semibold">Desvio crítico: fora da meta por 2 ou mais períodos e abaixo de 70%</h3>}
+            {visualNovo && <CabecalhoPergunta numero={`${nP("farol")}.${temListaFarol ? 2 : 1}`} titulo="Desvio crítico" pergunta="Fora da meta por 2 ou mais períodos e abaixo de 70%: qual a causa, o impacto e o plano de ação?" />}
             {visualNovo ? <p className="hidden">Opcional: diga se cada indicador está dentro do esperado. Isso não muda o lançamento do mês.{co.primeiro_envio_em ? ` Números guardados no envio de ${new Date(co.primeiro_envio_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}.` : ""}</p> : <p className="text-xs text-muted-foreground">Resposta opcional. {co.primeiro_envio_em ? `Números gravados no envio de ${new Date(co.primeiro_envio_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}` : "Números ao vivo até o envio"}{sem>=INICIO_FREQUENCIA?' · período fechado indicado em cada KPI':competencia ? ` · competência ${competencia.slice(5)}/${competencia.slice(0, 4)}` : " · semana sem competência mensal"}. Não altera o lançamento mensal.</p>}
             {T(<p className="text-sm rounded bg-muted p-2">Cada KPI pede um apontamento conforme o tipo: <b>valor mensal</b> (On/Off calculado após o fim do mês), <b>meta semestral/anual</b> (você declara On/Off no mês; justificativa se Off) ou <b>entrega</b> (status de implantação × prazo).</p>, <p className="text-sm rounded bg-muted p-2">Cada indicador é respondido de um jeito: <b>valor do mês</b> (o app calcula se ficou na meta quando o mês fecha), <b>meta do semestre ou do ano</b> (você diz se está na meta; se estiver fora, explica o motivo) ou <b>entrega</b> (você conta como está a implantação e o prazo).</p>)}
             {desvioEscolha && <Select onValueChange={id=>{const k=todosKpis.find(k=>k.indicador_id===id);if(!k)return;setCo({...co,kpis_retrato:[...retrato,{...k,desvio_critico:true}],kpis_resposta:[...co.kpis_resposta.filter(r=>r.indicador_id!==id),{...respostaVazia(id,sem),desvio_critico:true,ok:false}]});setDesvioEscolha(false);}}><SelectTrigger aria-label="KPI fora do calendário"><SelectValue placeholder="Adicionar KPI próprio fora do calendário"/></SelectTrigger><SelectContent>{todosKpis.filter(k=>!retrato.some(r=>r.indicador_id===k.indicador_id)).map(k=><SelectItem key={k.indicador_id} value={k.indicador_id}>{k.codigo} · {k.nome}</SelectItem>)}</SelectContent></Select>}
@@ -618,7 +625,7 @@ export default function MetasSemanal() {
                                 <SelectContent>{["a_iniciar", "em_andamento", "concluida", "cancelada"].map((s) => <SelectItem key={s} value={s}>{STATUS_INI[s]}</SelectItem>)}</SelectContent></Select></div>
                           </div>
                           <div className="space-y-1"><Label>Responsável pela entrega</Label>{RespSelect({ id: `kpi-${k.indicador_id}-resp`, v: r.responsavel, on: (x) => setResp(k.indicador_id, { responsavel: x }) })}</div>
-                          <VinculosAcao id={`kpi-${k.indicador_id}-vinc`} valor={r.vinculos} onChange={(v) => setResp(k.indicador_id, { vinculos: v })} indicadores={b.indicadores} okrs={b.okrs} objetivos={b.objetivos} projetos={projetos} cadeira={cad} disabled={!podeEditar} />
+                          <VinculosAcao id={`kpi-${k.indicador_id}-vinc`} valor={r.vinculos} onChange={(v) => setResp(k.indicador_id, { vinculos: v })} indicadores={b.indicadores} okrs={b.okrs} objetivos={b.objetivos} projetos={projetos} apoio={apoioVinc} cadeira={cad} disabled={!podeEditar} />
                           {cand.length > 0 && <div id={`kpi-${k.indicador_id}-reap`} tabIndex={-1} className="space-y-1 text-sm">
                             <p>Já existe iniciativa aberta deste indicador criada em check-in anterior: <b>{cand[0].titulo}</b></p>
                             <div className="flex gap-2">
@@ -637,8 +644,9 @@ export default function MetasSemanal() {
               {(co.kpis ?? []).map((k, i) => { const ind = b.indicadores.find((x) => x.id === k.indicador_id); return <p key={i}>{ind?.codigo} · {ind?.nome} {k.valor && `— ${k.valor}`} {k.situacao && `(${SITUACAO_LBL[k.situacao]})`}</p>; })}</div>}
           </section>
 
-          <section className={cn("space-y-4 border-b py-5 scroll-mt-40", !ve("semana") && "hidden")} id="bloco-entregas" tabIndex={-1}>
-            <div className="flex flex-wrap justify-between gap-2"><h2 className="font-semibold">{T("2. Entregas das prioridades", "O que você entregou das prioridades da semana passada?")}</h2></div>
+          <section className={cn("scroll-mt-40", !visualNovo && "space-y-4 border-b py-5", !ve("semana") && "hidden")} id="bloco-entregas" tabIndex={-1}>
+            {!visualNovo && <div className="flex flex-wrap justify-between gap-2"><h2 className="font-semibold">2. Entregas das prioridades</h2></div>}
+            <BlocoPergunta ativo={visualNovo} numero={`${nP("semana")}.1`} titulo="Prioridades da semana passada" pergunta="O que você entregou?">
             {co.entregas.length === 0 && <p className="text-sm text-muted-foreground">Sem prioridades declaradas no check-in de {fmtSem(semOut)}.</p>}
             {podeEditar && entregasAtuais.length === 0 && cinOut.prioridades.some((p) => p.titulo) && (
               <Button variant="outline" size="sm" onClick={() => setCo({ ...co, entregas: mesclarHerdadas(entregasDePrioridades(cinOut.prioridades), co.entregas.filter((e) => e.herdada_de)) })}>Trazer prioridades do check-in de {fmtSem(semOut)}</Button>
@@ -646,9 +654,11 @@ export default function MetasSemanal() {
             {co.entregas.map((e, i) => {
               const set = (x: Partial<EntregaV2>) => setCo({ ...co, entregas: co.entregas.map((q, j) => (j === i ? { ...q, ...x } : q)) });
               if (e.herdada_de) return (
-                <div key={i} id={`ent-${i}`} className="rounded border border-dashed p-3 space-y-2 text-sm">
+                <div key={i} id={`ent-${i}`} tabIndex={-1} className={cn("rounded border border-dashed p-3 space-y-2 text-sm", visualNovo && "bg-background")}>
                   <p className="font-medium">{visualNovo ? <TextoResumido texto={e.titulo} /> : e.titulo} <span className="text-muted-foreground font-normal">· Prioridade estratégica apontada (ciclo {fmtSem(e.herdada_de)})</span></p>
                   <p className="text-muted-foreground">Você declarou isto como prioridade. Entregou nesta semana?</p>
+                  {visualNovo ? <EntregueOuAberto estado={estadoDaEntrega(e.status, true)} disabled={!podeEditar} rotulo={`Resultado: ${e.titulo}`}
+                    onEscolher={(x) => { if (x !== estadoDaEntrega(e.status, true)) set({ status: statusDoEstado(x, true) }); }} /> :
                   <div className="flex flex-wrap gap-2 items-center">
                     {podeEditar && e.status !== "entregue" && <Button size="sm" variant="outline" onClick={() => set({ status: "entregue" })}>Entreguei</Button>}
                     <Select value={e.status || "none"} disabled={!podeEditar} onValueChange={(v) => set({ status: (v === "none" ? "" : v) as EntregaV2["status"] })}>
@@ -657,15 +667,17 @@ export default function MetasSemanal() {
                     </Select>
                     {e.status === "entregue" && <Badge>Entregue · sai das próximas semanas</Badge>}
                     {e.status === "cancelado" && <Badge variant="secondary">Cancelado · sai das próximas semanas</Badge>}
-                  </div>
+                  </div>}
                 </div>);
               return (
-                <div key={i} className="grid gap-2 rounded border p-3 md:grid-cols-[1fr_180px]">
+                <div key={i} className={cn("grid gap-2 rounded border p-3", visualNovo ? "bg-background" : "md:grid-cols-[1fr_180px]")}>
                   <div className="self-center space-y-1"><p className="font-medium">{visualNovo ? <TextoResumido texto={e.titulo} /> : e.titulo}</p>{e.gov_acao_id && <Badge variant="secondary">Comitê {e.gov_comite_codigo || "—"}</Badge>}</div>
+                  {visualNovo ? <div id={`ent-${i}`} tabIndex={-1}><EntregueOuAberto estado={estadoDaEntrega(e.status, false)} disabled={!podeEditar} rotulo={`Resultado da entrega: ${e.titulo}`}
+                    onEscolher={(x) => { if (x !== estadoDaEntrega(e.status, false)) set({ status: statusDoEstado(x, false) as EntregaV2["status"] }); }} /></div> :
                   <Select value={e.status} onValueChange={(v) => set({ status: v as EntregaV2["status"] })} disabled={!podeEditar}>
                     <SelectTrigger id={`ent-${i}`} aria-label={`Resultado da entrega: ${e.titulo}`}><SelectValue placeholder="Resultado" /></SelectTrigger>
                     <SelectContent>{Object.entries(ENTREGA_LBL).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent>
-                  </Select>
+                  </Select>}
                   {(() => { const v = vinc(e.iniciativa_id); if (!v) return null; return (
                     <div className="md:col-span-2 flex flex-wrap items-center gap-2 text-sm">
                       <span className="text-muted-foreground">Iniciativa: <b className="text-foreground">{v.x.titulo}</b>{v.txt && ` (${v.txt})`} · atual {STATUS_INI[statusEfetivo(v.x)]}</span>
@@ -674,18 +686,22 @@ export default function MetasSemanal() {
                         <SelectContent><SelectItem value="manter">Manter status</SelectItem>{["a_iniciar", "em_andamento", "concluida", "cancelada"].map((k) => <SelectItem key={k} value={k}>Atualizar para: {STATUS_INI[k]}</SelectItem>)}</SelectContent>
                       </Select>
                     </div>); })()}
-                  {e.status && e.status !== "entregue" && <FormField id={`ent-${i}-motivo`} className="md:col-span-2" label="Por que não foi entregue e qual o novo prazo?" required error={erroCampo(`ent-${i}-motivo`)}><Input value={e.motivo} disabled={!podeEditar} onChange={(ev) => set({ motivo: ev.target.value })} /></FormField>}
+                  {e.status && e.status !== "entregue" && <FormField id={`ent-${i}-motivo`} className="md:col-span-2" label={T("Por que não foi entregue e qual o novo prazo?", e.status === "cancelado" ? "Por que foi cancelada?" : "Por que ficou em aberto e qual o novo prazo?")} required error={erroCampo(`ent-${i}-motivo`)}><Input value={e.motivo} disabled={!podeEditar} onChange={(ev) => set({ motivo: ev.target.value })} /></FormField>}
                   <div className="md:col-span-2 space-y-1"><Label>Responsável pela entrega</Label>{RespSelect({ id: `ent-${i}-resp`, v: e.responsavel ?? { tipo: "eu" }, on: (r) => set({ responsavel: r }) })}</div>
-                  <VinculosAcao id={`ent-${i}-vinc`} valor={e.vinculos} onChange={(v) => set({ vinculos: v })} indicadores={b.indicadores} okrs={b.okrs} objetivos={b.objetivos} projetos={projetos} cadeira={cad} disabled={!podeEditar} />
+                  <VinculosAcao id={`ent-${i}-vinc`} valor={e.vinculos} onChange={(v) => set({ vinculos: v })} indicadores={b.indicadores} okrs={b.okrs} objetivos={b.objetivos} projetos={projetos} apoio={apoioVinc} cadeira={cad} disabled={!podeEditar} />
                 </div>
               );
             })}
-            <AcoesEntregaCheckout cadeira={cad} ciclo={sem} podeEditar={podeEditar} indicadores={b.indicadores} objetivos={b.objetivos} iniciativas={b.iniciativas} />
+            </BlocoPergunta>
+            <BlocoPergunta ativo={visualNovo} numero={`${nP("semana")}.2`} titulo="Ações e entregas dos seus projetos" pergunta="O que avançou em cada projeto?">
+              <AcoesEntregaCheckout cadeira={cad} ciclo={sem} podeEditar={podeEditar} indicadores={b.indicadores} objetivos={b.objetivos} iniciativas={b.iniciativas} visualNovo={visualNovo} governanca={b.isGovernanca} />
+            </BlocoPergunta>
           </section>
 
           <div className={cn(!ve("riscos") && "hidden")}>
-          <section className="space-y-3 border-b py-5 scroll-mt-40" id="bloco-riscos" tabIndex={-1}>
-            <h2 className="font-semibold">{T("3. Riscos, impedimentos e decisões pendentes", "Riscos, impedimentos e decisões pendentes")}</h2>
+          <section className={cn("scroll-mt-40", !visualNovo && "space-y-3 border-b py-5")} id="bloco-riscos" tabIndex={-1}>
+            {!visualNovo && <h2 className="font-semibold">3. Riscos, impedimentos e decisões pendentes</h2>}
+            <BlocoPergunta ativo={visualNovo} numero={`${nP("riscos")}.1`} titulo="Riscos, impedimentos e decisões pendentes" pergunta="Algo pode atrapalhar ou precisa de decisão?">
             <p className="text-xs text-muted-foreground">Ficam com a cadeira e reaparecem toda semana até serem resolvidos.</p>
             {abertos.length === 0 && <p className="text-sm text-muted-foreground">Nenhum item aberto.</p>}
             {abertos.map((r) => (
@@ -711,13 +727,17 @@ export default function MetasSemanal() {
               <Button variant="outline" disabled={!novoRisco.descricao.trim() || registrandoRisco} onClick={registrarRisco}>{registrandoRisco ? "Registrando…" : "Registrar item"}</Button>
             </div>}
             {ci.riscos.trim() && <div className="rounded bg-muted p-2 text-sm"><p className="text-xs text-muted-foreground">Registro antigo desta semana</p><p className="whitespace-pre-wrap">{ci.riscos}</p></div>}
+            </BlocoPergunta>
           </section>
 
-          <ImpedimentosRecebidos itens={impedimentos} cadeira={cad} ciclo={sem} editar={podeEditar} governanca={b.isGovernanca} onReload={carregarImpedimentos} />
+          <BlocoPergunta ativo={visualNovo} numero={`${nP("riscos")}.2`} titulo="Impedimentos recebidos" pergunta="Algum diretor sinalizou um impedimento para você? Responda cada um.">
+            <ImpedimentosRecebidos itens={impedimentos} cadeira={cad} ciclo={sem} editar={podeEditar} governanca={b.isGovernanca} onReload={carregarImpedimentos} semTitulo={visualNovo} />
+          </BlocoPergunta>
           {erroImpedimentos && <p role="alert" className="text-destructive">Não foi possível carregar os impedimentos.</p>}
           </div>
 
-          <div id="bloco-atas" className={cn("space-y-2", !ve("reunioes") && "hidden")}><h2 className="font-semibold">{T("4. Pendências das reuniões", "Pendências das reuniões")}</h2>
+          <div id="bloco-atas" className={cn("space-y-2", !ve("reunioes") && "hidden")}>{!visualNovo && <h2 className="font-semibold">4. Pendências das reuniões</h2>}
+          <BlocoPergunta ativo={visualNovo} numero={`${nP("reunioes")}.1`} titulo="Pendências das reuniões" pergunta="Em que pé está cada pendência?">
           <PendenciasComites status={co.atas ?? []} onStatus={(st: AtaStatus) => setCo({ ...co, atas: [...(co.atas ?? []).filter((x) => x.gov_acao_id !== st.gov_acao_id), st] })} cadeira={cad} usuario={b.user?.id} podeEditar={podeEditar} admin={access.roles.some((r) => r === "admin" || r === "super_admin")}
             vinculadas={ci.prioridades.flatMap((p) => (p.gov_acao_id ? [p.gov_acao_id] : []))}
             onPuxar={(acao) => {
@@ -727,24 +747,35 @@ export default function MetasSemanal() {
               if (r.erro === "cheio") return toast.error("Limite de 5 prioridades atingido.");
               setCi({ ...ci, prioridades: r.prioridades.map((p: any) => ({ ...novaPri(), ...p, id: p.id ?? novoId(), responsavel: p.responsavel ?? { tipo: "eu" }, prazo: p.prazo ?? "" })) });
             }} />
+          </BlocoPergunta>
           </div>
 
-          <section className={cn("space-y-3 border-b py-5 scroll-mt-40", !ve("semana") && "hidden")} id="bloco-extras" tabIndex={-1}>
-            <EntregasExtras lista={co.extras_lista ?? []} onChange={extras_lista => setCo({ ...co, extras_lista })} disabled={!podeEditar} legado={co} governanca={b.isGovernanca} />
-            <Escala lbl="Avaliação da semana (1 = ruim, 5 = excelente)" v={co.ritmo} on={(n) => setCo({ ...co, ritmo: n })} />
+          <section className={cn("scroll-mt-40", !visualNovo && "space-y-3 border-b py-5", !ve("semana") && "hidden")} id="bloco-extras" tabIndex={-1}>
+            <BlocoPergunta ativo={visualNovo} numero={`${nP("semana")}.3`} titulo="Outras entregas" pergunta="Entregou algo fora das prioridades?">
+              <EntregasExtras lista={co.extras_lista ?? []} onChange={extras_lista => setCo({ ...co, extras_lista })} disabled={!podeEditar} legado={co} governanca={b.isGovernanca} semTitulo={visualNovo} />
+            </BlocoPergunta>
+            <BlocoPergunta ativo={visualNovo} numero={`${nP("semana")}.4`} titulo="Avaliação da semana" pergunta="Como foi a semana, de 1 a 5?">
+              <Escala lbl={T("Avaliação da semana (1 = ruim, 5 = excelente)", "1 = ruim, 5 = excelente")} v={co.ritmo} on={(n) => setCo({ ...co, ritmo: n })} />
+            </BlocoPergunta>
           </section>
-          {mesSR && cad && <div className={cn(!ve("reunioes") && "hidden")}><StatusReportCiclo cadeira={cad} competencia={mesSR} ciclo={sem} podeEditar={podeEditar} userId={b.user?.id}
-            userNome={b.perfis.find((p) => p.user_id === b.user?.id)?.display_name ?? b.user?.email ?? null} onResumo={setResumoSR} /></div>}
+          {/* Status Report dos projetos: no formulário em passos fica em "Como foi a semana" (pedido da Naira, 02/12/2026). */}
+          {mesSR && cad && <div className={cn(!ve("semana") && "hidden")}>
+            <BlocoPergunta ativo={visualNovo} numero={`${nP("semana")}.5`} titulo={`Status Report dos projetos · ${mesSR.slice(5, 7)}/${mesSR.slice(0, 4)}`} pergunta="Último ciclo do mês: como está cada projeto em que sua cadeira é a principal?">
+              <StatusReportCiclo cadeira={cad} competencia={mesSR} ciclo={sem} podeEditar={podeEditar} userId={b.user?.id}
+                userNome={b.perfis.find((p) => p.user_id === b.user?.id)?.display_name ?? b.user?.email ?? null} onResumo={setResumoSR} semTitulo={visualNovo} />
+            </BlocoPergunta>
+          </div>}
         </TabsContent>
 
         <TabsContent value="checkin" className="space-y-4">
-          <p className="text-sm text-muted-foreground">{T("Prioridades estratégicas que serão cobradas no próximo checkout.", "Defina o que você vai entregar nesta semana. Isso será cobrado no próximo checkout.")}</p>
-          <section className="space-y-4 border-b py-5 scroll-mt-40" id="bloco-prioridades" tabIndex={-1}>
-            <h2 className="font-semibold">Prioridades estratégicas da semana de {fmtSem(sem)}</h2>
+          {!visualNovo && <p className="text-sm text-muted-foreground">Prioridades estratégicas que serão cobradas no próximo checkout.</p>}
+          <section className={cn("scroll-mt-40", !visualNovo && "space-y-4 border-b py-5")} id="bloco-prioridades" tabIndex={-1}>
+            {!visualNovo && <h2 className="font-semibold">Prioridades estratégicas da semana de {fmtSem(sem)}</h2>}
+            <BlocoPergunta ativo={visualNovo} numero={`${nP("plano")}.1`} titulo={`Prioridades da semana de ${fmtSem(sem)}`} pergunta="O que você vai entregar nesta semana? Isso será cobrado no próximo checkout.">
             {ci.prioridades.map((p, i) => {
               const set = (x: Partial<PrioridadeV2>) => setCi({ ...ci, prioridades: ci.prioridades.map((q, j) => (j === i ? { ...q, ...x } : q)) });
               return (
-                <div key={p.id} className="grid gap-2 rounded border p-3 md:grid-cols-[1fr_1fr_auto]">
+                <div key={p.id} className={cn("grid gap-2 rounded border p-3 md:grid-cols-[1fr_1fr_auto]", visualNovo && "bg-background")}>
                   {p.gov_acao_id && <div className="md:col-span-3"><Badge variant="secondary">Comitê {p.gov_comite_codigo || "—"}</Badge></div>}
                   <FormField id={`pri-${i}-titulo`} label={`Prioridade ${i + 1}`} error={erroCampo(`pri-${i}-titulo`)}><Input placeholder={T("Título da prioridade", "Ex.: fechar o contrato com o fornecedor X")} value={p.titulo} disabled={!podeEditar} onChange={(e) => set({ titulo: e.target.value })} /></FormField>
                   <div className="space-y-1.5 min-w-0"><Label htmlFor={`pri-${i}-iniciativa`}>Iniciativa vinculada (opcional)</Label><Select value={p.iniciativa_id || "none"} onValueChange={(v) => set({ iniciativa_id: v === "none" ? "" : v })} disabled={!podeEditar}>
@@ -758,16 +789,19 @@ export default function MetasSemanal() {
                     <FormField id={`pri-${i}-prazo`} label="Prazo" required={!!p.titulo.trim()} error={erroCampo(`pri-${i}-prazo`)}><Input type="date" value={p.prazo} disabled={!podeEditar} onChange={(e) => set({ prazo: e.target.value })} /></FormField>
                     <div className="space-y-1"><Label>Responsável pela entrega</Label>{RespSelect({ id: `pri-${i}-resp`, v: p.responsavel, on: (r) => set({ responsavel: r }) })}</div>
                   </div>
-                  <VinculosAcao id={`pri-${i}-vinc`} valor={p.vinculos} onChange={(v) => set({ vinculos: v })} indicadores={b.indicadores} okrs={b.okrs} objetivos={b.objetivos} projetos={projetos} cadeira={cad} disabled={!podeEditar} />
+                  <VinculosAcao id={`pri-${i}-vinc`} valor={p.vinculos} onChange={(v) => set({ vinculos: v })} indicadores={b.indicadores} okrs={b.okrs} objetivos={b.objetivos} projetos={projetos} apoio={apoioVinc} cadeira={cad} disabled={!podeEditar} />
                 </div>
               );
             })}
             {podeEditar && ci.prioridades.length < 5 && <Button variant="outline" size="sm" onClick={() => setCi({ ...ci, prioridades: [...ci.prioridades, novaPri()] })}><Plus className="h-4 w-4 mr-1" /> Prioridade (até 5)</Button>}
+            </BlocoPergunta>
           </section>
 
-          <section className="space-y-3 border-b py-5 scroll-mt-40" id="bloco-apoio" tabIndex={-1}>
+          <section className={cn("scroll-mt-40", !visualNovo && "space-y-3 border-b py-5")} id="bloco-apoio" tabIndex={-1}>
+            <BlocoPergunta ativo={visualNovo} numero={`${nP("plano")}.2`} titulo="Apoio e confiança" pergunta="Precisa de apoio de alguém? E qual a sua confiança em cumprir a semana?">
             <div className="space-y-1"><Label htmlFor="semanal-apoio">Apoio necessário (de quem e para quê) · opcional</Label><Textarea id="semanal-apoio" rows={3} value={ci.apoio} disabled={!podeEditar} onChange={(e) => setCi({ ...ci, apoio: e.target.value })} /></div>
             <Escala lbl="Confiança em cumprir a semana (1 = baixa, 5 = alta)" v={ci.confianca} on={(n) => setCi({ ...ci, confianca: n })} />
+            </BlocoPergunta>
           </section>
         </TabsContent>
       </Tabs>
