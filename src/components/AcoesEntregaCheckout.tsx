@@ -187,7 +187,8 @@ export default function AcoesEntregaCheckout({ cadeira, ciclo, podeEditar, indic
   </div>;
 }
 
-function FonteSelect({ labelId, valor, rotulo, grupos, disabled, onChange }: {
+/** Escolha única de projeto ou iniciativa com busca; também usada nas prioridades do formulário semanal (proposta A). */
+export function FonteSelect({ labelId, valor, rotulo, grupos, disabled, onChange }: {
   labelId: string; valor: string; rotulo: string; grupos: { grupo: string; itens: { value: string; label: string }[] }[]; disabled?: boolean; onChange: (v: string) => void;
 }) {
   const [open, setOpen] = useState(false);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { fonteDaPrioridade, vinculosDaFonte } from "@/features/metas/lib/guiaSemanal";
+import { fonteDaPrioridade, rotulosDosVinculos, vinculosDaFonte } from "@/features/metas/lib/guiaSemanal";
 
 // Formulário semanal mais simples (propostas aprovadas pelo Arthur em 03/12/2026).
 describe("prioridade herda os vínculos do projeto ou da iniciativa (A)", () => {
@@ -32,5 +32,11 @@ describe("prioridade herda os vínculos do projeto ou da iniciativa (A)", () => 
     expect(fonteDaPrioridade({ vinculos: { projetos: ["p1"] } })).toBe("p:p1");
     expect(fonteDaPrioridade({ vinculos: { projetos: ["p1", "p2"] } })).toBe("varios");
     expect(fonteDaPrioridade({})).toBe("nenhum");
+    expect(fonteDaPrioridade({ vinculos: { bsc: ["b1"] } })).toBe("varios");
+  });
+
+  it("monta a linha de vínculos com os códigos", () => {
+    const v = { bsc: ["b1"], kr: ["k1"], cesta: ["sumiu"], projetos: ["p1"] };
+    expect(rotulosDosVinculos(v, indicadores, [{ id: "p1", codigo: "P011", nome: "IES" }])).toEqual(["P011", "BSC F1.1", "KR KR1"]);
   });
 });

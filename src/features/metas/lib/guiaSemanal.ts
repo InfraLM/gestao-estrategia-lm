@@ -120,8 +120,17 @@ export function statusDoEstado(estado: EstadoEntrega | null, herdada: boolean): 
 type IndFonte = { id: string; origem: string; objetivo_id: string | null; codigo: string; status?: string; parent_id?: string | null };
 export function fonteDaPrioridade(p: { iniciativa_id?: string | null; vinculos?: unknown }): string {
   if (p.iniciativa_id) return `i:${p.iniciativa_id}`;
-  const pr = normalizarVinculos(p.vinculos).projetos;
-  return pr.length === 1 ? `p:${pr[0]}` : pr.length > 1 ? "varios" : "nenhum";
+  const n = normalizarVinculos(p.vinculos);
+  if (n.projetos.length === 1) return `p:${n.projetos[0]}`;
+  // Vários projetos, ou KPIs escolhidos à mão sem projeto (formulário antigo): mostra "escolhidos antes" e não apaga nada.
+  return n.projetos.length > 1 || n.bsc.length + n.kr.length + n.cesta.length > 0 ? "varios" : "nenhum";
+}
+/** Códigos dos vínculos para a linha "Vínculo (do cadastro)": projetos primeiro, depois BSC, KR e cesta. */
+export function rotulosDosVinculos(v: unknown, indicadores: { id: string; codigo: string }[], projetos: { id: string; codigo?: string | null; nome: string }[]): string[] {
+  const n = normalizarVinculos(v);
+  const prj = n.projetos.map((id) => { const p = projetos.find((x) => x.id === id); return p ? p.codigo || p.nome : null; });
+  const ind = (pre: string, ids: string[]) => ids.map((id) => { const i = indicadores.find((x) => x.id === id); return i ? `${pre} ${i.codigo}` : null; });
+  return [...prj, ...ind("BSC", n.bsc), ...ind("KR", n.kr), ...ind("Cesta", n.cesta)].filter((x): x is string => !!x);
 }
 export function vinculosDaFonte(valor: string, ctx: {
   projetos: { id: string; objetivos?: string[] | null; krs?: string[] | null }[];

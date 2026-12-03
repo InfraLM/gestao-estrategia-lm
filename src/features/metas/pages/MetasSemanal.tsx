@@ -24,7 +24,8 @@ import { useModuleAccess } from "@/hooks/useModuleAccess";
 import ImpedimentosRecebidos from "@/features/metas/components/ImpedimentosRecebidos";
 import { Impedimento, devidoImpedimento, respostaCompleta } from "@/features/metas/lib/impedimentos";
 import PendenciasComites from "@/features/metas/components/PendenciasComites";
-import AcoesEntregaCheckout from "@/components/AcoesEntregaCheckout";
+import AcoesEntregaCheckout, { FonteSelect } from "@/components/AcoesEntregaCheckout";
+import { projetosDaCadeira } from "@/lib/projetosGestao";
 import { filtrarHerdadasJanela } from "@/lib/acoesEntrega";
 import { puxarAcao } from "@/lib/governancaPendencias";
 import {
@@ -35,7 +36,7 @@ import {
 } from "@/lib/rotinaSemanal";
 import { avaliarKpiBsc, AVALIACAO_LBL } from "@/lib/avaliacaoBsc";
 import VinculosAcao, { ProjetoLite } from "@/features/metas/components/VinculosAcao";
-import { prazoCiclo, seloCiclo, atasAnteriores, AtaStatus, vinculosParaGravar } from "@/lib/rotinaSemanal";
+import { prazoCiclo, seloCiclo, atasAnteriores, AtaStatus, vinculosParaGravar, normalizarVinculos, responsavelOk } from "@/lib/rotinaSemanal";
 import { useAvaliacoesBsc } from "@/hooks/useAvaliacoesBsc";
 import rev02 from "@/data/bscRev02.json";
 import { CartaoConformidade } from "@/features/metas/components/Conformidade";
@@ -50,7 +51,7 @@ import { INICIO_FREQUENCIA, periodoApontamento, resumoFrequencia } from '@/lib/f
 import { TextoResumido, PassosCiclo, BlocoFarol, BlocoPergunta, CabecalhoPergunta, EntregueOuAberto } from '@/features/metas/components/GuiaCicloSemanal';
 import { useFarolDaCadeira } from '@/features/metas/hooks/useFarolDaCadeira';
 import { cn } from '@/lib/utils';
-import { pendenciasPorSecao, rotuloContador, faltaTexto, usaVisualNovo, passosDoCiclo, passoDaSecao, pendenciasPorPasso, mesclarJustificativas, pendenciasFarol, pendenciaListaFarol, secaoDaPendencia, PASSO_LBL, estadoDaEntrega, statusDoEstado, type PassoCiclo } from '@/features/metas/lib/guiaSemanal';
+import { pendenciasPorSecao, rotuloContador, faltaTexto, usaVisualNovo, passosDoCiclo, passoDaSecao, pendenciasPorPasso, mesclarJustificativas, pendenciasFarol, pendenciaListaFarol, secaoDaPendencia, PASSO_LBL, estadoDaEntrega, statusDoEstado, fonteDaPrioridade, vinculosDaFonte, rotulosDosVinculos, type PassoCiclo } from '@/features/metas/lib/guiaSemanal';
 
 const db = supabase as any;
 export type Prioridade = PrioridadeV2;
@@ -687,8 +688,17 @@ export default function MetasSemanal() {
                       </Select>
                     </div>); })()}
                   {e.status && e.status !== "entregue" && <FormField id={`ent-${i}-motivo`} className="md:col-span-2" label={T("Por que não foi entregue e qual o novo prazo?", e.status === "cancelado" ? "Por que foi cancelada?" : "Por que ficou em aberto e qual o novo prazo?")} required error={erroCampo(`ent-${i}-motivo`)}><Input value={e.motivo} disabled={!podeEditar} onChange={(ev) => set({ motivo: ev.target.value })} /></FormField>}
+                  {visualNovo ? <>
+                    {/* Proposta A (03/12/2026): o que veio da prioridade não se escolhe de novo; só corrige responsável incompleto. */}
+                    {(() => { const rs = rotulosDosVinculos(e.vinculos, b.indicadores, projetos); return <div className="space-y-0.5 text-xs text-muted-foreground">
+                      {responsavelOk(e.responsavel) && <p>Responsável: <span className="text-foreground">{nomeResp(e.responsavel ?? { tipo: "eu" }) || "—"}</span></p>}
+                      {rs.length > 0 && <p className="break-words">Vínculo: {rs.join(" · ")}</p>}
+                    </div>; })()}
+                    {!responsavelOk(e.responsavel) && <div className="space-y-1"><Label>Responsável pela entrega</Label>{RespSelect({ id: `ent-${i}-resp`, v: e.responsavel ?? { tipo: "eu" }, on: (r) => set({ responsavel: r }) })}</div>}
+                  </> : <>
                   <div className="md:col-span-2 space-y-1"><Label>Responsável pela entrega</Label>{RespSelect({ id: `ent-${i}-resp`, v: e.responsavel ?? { tipo: "eu" }, on: (r) => set({ responsavel: r }) })}</div>
                   <VinculosAcao id={`ent-${i}-vinc`} valor={e.vinculos} onChange={(v) => set({ vinculos: v })} indicadores={b.indicadores} okrs={b.okrs} objetivos={b.objetivos} projetos={projetos} apoio={apoioVinc} cadeira={cad} disabled={!podeEditar} />
+                  </>}
                 </div>
               );
             })}
@@ -774,6 +784,47 @@ export default function MetasSemanal() {
             <BlocoPergunta ativo={visualNovo} numero={`${nP("plano")}.1`} titulo={`Prioridades da semana de ${fmtSem(sem)}`} pergunta="O que você vai entregar nesta semana? Isso será cobrado no próximo checkout.">
             {ci.prioridades.map((p, i) => {
               const set = (x: Partial<PrioridadeV2>) => setCi({ ...ci, prioridades: ci.prioridades.map((q, j) => (j === i ? { ...q, ...x } : q)) });
+              const remover = podeEditar && <Button variant="ghost" size="icon" aria-label="Remover prioridade" onClick={() => setCi({ ...ci, prioridades: ci.prioridades.filter((_, j) => j !== i) })}><Trash2 className="h-4 w-4" /></Button>;
+              // Proposta A (03/12/2026): 3 campos; os vínculos vêm do projeto ou da iniciativa escolhida, só para conferir.
+              if (visualNovo) {
+                const fonte = fonteDaPrioridade(p);
+                const grupos = [
+                  { grupo: "Projetos estratégicos (PMO)", itens: projetosDaCadeira(projetos, apoioCad, cad, normalizarVinculos(p.vinculos).projetos).map((x) => ({ value: `p:${x.id}`, label: `${x.codigo ? x.codigo + " · " : ""}${x.nome}${x.apoio ? " · Apoio" : ""}` })) },
+                  { grupo: "Iniciativas", itens: [...inis, ...b.iniciativas.filter((x) => x.id === p.iniciativa_id && !inis.some((y) => y.id === x.id))].map((x) => ({ value: `i:${x.id}`, label: x.titulo })) },
+                ];
+                const rotulo = fonte === "nenhum" ? "Sem projeto/iniciativa" : fonte === "varios" ? "Vínculos escolhidos antes" : grupos.flatMap((g) => g.itens).find((o) => o.value === fonte)?.label ?? (fonte.startsWith("p:") ? "Projeto" : "Iniciativa");
+                const escolher = async (valor: string) => {
+                  let secundarios: { tipo: string; ref_id: string }[] = [];
+                  if (valor.startsWith("i:")) {
+                    const { data, error } = await db.from("mt_acao_vinculos").select("tipo,ref_id").eq("iniciativa_id", valor.slice(2));
+                    if (error) return toast.error("Não foi possível ler os vínculos da iniciativa. Tente de novo.");
+                    secundarios = data ?? [];
+                  }
+                  const novo = vinculosDaFonte(valor, { projetos, iniciativas: b.iniciativas, indicadores: b.indicadores, objetivos: b.objetivos, secundarios });
+                  // Depois da leitura, parte do formulário mais recente (o diretor pode ter digitado enquanto carregava).
+                  const c = ciRef.current; setCi({ ...c, prioridades: c.prioridades.map((q) => (q.id === p.id ? { ...q, ...novo } : q)) });
+                };
+                const rotulos = rotulosDosVinculos(p.vinculos, b.indicadores, projetos);
+                return (
+                  <div key={p.id} className="space-y-3 rounded border bg-background p-3">
+                    {p.gov_acao_id && <Badge variant="secondary">Comitê {p.gov_comite_codigo || "—"}</Badge>}
+                    <div className="flex items-start gap-2">
+                      <FormField id={`pri-${i}-titulo`} className="flex-1" label={`${i + 1}. O que vai entregar?`} required error={erroCampo(`pri-${i}-titulo`)}><Input placeholder="Ex.: fechar o contrato com o fornecedor X" value={p.titulo} disabled={!podeEditar} onChange={(e) => set({ titulo: e.target.value })} /></FormField>
+                      {remover && <div className="pt-7">{remover}</div>}
+                    </div>
+                    <div className="space-y-1.5 min-w-0"><Label id={`pri-${i}-fonte-l`}>De qual projeto ou iniciativa? <span className="text-muted-foreground">(opcional)</span></Label>
+                      <FonteSelect labelId={`pri-${i}-fonte-l`} valor={fonte} rotulo={rotulo} grupos={grupos} disabled={!podeEditar} onChange={(v) => void escolher(v)} />
+                      {fonte !== "nenhum" && <p className="break-words text-xs text-muted-foreground">Vínculo (vem do cadastro): {rotulos.length ? rotulos.join(" · ") : "sem vínculo no cadastro"}</p>}
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-[1fr_160px]">
+                      <FormField id={`pri-${i}-resultado`} label={<>Resultado esperado até sexta <span className="text-muted-foreground">(opcional)</span></>}><Input placeholder="Ex.: contrato assinado e enviado ao financeiro" value={p.resultado} disabled={!podeEditar} onChange={(e) => set({ resultado: e.target.value })} /></FormField>
+                      <FormField id={`pri-${i}-prazo`} label="Prazo" required={!!p.titulo.trim()} error={erroCampo(`pri-${i}-prazo`)}><Input type="date" value={p.prazo} disabled={!podeEditar} onChange={(e) => set({ prazo: e.target.value })} /></FormField>
+                    </div>
+                    {/* Responsável: o diretor. Só aparece para corrigir uma prioridade antiga com responsável incompleto. */}
+                    {!responsavelOk(p.responsavel) && <div className="space-y-1"><Label>Responsável pela entrega</Label>{RespSelect({ id: `pri-${i}-resp`, v: p.responsavel, on: (r) => set({ responsavel: r }) })}</div>}
+                  </div>
+                );
+              }
               return (
                 <div key={p.id} className={cn("grid gap-2 rounded border p-3 md:grid-cols-[1fr_1fr_auto]", visualNovo && "bg-background")}>
                   {p.gov_acao_id && <div className="md:col-span-3"><Badge variant="secondary">Comitê {p.gov_comite_codigo || "—"}</Badge></div>}
