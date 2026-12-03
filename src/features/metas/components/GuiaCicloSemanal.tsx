@@ -118,8 +118,8 @@ export function EntregueOuAberto({ estado, onEscolher, disabled, rotulo }: {
       <div role="group" aria-label={rotulo} className="grid grid-cols-2 gap-2 sm:max-w-md">
         <Button type="button" variant={estado === "entregue" ? "default" : "outline"} aria-pressed={estado === "entregue"} disabled={disabled}
           className={cn("h-11", estado === "entregue" && "bg-success text-success-foreground hover:bg-success/90")} onClick={() => onEscolher("entregue")}><Check className="mr-1.5 h-4 w-4" />Entregue</Button>
-        <Button type="button" variant={estado === "aberto" ? "secondary" : "outline"} aria-pressed={estado === "aberto"} disabled={disabled}
-          className={cn("h-11", estado === "aberto" && "border-primary")} onClick={() => onEscolher("aberto")}><Clock className="mr-1.5 h-4 w-4" />Ainda em aberto</Button>
+        <Button type="button" variant="outline" aria-pressed={estado === "aberto"} disabled={disabled}
+          className={cn("h-11", estado === "aberto" && "border-2 border-warning bg-warning-soft font-semibold hover:bg-warning-soft/80")} onClick={() => onEscolher("aberto")}><Clock className="mr-1.5 h-4 w-4" />Ainda em aberto</Button>
       </div>
       {!disabled && <Button type="button" size="sm" variant="link" className="h-auto p-0 text-xs text-muted-foreground" onClick={() => onEscolher("cancelado")}>Cancelar esta prioridade</Button>}
     </div>
