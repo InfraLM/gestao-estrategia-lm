@@ -1,7 +1,8 @@
 import type { Database } from "@/integrations/supabase/types";
 export type Sistema = Database["public"]["Tables"]["incentivo_sistemas"]["Row"];
 export type MetaIncentivo = Database["public"]["Tables"]["incentivo_metas"]["Row"];
-export type IndicadorIncentivo = Database["public"]["Tables"]["mt_indicadores"]["Row"];
+// O campo calculado mt_frequencia_dados entra na linha gerada pelo Lovable, mas o select("*") não o traz.
+export type IndicadorIncentivo = Omit<Database["public"]["Tables"]["mt_indicadores"]["Row"], "mt_frequencia_dados">;
 export const BLOCOS_METAS = { bsc: "Árvore de KPIs (BSC)", okr: "OKRs", cesta: "Cesta de metas" } as const;
 export function agruparOrigemMeta(origem: string | null): keyof typeof BLOCOS_METAS | null {
   if (origem === "bsc" || origem === "arvore_kpis") return "bsc";
