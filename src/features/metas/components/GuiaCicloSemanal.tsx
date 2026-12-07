@@ -76,10 +76,13 @@ export function BlocoFarol({ lista, unidades, onChange, podeEditar, carregando, 
   );
 }
 
-/** Título numerado (ex.: "2.1") e a pergunta numa frase, no topo de cada bloco do formulário em passos. */
+/**
+ * Título numerado (ex.: "2.1") e a pergunta numa frase, no topo de cada bloco do formulário em passos.
+ * Fica numa faixa colorida (fundo suave + barra à esquerda) para separar a pergunta da resposta (pedido da Naira, 03/12/2026).
+ */
 export function CabecalhoPergunta({ numero, titulo, pergunta, id }: { numero: string; titulo: string; pergunta?: string; id?: string }) {
   return (
-    <div className="space-y-0.5">
+    <div data-faixa-pergunta className="space-y-0.5 rounded-md border-l-4 border-primary bg-primary-soft px-3 py-2">
       <h2 id={id} className="text-base font-semibold"><span className="mr-2 tabular-nums text-primary">{numero}</span>{titulo}</h2>
       {pergunta && <p className="text-sm text-muted-foreground">{pergunta}</p>}
     </div>
