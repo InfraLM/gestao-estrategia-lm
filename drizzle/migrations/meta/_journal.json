@@ -925,6 +925,13 @@
       "when": 1795700316779,
       "tag": "0131_orcamento_resumo_fpa",
       "breakpoints": true
+    },
+    {
+      "idx": 132,
+      "version": "7",
+      "when": 1796651875541,
+      "tag": "0132_metas_apuracao_indicador",
+      "breakpoints": true
     }
   ]
 }
