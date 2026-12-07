@@ -3,7 +3,7 @@
  * A cor sai da mesma regra da Matriz de apontamentos (celulaMes + regras do farol), com os mesmos insumos.
  * A análise vem só de checkouts ENVIADOS do formulário semanal; nada é gravado aqui.
  */
-import { celulaMes, grupoDo, marcarCriticos } from "@/features/metas/lib/matrizApontamentos";
+import { celulaMes, grupoDo, marcarCriticos, serieDe } from "@/features/metas/lib/matrizApontamentos";
 import { pctDoIndicador, type RegrasFarol } from "@/features/metas/lib/regrasFarol";
 import { STATUS_ENTREGA_LBL, type CheckoutReg } from "@/lib/avaliacaoBsc";
 import { doMapaArvore } from "@/lib/bscRev03";
@@ -84,9 +84,10 @@ export function linhasReuniao({ mes, indicadores, cadeiras, objetivos, lancs, me
     const doIndicador = (comp: string) => lancs.filter((x) => x.indicador_id === i.id && (fora(comp) ? x.competencia <= comp : x.competencia === comp))
       .sort((a, z) => z.competencia.localeCompare(a.competencia) || z.revisao - a.revisao);
     const ind = { ...i, farol_pct: pctDoIndicador(regras, i.id) };
+    const serie = serieDe(i.id, lancs, metas);
     const celulas = marcarCriticos(MESES_2S26.map((comp) => {
       const l = doIndicador(comp); const real = l.find((x) => !x.sem_medicao)?.valor ?? null;
-      return celulaMes(ind, comp, metas.find((x) => x.indicador_id === i.id && x.competencia === comp)?.meta_mes ?? null, real == null ? null : Number(real), arv, ck, hoje, l[0] ?? null);
+      return celulaMes(ind, comp, metas.find((x) => x.indicador_id === i.id && x.competencia === comp)?.meta_mes ?? null, real == null ? null : Number(real), arv, ck, hoje, l[0] ?? null, serie);
     }));
     const c = celulas[MESES_2S26.indexOf(mes)];
     const unidade: string | null = i.unidade ?? null;

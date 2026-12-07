@@ -1,4 +1,4 @@
-import { analiseNaData } from "@/lib/analiseMetas";
+import { analiseNaData, apurar, type SerieApuracao } from "@/lib/analiseMetas";
 import { avaliarPorTipo, apontamentoMaisRecente, situacaoNumerica, FIM_PERIODO, type Avaliacao, type ArvoreSit, type CheckoutReg, type Fonte, type TipoApontamento, type StatusEntrega } from "@/lib/avaliacaoBsc";
 import { previstoNoMes, type CalendarioKpi } from '@/lib/frequenciaApontamento';
 import { farol, type CorFarol } from "@/lib/farol";
@@ -24,17 +24,31 @@ export function atingimento(valor: number | null, meta: number | null, sentido: 
 export type Celula = { valor: number | null; meta: number | null; aval: Avaliacao; origem: string | null; ating: number | null; critico?: boolean;
   fonte?: Fonte; status_entrega?: StatusEntrega | null; alertaDeclarado?: boolean; prazoVencido?: boolean; foraCalendario?: boolean;
   /** Farol de 3 cores (src/lib/farol.ts), por cima do On/Off. */
-  farol?: CorFarol | null };
-type IndM = CalendarioKpi & { id: string; sentido: "maior" | "menor"; meta_semestre: number | null; meta_texto: string | null; tipo_apontamento?: TipoApontamento | null; prazo_entrega?: string | null;origem?:string;analise_configurada_em?:string|null;analise_historico?:any[];tolerancia?:number|null;
+  farol?: CorFarol | null;
+  /** Valor e meta são o acumulado do semestre (somatório) ou a média dos meses, não só o mês. */
+  apuracao?: "soma" | "media" };
+type IndM = CalendarioKpi & { id: string; sentido: "maior" | "menor"; meta_semestre: number | null; meta_texto: string | null; tipo_apontamento?: TipoApontamento | null; prazo_entrega?: string | null;origem?:string;analise_configurada_em?:string|null;analise_historico?:any[];tolerancia?:number|null;apuracao?:"soma"|"media"|null;
   /** Faixa do amarelo deste indicador (regras do farol: exceção ou faixa geral). Sem valor, vale o padrão de 5%. */
   farol_pct?: number | null };
 type LancM = { declaracao?: string | null; justificativa?: string | null; status_entrega?: string | null; avanco_pct?: number | null; updated_at?: string | null;analise_snapshot?:any } | null;
 
 /** Célula mensal pela regra única por tipo. Atingimento numérico só para V (e S depois do fim do período). */
-export function celulaMes(ind: IndM, competencia: string, meta_mes: number | null, realizado: number | null, arvore: ArvoreSit, checkouts: CheckoutReg[], hoje = new Date(), lanc: LancM = null): Celula {
+export function celulaMes(ind: IndM, competencia: string, meta_mes: number | null, realizado: number | null, arvore: ArvoreSit, checkouts: CheckoutReg[], hoje = new Date(), lanc: LancM = null, serie?: SerieApuracao): Celula {
   ind=analiseNaData(ind,lanc?.updated_at??`${competencia}-31T23:59:59`,lanc?.analise_snapshot);
   if(lanc?.analise_snapshot?.metas&&competencia in lanc.analise_snapshot.metas)meta_mes=lanc.analise_snapshot.metas[competencia];
   const tipo = ind.tipo_apontamento ?? "valor_mensal";
+  // Somatório / média mensal (só KR e cesta configurados): o farol do mês olha o acumulado do semestre até o mês.
+  const apuracao = tipo === "valor_mensal" && ind.origem !== "bsc" && ind.analise_configurada_em && (ind.apuracao === "soma" || ind.apuracao === "media") ? ind.apuracao : null;
+  if (apuracao && serie) {
+    const doMes = realizado ?? situacaoNumerica(ind.id, arvore, checkouts, competencia)?.valor ?? null;
+    const a = apurar(apuracao, competencia, doMes, { valores: serie.valores, metas: { ...serie.metas, [competencia]: meta_mes } });
+    if (a.valor == null) return celulaBase(ind, competencia, meta_mes, realizado, arvore, checkouts, hoje, lanc, tipo);
+    const c = celulaBase(ind, competencia, a.meta, a.valor, arvore, checkouts, hoje, lanc, tipo);
+    return { ...c, apuracao, origem: `${apuracao === "soma" ? "soma" : "média"} de ${a.meses === 1 ? "1 mês" : `${a.meses} meses`} do semestre` };
+  }
+  return celulaBase(ind, competencia, meta_mes, realizado, arvore, checkouts, hoje, lanc, tipo);
+}
+function celulaBase(ind: IndM, competencia: string, meta_mes: number | null, realizado: number | null, arvore: ArvoreSit, checkouts: CheckoutReg[], hoje: Date, lanc: LancM, tipo: TipoApontamento): Celula {
   const foraCalendario = !!ind.frequencia && !previstoNoMes(ind,competencia);
   const historico = checkouts.filter(c=>competenciaDa(c)<=competencia);
   const longa=['trimestral','semestral'].includes(ind.frequencia??'');
@@ -49,6 +63,19 @@ export function celulaMes(ind: IndM, competencia: string, meta_mes: number | nul
   const cor = farol({ aval: r.aval, valor: r.fonte === "calculado" ? valor : null, meta: tipo === "entrega" ? null : tipo === "valor_periodo" ? ind.meta_semestre ?? ind.meta_texto : meta, sentido: ind.sentido, tolerancia: tol, toleranciaPct: ind.farol_pct ?? undefined });
   return { farol: cor, valor, meta, aval: r.aval, origem: realizado != null && r.fonte === "calculado" ? "lançado" : r.origem, ating: numerico ? atingimento(valor, meta, ind.sentido) : null,
     fonte: r.fonte, foraCalendario, status_entrega: ap?.status_entrega ?? null, prazoVencido: tipo === "entrega" && r.aval === "off" && ap?.status_entrega !== "atrasada" };
+}
+/** Série do indicador para somatório/média: valor lançado de cada mês (revisão mais recente, sem "sem medição") e meta mensal. */
+export function serieDe(indicadorId: string, lancs: { indicador_id: string; competencia: string; revisao?: number | null; valor?: number | string | null; sem_medicao?: boolean | null }[], metas: { indicador_id: string; competencia: string; meta_mes: number | null }[]): SerieApuracao {
+  const valores: Record<string, number | null> = {}; const rev: Record<string, number> = {};
+  for (const l of lancs) {
+    if (l.indicador_id !== indicadorId || l.sem_medicao || l.valor == null || l.valor === "") continue;
+    const r = Number(l.revisao ?? 0);
+    if (l.competencia in rev && rev[l.competencia] > r) continue;
+    rev[l.competencia] = r; valores[l.competencia] = Number(l.valor);
+  }
+  const m: Record<string, number | null> = {};
+  for (const x of metas) if (x.indicador_id === indicadorId) m[x.competencia] = x.meta_mes;
+  return { valores, metas: m };
 }
 const competenciaDa = (c: CheckoutReg) => c.conteudo?.kpis_resposta?.find((k:any)=>k.periodo_apontado)?.periodo_apontado??c.semana.slice(0,7);
 const hojeIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

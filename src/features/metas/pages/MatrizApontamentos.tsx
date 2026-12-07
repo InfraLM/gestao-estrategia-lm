@@ -11,7 +11,7 @@ import { carregarSituacoesKpi } from "@/hooks/useAvaliacoesBsc";
 import { mapaArvore, AVALIACAO_LBL, numeroBr, STATUS_ENTREGA_LBL, TIPO_LBL, type CheckoutReg } from "@/lib/avaliacaoBsc";
 import { competenciaDaSemana } from "@/lib/rotinaSemanal";
 import { FAROL_LBL } from "@/lib/farol";
-import { celulaMes, marcarCriticos, grupoDo, GRUPO_LBL, type Grupo, type Celula } from "@/features/metas/lib/matrizApontamentos";
+import { celulaMes, marcarCriticos, grupoDo, serieDe, GRUPO_LBL, type Grupo, type Celula } from "@/features/metas/lib/matrizApontamentos";
 import { cn } from "@/lib/utils";
 import { useRegrasFarol } from "@/features/metas/hooks/useRegrasFarol";
 import { fmtPct, pctDoIndicador } from "@/features/metas/lib/regrasFarol";
@@ -68,7 +68,8 @@ export default function MatrizApontamentos() {
       const realizado = (comp: string) => lancs.filter((x) => x.indicador_id === i.id && (fora(comp)?x.competencia<=comp:x.competencia===comp) && !x.sem_medicao).sort((a,z)=>z.competencia.localeCompare(a.competencia)||z.revisao-a.revisao)[0]?.valor ?? null;
       const lancDe = (comp: string) => lancs.filter((x) => x.indicador_id === i.id && (fora(comp)?x.competencia<=comp:x.competencia===comp)).sort((a,z)=>z.competencia.localeCompare(a.competencia)||z.revisao-a.revisao)[0] ?? null;
       const metaMes = (comp: string) => metas.find((x) => x.indicador_id === i.id && x.competencia === comp)?.meta_mes ?? null;
-      const mensais = marcarCriticos(MESES_2S26.map((comp) => celulaMes({ ...i, farol_pct: pctDoIndicador(regras, i.id) }, comp, metaMes(comp), realizado(comp) == null ? null : Number(realizado(comp)), arvore, ck, new Date(), lancDe(comp))));
+      const serie = serieDe(i.id, lancs, metas);
+      const mensais = marcarCriticos(MESES_2S26.map((comp) => celulaMes({ ...i, farol_pct: pctDoIndicador(regras, i.id) }, comp, metaMes(comp), realizado(comp) == null ? null : Number(realizado(comp)), arvore, ck, new Date(), lancDe(comp), serie)));
       const porMes = Object.fromEntries(MESES_2S26.map((m, k) => [m, mensais[k]]));
       const semanais: Record<string, Celula> = {};
       for (const s of semanas) {
