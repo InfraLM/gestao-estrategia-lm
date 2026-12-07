@@ -3,7 +3,7 @@
  * vermelho pede causa, impacto e ação obrigatórios no formulário semanal; amarelo (alerta) aparece sem obrigatoriedade.
  * Usa exatamente a regra da Matriz de apontamentos (celulaMes + regras do farol), no mês mais recente que já tem farol.
  */
-import { celulaMes, grupoDo } from "@/features/metas/lib/matrizApontamentos";
+import { celulaMes, grupoDo, serieDe } from "@/features/metas/lib/matrizApontamentos";
 import { pctDoIndicador, type RegrasFarol } from "@/features/metas/lib/regrasFarol";
 import { doMapaArvore } from "@/lib/bscRev03";
 import { previstoNoMes } from "@/lib/frequenciaApontamento";
@@ -12,6 +12,8 @@ import type { CheckoutReg } from "@/lib/avaliacaoBsc";
 export type KpiForaDaMeta = {
   indicador_id: string; codigo: string; nome: string; unidade: string | null;
   cor: "vermelho" | "amarelo"; competencia: string; valor: number | null; meta: number | null;
+  /** Somatório ou média mensal: valor e meta são do semestre até o mês. */
+  apuracao?: "soma" | "media";
 };
 
 type Entrada = {
@@ -32,12 +34,13 @@ export function kpisForaDaMeta({ indicadores, cadeiraId, meses, lancs, metas, ar
     const doIndicador = (comp: string) => lancs.filter((x) => x.indicador_id === i.id && (fora(comp) ? x.competencia <= comp : x.competencia === comp))
       .sort((a, z) => z.competencia.localeCompare(a.competencia) || z.revisao - a.revisao);
     const ind = { ...i, farol_pct: pctDoIndicador(regras, i.id) };
+    const serie = serieDe(i.id, lancs, metas);
     for (const comp of doMes) {
       const l = doIndicador(comp); const lReal = l.find((x) => !x.sem_medicao);
       const metaMes = metas.find((x) => x.indicador_id === i.id && x.competencia === comp)?.meta_mes ?? null;
-      const c = celulaMes(ind, comp, metaMes, lReal?.valor == null ? null : Number(lReal.valor), arv, ck, hoje, l[0] ?? null);
+      const c = celulaMes(ind, comp, metaMes, lReal?.valor == null ? null : Number(lReal.valor), arv, ck, hoje, l[0] ?? null, serie);
       if (!c.farol) continue;
-      if (c.farol !== "verde") out.push({ indicador_id: i.id, codigo: i.codigo, nome: i.nome, unidade: i.unidade ?? null, cor: c.farol, competencia: comp, valor: c.valor, meta: c.meta });
+      if (c.farol !== "verde") out.push({ indicador_id: i.id, codigo: i.codigo, nome: i.nome, unidade: i.unidade ?? null, cor: c.farol, competencia: comp, valor: c.valor, meta: c.meta, ...(c.apuracao ? { apuracao: c.apuracao } : {}) });
       break;
     }
   }

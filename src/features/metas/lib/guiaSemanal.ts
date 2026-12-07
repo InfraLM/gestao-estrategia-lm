@@ -62,6 +62,8 @@ export function pendenciasPorPasso(pend: PendenciaLike[]): Partial<Record<PassoC
 export type JustificativaFarol = {
   indicador_id: string; codigo: string; nome: string; cor: "vermelho" | "amarelo"; competencia: string;
   valor: number | null; meta: number | null; causa: string; impacto: string; acao: string;
+  /** Somatório ou média mensal: valor e meta são do semestre até o mês. */
+  apuracao?: "soma" | "media";
 };
 type ItemFarol = Omit<JustificativaFarol, "causa" | "impacto" | "acao">;
 

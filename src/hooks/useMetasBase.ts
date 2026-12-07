@@ -18,6 +18,8 @@ export type Indicador = CalendarioKpi & {
   tipo_apontamento?: "valor_mensal" | "valor_periodo" | "entrega"; prazo_entrega?: string | null; status_implantacao_medicao?: string | null;
   peso_componente: number | null; observacoes: string | null;
   analise_configurada_em?:string|null; tolerancia?:number|null; analise_historico?:any[];
+  /** Forma de apuração da meta numérica mensal (KR e cesta): null = valor do mês contra a meta do mês. */
+  apuracao?: "soma" | "media" | null;
 };
 export type MetaMensal = { id: string; indicador_id: string; competencia: string; meta_mes: number | null; meta_acumulada: number | null };
 export type Iniciativa = {
