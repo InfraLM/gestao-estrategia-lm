@@ -1,0 +1,81 @@
+/* Painel de resultados (cr06): relevo, inclinação 3D e o desenho da árvore. Tudo com prefixo pr- para não vazar. */
+.pr-cena {
+  --pr-sombra: 355 35% 18%;
+  --pr-luz: 0 0% 100%;
+  --pr-verde: 142 71% 38%;
+  --pr-amarelo: 45 93% 47%;
+  --pr-vermelho: 0 79% 53%;
+  --pr-acomp: 215 14% 62%;
+  --pr-vazio: 0 0% 86%;
+}
+.dark .pr-cena { --pr-sombra: 0 0% 0%; --pr-luz: 0 0% 100%; --pr-vazio: 0 0% 26%; }
+
+/* Peça em relevo: sombra em camadas, tingida, que se desloca com a inclinação (--sx/--sy). */
+.pr-peca {
+  --rx: 0deg; --ry: 0deg; --sx: 0px; --sy: 14px; --gx: 50%; --gy: 0%;
+  position: relative;
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s cubic-bezier(.2,.7,.2,1);
+  box-shadow:
+    inset 0 1px 0 hsl(var(--pr-luz) / .75),
+    0 1px 1px hsl(var(--pr-sombra) / .05),
+    0 2px 3px hsl(var(--pr-sombra) / .05),
+    0 6px 10px hsl(var(--pr-sombra) / .06),
+    calc(var(--sx) * .5) calc(var(--sy) * .7) 22px -6px hsl(var(--pr-sombra) / .13),
+    var(--sx) var(--sy) 46px -14px hsl(var(--pr-sombra) / .22);
+}
+.dark .pr-peca {
+  box-shadow:
+    inset 0 1px 0 hsl(var(--pr-luz) / .07),
+    0 1px 2px hsl(var(--pr-sombra) / .5),
+    0 6px 12px hsl(var(--pr-sombra) / .35),
+    var(--sx) var(--sy) 46px -12px hsl(var(--pr-sombra) / .7);
+}
+.pr-peca[data-ativa="1"] { transition-duration: .08s, .2s; }
+/* Brilho que segue o ponteiro. */
+.pr-peca::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(420px circle at var(--gx) var(--gy), hsl(var(--pr-luz) / .38), transparent 55%);
+  opacity: 0; transition: opacity .35s;
+}
+.dark .pr-peca::after { background: radial-gradient(420px circle at var(--gx) var(--gy), hsl(var(--pr-luz) / .07), transparent 55%); }
+.pr-peca[data-ativa="1"]::after { opacity: 1; }
+/* Conteúdo que "salta" da peça quando ela inclina. */
+.pr-relevo { transform: translateZ(26px); }
+.pr-relevo-leve { transform: translateZ(12px); }
+
+/* Bloco clicável da cesta: afunda ao clicar. */
+.pr-bloco { transition: transform .2s, box-shadow .2s; }
+.pr-bloco:hover { transform: translateY(-2px); }
+.pr-bloco:active { transform: translateY(1px) scale(.99); }
+.pr-bloco:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }
+
+/* Anel: gomos com luz de cima (gradiente) e sombra própria. */
+.pr-anel { filter: drop-shadow(0 3px 3px hsl(var(--pr-sombra) / .22)) drop-shadow(0 10px 14px hsl(var(--pr-sombra) / .12)); }
+.pr-gomo { transition: stroke-dasharray 1.1s cubic-bezier(.2,.7,.2,1); }
+
+/* Galhos da árvore: crescem de cima para baixo uma vez, ao abrir.
+   Recorte no SVG inteiro (não traço tracejado): com preserveAspectRatio="none" e
+   non-scaling-stroke o Chrome mede o tracejado na escala errada e o galho parava no meio. */
+.pr-galhos { clip-path: inset(0 0 100% 0); animation: pr-desenha 1s .15s cubic-bezier(.3,.6,.2,1) forwards; }
+@keyframes pr-desenha { to { clip-path: inset(0 0 0 0); } }
+
+/* Faixa "sem lançamento": hachurado honesto. */
+.pr-hachura {
+  background-image: repeating-linear-gradient(135deg, hsl(var(--pr-vazio)) 0 4px, transparent 4px 8px);
+}
+
+/* Destaque rápido da linha ao chegar pelo clique. */
+.pr-destaque { animation: pr-pisca 1.8s ease-out; }
+@keyframes pr-pisca { 0%, 25% { background: hsl(var(--primary) / .14); } 100% { background: transparent; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-peca { transform: none !important; transition: none; }
+  .pr-peca::after { display: none; }
+  .pr-relevo, .pr-relevo-leve { transform: none; }
+  .pr-galhos { animation: none; clip-path: none; }
+  .pr-gomo, .pr-bloco { transition: none; }
+  .pr-bloco:hover, .pr-bloco:active { transform: none; }
+  .pr-destaque { animation: none; outline: 2px solid hsl(var(--primary)); }
+}

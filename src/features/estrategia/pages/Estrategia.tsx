@@ -12,6 +12,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Target, Compass, Trophy, Telescope, Rocket, Layers, Shield, TrendingUp, Users, Cog, GraduationCap, Heart, DollarSign, Building2, Sparkles, Lightbulb, Grid2x2 } from "lucide-react";
 import EstrategiaToolInsights from "@/features/estrategia/components/EstrategiaToolInsights";
 import OkrsSemestrais from "@/features/estrategia/components/OkrsSemestrais";
+import PainelResultados from "@/features/estrategia/components/PainelResultados";
+import { useMetasBase } from "@/hooks/useMetasBase";
+import { useModuleAccess } from "@/hooks/useModuleAccess";
 
 const FERRAMENTAS = {
   ICP: {
@@ -146,6 +149,11 @@ export default function Estrategia() { return <ConteudoRevisaoProvider documento
 
 function EstrategiaConteudo() {
   const revisaoCtx = useRevisaoContexto();
+  // Painel de resultados (cr06, 09/12/2026): prévia só para a Governança até o ok da Naira (mesma chave da Reunião mensal).
+  const metasBase = useMetasBase();
+  const access = useModuleAccess();
+  const vePainel = access.roles.includes("super_admin") && metasBase.isGovernanca;
+  const abaUrl = new URLSearchParams(window.location.search).get("aba");
   const tese = useConteudo("estr.tese", tese_DEF).data;
   const pilares = useConteudo<any[]>("estr.pilares", pilares_DEF).data;
   const ambicao = useConteudo("estr.ambicao", ambicao_DEF).data;
@@ -233,8 +241,9 @@ function EstrategiaConteudo() {
         ))}
       </div>
 
-      <Tabs defaultValue={new URLSearchParams(window.location.search).get("aba") === "cadastro-bsc" ? "cadastro-bsc" : "formulacao"} className="w-full">
-        <TabsList className="grid grid-cols-2 sm:grid-cols-4 h-auto w-full max-w-3xl">
+      <Tabs key={vePainel ? "com-painel" : "sem-painel"} defaultValue={abaUrl === "cadastro-bsc" ? "cadastro-bsc" : abaUrl === "painel-resultados" && vePainel ? "painel-resultados" : "formulacao"} className="w-full">
+        <TabsList className={`grid grid-cols-2 h-auto w-full ${vePainel ? "sm:grid-cols-5 max-w-4xl" : "sm:grid-cols-4 max-w-3xl"}`}>
+          {vePainel && <TabsTrigger value="painel-resultados">Painel de resultados</TabsTrigger>}
           <TabsTrigger value="formulacao">Formulação Estratégica</TabsTrigger>
           <TabsTrigger value="planejamento">Planejamento (BSC)</TabsTrigger>
           <TabsTrigger value="okrs">OKRs Semestrais</TabsTrigger>
@@ -243,6 +252,7 @@ function EstrategiaConteudo() {
 
         {/* FORMULAÇÃO */}
         <TabsContent value="cadastro-bsc" className="mt-6"><CadastroBsc /></TabsContent>
+        {vePainel && <TabsContent value="painel-resultados" className="mt-6"><PainelResultados /></TabsContent>}
         <TabsContent value="formulacao" className="space-y-6 mt-6">
           {/* ICP */}
           <Card>
