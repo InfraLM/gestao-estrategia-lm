@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  TELAS, chaveDaTela, pedidoEhDaTela, pedidosAbertosDaTela, contadorDoSino, linkDoPedido,
+  TELAS, autoriaDaResposta, chaveDaTela, pedidoEhDaTela, pedidosAbertosDaTela, contadorDoSino, linkDoPedido,
   mensagemParaWhatsApp, respostaLegivel, ancoraDisponivel, opcoesDeAprovacao, idDoRotulo, opcoesComId, type PedidoDecisao,
 } from "@/features/pedidosDecisao/lib/pedidos";
 
@@ -97,5 +97,15 @@ describe("Pedidos de decisão: regras puras", () => {
     expect(opcoesComId(["Sim", "  ", "Não", "sim", "!!!"])).toEqual([
       { id: "sim", rotulo: "Sim" }, { id: "nao", rotulo: "Não" }, { id: "sim-2", rotulo: "sim" }, { id: "opcao", rotulo: "!!!" },
     ]);
+  });
+
+  it("autoria: resposta pelo WhatsApp é de quem recebeu o pedido, registrada por quem lançou", () => {
+    const nome = (id: string | null) => ({ naira: "Naira", arthur: "Arthur" } as Record<string, string>)[id ?? ""] ?? "";
+    expect(autoriaDaResposta({ canal_resposta: "whatsapp", para_usuario_id: "naira", respondido_por: "arthur" }, nome))
+      .toBe("Resposta de Naira recebida pelo WhatsApp (registrada por Arthur)");
+    expect(autoriaDaResposta({ canal_resposta: "app", para_usuario_id: "naira", respondido_por: "naira" }, nome))
+      .toBe("Resposta de Naira no app");
+    expect(autoriaDaResposta({ canal_resposta: "whatsapp", para_usuario_id: "naira", respondido_por: "naira" }, nome))
+      .toBe("Resposta de Naira recebida pelo WhatsApp");
   });
 });

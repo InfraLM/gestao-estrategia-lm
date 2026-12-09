@@ -14,7 +14,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import FormPedido, { nomeDoUsuario, type Usuario } from "../components/FormPedido";
-import { linkDoPedido, mensagemParaWhatsApp, opcoesDoPedido, respostaLegivel, type PedidoDecisao, type RespostaAnterior, type StatusPedido } from "../lib/pedidos";
+import { autoriaDaResposta, linkDoPedido, mensagemParaWhatsApp, opcoesDoPedido, respostaLegivel, type PedidoDecisao, type RespostaAnterior, type StatusPedido } from "../lib/pedidos";
 
 // Tela da Governança (desenho de 09/12/2026, seção 5.4): cria pedidos presos a uma tela e acompanha as respostas.
 // Nada muda sozinho no app com a resposta: a Governança registra o que aplicou. Sem DELETE (pedido se cancela).
@@ -172,7 +172,7 @@ export default function PedidosDecisao() {
                     {resposta && (
                       <div className="rounded-md border bg-muted/40 p-3 text-sm">
                         <div className="mb-1 text-xs text-muted-foreground">
-                          Resposta {p.canal_resposta === "whatsapp" ? "recebida pelo WhatsApp" : "no app"} · {nomeDoUsuario(usuario(p.respondido_por))} · {dataHora(p.respondido_em)}
+                          {autoriaDaResposta(p, (id) => nomeDoUsuario(usuario(id)))} · {dataHora(p.respondido_em)}
                         </div>
                         <p className="whitespace-pre-line">{resposta}</p>
                       </div>

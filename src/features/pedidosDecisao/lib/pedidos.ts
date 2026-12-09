@@ -149,3 +149,17 @@ export function opcoesComId(rotulos: string[]): Opcao[] {
     return { id, rotulo };
   });
 }
+
+/**
+ * Quem respondeu. Pelo WhatsApp, quem responde é a pessoa do pedido; quem lança no app (respondido_por)
+ * só registrou. Sem isso o cartão dizia "recebida pelo WhatsApp · Arthur", como se o Arthur tivesse decidido.
+ */
+export function autoriaDaResposta(
+  p: Pick<PedidoDecisao, "canal_resposta" | "para_usuario_id" | "respondido_por">,
+  nome: (id: string | null) => string,
+): string {
+  const de = nome(p.para_usuario_id) || "quem recebeu o pedido";
+  if (p.canal_resposta !== "whatsapp") return `Resposta de ${de} no app`;
+  const registrou = p.respondido_por && p.respondido_por !== p.para_usuario_id ? nome(p.respondido_por) : "";
+  return `Resposta de ${de} recebida pelo WhatsApp${registrou ? ` (registrada por ${registrou})` : ""}`;
+}
