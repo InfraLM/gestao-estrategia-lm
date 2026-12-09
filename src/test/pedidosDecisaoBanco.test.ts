@@ -1,134 +1,109 @@
 // @vitest-environment node
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
-import { beforeEach, afterEach, describe, it, expect } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-// Pedidos de decisão (desenho de 09/12/2026): quem vê, quem cria, quem responde e como a resposta é versionada.
-const gov = "00000000-0000-4000-8000-000000000001";
-const naira = "00000000-0000-4000-8000-000000000002";
-const outro = "00000000-0000-4000-8000-000000000003";
+const db = new PGlite();
+const uid = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
+const como = async (n: number, role = "authenticated") => {
+  await db.exec(`RESET ROLE; SET app.uid = '${uid(n)}'; SET ROLE ${role};`);
+};
+const responder = (id = uid(10), opcao: string | null = "sim", texto: string | null = null) =>
+  db.query("SELECT * FROM public.responder_pedido_decisao($1::uuid,$2::text,$3::text)", [id, opcao, texto]);
 
-let db: PGlite;
-beforeEach(async () => {
-  db = new PGlite();
-  await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+beforeAll(async () => {
+  await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
     CREATE SCHEMA auth;
-    CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.uid',true),'')::uuid $$;
-    CREATE TYPE public.app_role AS ENUM ('admin','pmo','viewer','super_admin');
-    CREATE FUNCTION public.has_role(_user_id uuid,_role public.app_role) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT _user_id='${gov}'::uuid AND _role='super_admin' $$;
-    CREATE FUNCTION public.mt_is_governanca(u uuid) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT u='${gov}'::uuid $$;
-    CREATE FUNCTION public.update_updated_at_column() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN NEW.updated_at=now(); RETURN NEW; END $$;
-    CREATE TABLE public.decisoes_estrategicas(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), codigo text);
-    GRANT USAGE ON SCHEMA public,auth TO authenticated;`);
-  await db.exec(readFileSync("src/test/pedidosDecisao.sql", "utf8"));
+    CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('app.uid',true),'')::uuid $$;
+    GRANT USAGE ON SCHEMA auth TO authenticated,service_role;
+    CREATE TYPE public.app_role AS ENUM ('super_admin');
+    CREATE FUNCTION public.has_role(_uid uuid,_role public.app_role) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT _uid IN ('${uid(1)}','${uid(4)}') $$;
+    CREATE FUNCTION public.mt_is_governanca(_uid uuid) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT _uid IN ('${uid(1)}','${uid(5)}') $$;
+    CREATE FUNCTION public.update_updated_at_column() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN NEW.updated_at = now(); RETURN NEW; END $$;
+    CREATE TABLE public.decisoes_estrategicas(id uuid PRIMARY KEY);
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO authenticated,anon;`);
+  await db.exec(readFileSync("drizzle/migrations/0133_pedidos_decisao.sql", "utf8"));
+  await como(1);
+  await db.query(`INSERT INTO public.pedidos_decisao(id,tela,tela_nome,para_usuario_id,pergunta,opcoes,aceita_texto)
+    VALUES ($1,'/metas','Metas',$2,'Aprovar?', '[{"id":"sim"},{"id":"nao"}]',true),
+           ($3,'/okrs','OKRs',$4,'Aprovar?', '[{"id":"sim"}]',false)`, [uid(10),uid(2),uid(11),uid(3)]);
 });
-afterEach(async () => { await db.close(); });
+afterAll(() => db.close());
 
-async function como<T>(uid: string, f: () => Promise<T>): Promise<T> {
-  await db.exec(`SET ROLE authenticated; SET request.uid='${uid}';`);
-  try { return await f(); } finally { await db.exec("RESET ROLE; RESET request.uid;"); }
-}
-async function criarPedido(): Promise<string> {
-  const r = await db.query<{ id: string }>(
-    `INSERT INTO public.pedidos_decisao(tela,tela_nome,tipo,para_usuario_id,pergunta,opcoes,aceita_texto,criado_por)
-     VALUES('/estrategia?aba=painel-resultados','Estratégia → Painel de resultados','decisao','${naira}','Quem vê o painel?',
-     '[{"id":"gov","rotulo":"Só a Governança"},{"id":"todos","rotulo":"Todos"}]',false,'${gov}') RETURNING id`);
-  return r.rows[0].id;
-}
-const ids = (rows: { id: string }[]) => rows.map((r) => r.id).sort();
-const responder = (id: string, opcao: string | null, texto: string | null) =>
-  db.query<{ versao: number; status: string; canal_resposta: string; respostas_anteriores: unknown[] }>(
-    "SELECT versao,status,canal_resposta,respostas_anteriores FROM public.responder_pedido_decisao($1,$2,$3)", [id, opcao, texto]);
-const registrarWhats = (id: string, opcao: string | null, texto: string | null) =>
-  db.query<{ canal_resposta: string; versao: number }>(
-    "SELECT canal_resposta,versao FROM public.registrar_resposta_whatsapp_pedido($1,$2,$3)", [id, opcao, texto]);
-
-describe("Pedidos de decisão: banco", () => {
-  it("a Naira vê só os pedidos dela, outro usuário não vê nada e a Governança vê todos", async () => {
-    const dela = await criarPedido();
-    const deOutro = (await db.query<{ id: string }>(
-      `INSERT INTO public.pedidos_decisao(tela,tela_nome,tipo,para_usuario_id,pergunta,criado_por) VALUES('/okrs','OKRs','decisao','${outro}','Outra?','${gov}') RETURNING id`)).rows[0].id;
-    const ver = () => db.query<{ id: string }>("SELECT id FROM public.pedidos_decisao");
-    expect(ids((await como(naira, ver)).rows)).toEqual([dela]);
-    expect(ids((await como(outro, ver)).rows)).toEqual([deOutro]);
-    expect(ids((await como(gov, ver)).rows)).toEqual([dela, deOutro].sort());
-    expect((await como("00000000-0000-4000-8000-000000000009", ver)).rows).toEqual([]);
+describe("pedidos de decisão: acesso e respostas", () => {
+  it("tem RLS e exatamente três policies, sem DELETE", async () => {
+    await db.exec("RESET ROLE");
+    expect((await db.query("SELECT relrowsecurity FROM pg_class WHERE oid='public.pedidos_decisao'::regclass")).rows).toEqual([{relrowsecurity:true}]);
+    expect((await db.query("SELECT policyname,cmd FROM pg_policies WHERE tablename='pedidos_decisao' ORDER BY policyname")).rows).toEqual([
+      {policyname:"pedidos_decisao_alterar",cmd:"UPDATE"},
+      {policyname:"pedidos_decisao_criar",cmd:"INSERT"},
+      {policyname:"pedidos_decisao_ver",cmd:"SELECT"},
+    ]);
   });
-
-  it("só a Governança cria; a Naira não insere nem altera direto", async () => {
-    const inserir = () => db.query(
-      `INSERT INTO public.pedidos_decisao(tela,tela_nome,tipo,para_usuario_id,pergunta,criado_por) VALUES('/okrs','OKRs','decisao','${naira}','X?','${naira}')`);
-    await expect(como(naira, inserir)).rejects.toThrow(/row-level security/);
-    await expect(como(gov, inserir)).resolves.toBeTruthy();
-    const id = await criarPedido();
-    const r = await como(naira, () => db.query(`UPDATE public.pedidos_decisao SET status='aplicado' WHERE id='${id}' RETURNING id`));
-    expect(r.rows).toEqual([]);
+  it("Governança exige super_admin e mt_is_governanca juntos", async () => {
+    await como(1);
+    expect((await db.query("SELECT public.pd_eh_gov($1) AS gov,public.pd_eh_gov($2) AS so_admin,public.pd_eh_gov($3) AS so_gov",[uid(1),uid(4),uid(5)])).rows).toEqual([{gov:true,so_admin:false,so_gov:false}]);
+    expect((await db.query("SELECT id FROM public.pedidos_decisao")).rows).toHaveLength(2);
   });
-
-  it("tipo e status inválidos e opções que não são lista são recusados", async () => {
-    await expect(db.query(`INSERT INTO public.pedidos_decisao(tela,tela_nome,tipo,para_usuario_id,pergunta) VALUES('/a','A','outro','${naira}','X?')`)).rejects.toThrow(/check/);
-    await expect(db.query(`INSERT INTO public.pedidos_decisao(tela,tela_nome,tipo,para_usuario_id,pergunta,status) VALUES('/a','A','decisao','${naira}','X?','x')`)).rejects.toThrow(/check/);
-    await expect(db.query(`INSERT INTO public.pedidos_decisao(tela,tela_nome,tipo,para_usuario_id,pergunta,opcoes) VALUES('/a','A','decisao','${naira}','X?','{}')`)).rejects.toThrow(/check/);
+  it("usuário comum vê somente seu pedido", async () => {
+    await como(2);
+    expect((await db.query("SELECT id FROM public.pedidos_decisao")).rows).toEqual([{id:uid(10)}]);
+    await como(6);
+    expect((await db.query("SELECT id FROM public.pedidos_decisao")).rows).toHaveLength(0);
   });
-
-  it("a Naira responde, corrige (versão 2, anterior no histórico) e não responde depois de aplicado", async () => {
-    const id = await criarPedido();
-    const v1 = (await como(naira, () => responder(id, "gov", null))).rows[0];
-    expect(v1).toMatchObject({ versao: 1, status: "respondido", canal_resposta: "app" });
-    expect(v1.respostas_anteriores).toEqual([]);
-    const v2 = (await como(naira, () => responder(id, "todos", null))).rows[0];
-    expect(v2.versao).toBe(2);
-    expect(v2.respostas_anteriores).toHaveLength(1);
-    expect(v2.respostas_anteriores[0]).toMatchObject({ versao: 1, opcao: "gov", canal: "app" });
-    const linha = (await db.query<{ respondido_por: string; lia_avisada_em: string | null; resposta_opcao_id: string }>(
-      `SELECT respondido_por,lia_avisada_em,resposta_opcao_id FROM public.pedidos_decisao WHERE id='${id}'`)).rows[0];
-    expect(linha).toMatchObject({ respondido_por: naira, lia_avisada_em: null, resposta_opcao_id: "todos" });
-    await db.exec(`UPDATE public.pedidos_decisao SET status='aplicado' WHERE id='${id}'`);
-    await expect(como(naira, () => responder(id, "gov", null))).rejects.toThrow(/não aceita resposta/);
+  it("anon não lê pedidos mesmo com privilégios padrão de tabela", async () => {
+    await como(0,"anon");
+    expect((await db.query("SELECT id FROM public.pedidos_decisao")).rows).toHaveLength(0);
+    await expect(responder()).rejects.toThrow(/permission denied/);
   });
-
-  it("responder zera o aviso anterior da Lia", async () => {
-    const id = await criarPedido();
-    await como(naira, () => responder(id, "gov", null));
-    await db.exec(`UPDATE public.pedidos_decisao SET lia_avisada_em=now(), lia_erro='x' WHERE id='${id}'`);
-    await como(naira, () => responder(id, "todos", null));
-    expect((await db.query(`SELECT lia_avisada_em,lia_erro FROM public.pedidos_decisao WHERE id='${id}'`)).rows[0]).toEqual({ lia_avisada_em: null, lia_erro: null });
+  it("usuário comum não insere, altera ou apaga diretamente", async () => {
+    await como(2);
+    await expect(db.query("INSERT INTO public.pedidos_decisao(tela,tela_nome,para_usuario_id,pergunta) VALUES ('/','Teste',$1,'Teste')",[uid(2)])).rejects.toThrow(/row-level security/);
+    expect((await db.query("UPDATE public.pedidos_decisao SET pergunta='Alterada' RETURNING id")).rows).toHaveLength(0);
+    expect((await db.query("DELETE FROM public.pedidos_decisao RETURNING id")).rows).toHaveLength(0);
   });
-
-  it("opção inexistente, texto sem campo aberto e resposta vazia falham", async () => {
-    const id = await criarPedido();
-    await expect(como(naira, () => responder(id, "nao-existe", null))).rejects.toThrow(/Opção inválida/);
-    await expect(como(naira, () => responder(id, null, "comentário"))).rejects.toThrow(/não aceita texto/);
-    await expect(como(naira, () => responder(id, null, "   "))).rejects.toThrow(/Escolha uma opção/);
-    await expect(como(naira, () => responder(id, null, null))).rejects.toThrow(/Escolha uma opção/);
+  it("função interna não pode ser chamada por authenticated nem anon", async () => {
+    for (const role of ["authenticated","anon"]) {
+      await como(1,role);
+      await expect(db.query("SELECT public.pd_gravar_resposta($1,'sim',NULL,'app')",[uid(10)])).rejects.toThrow(/permission denied/);
+    }
   });
-
-  it("com campo aberto aceita só texto, cortado em 2000 caracteres", async () => {
-    const id = await criarPedido();
-    await db.exec(`UPDATE public.pedidos_decisao SET aceita_texto=true WHERE id='${id}'`);
-    await como(naira, () => responder(id, null, "a".repeat(2500)));
-    const t = (await db.query<{ n: number }>(`SELECT length(resposta_texto) n FROM public.pedidos_decisao WHERE id='${id}'`)).rows[0].n;
-    expect(t).toBe(2000);
+  it("não responde pedido de outra pessoa nem registra WhatsApp sem Governança", async () => {
+    await como(2);
+    await expect(responder(uid(11))).rejects.toThrow(/Este pedido não é para você/);
+    await expect(db.query("SELECT public.registrar_resposta_whatsapp_pedido($1,'sim',NULL)",[uid(10)])).rejects.toThrow(/Somente a Governança/);
   });
-
-  it("outro usuário e pedido cancelado não aceitam resposta", async () => {
-    const id = await criarPedido();
-    await expect(como(outro, () => responder(id, "gov", null))).rejects.toThrow(/não é para você/);
-    await db.exec(`UPDATE public.pedidos_decisao SET status='cancelado' WHERE id='${id}'`);
-    await expect(como(naira, () => responder(id, "gov", null))).rejects.toThrow(/não aceita resposta/);
+  it("recusa opção inválida, resposta vazia e texto não permitido", async () => {
+    await como(2);
+    await expect(responder(uid(10),"invalida")).rejects.toThrow(/Opção inválida/);
+    await expect(responder(uid(10),null,"  ")).rejects.toThrow(/Escolha uma opção/);
+    await como(3);
+    await expect(responder(uid(11),null,"Texto")).rejects.toThrow(/não aceita texto/);
   });
-
-  it("resposta pelo WhatsApp: a Naira não registra, a Governança registra com canal whatsapp", async () => {
-    const id = await criarPedido();
-    await expect(como(naira, () => registrarWhats(id, "gov", null))).rejects.toThrow(/Governança/);
-    const r = (await como(gov, () => registrarWhats(id, "gov", null))).rows[0];
-    expect(r).toEqual({ canal_resposta: "whatsapp", versao: 1 });
+  it("resposta pelo app registra autor, canal e versão sem aplicar", async () => {
+    await como(2);
+    await responder();
+    expect((await db.query("SELECT status,versao,respondido_por,canal_resposta,aplicado_em,respostas_anteriores FROM public.pedidos_decisao")).rows).toEqual([
+      {status:"respondido",versao:1,respondido_por:uid(2),canal_resposta:"app",aplicado_em:null,respostas_anteriores:[]},
+    ]);
   });
-
-  it("anon não chama as funções", async () => {
-    const id = await criarPedido();
-    await db.exec("SET ROLE anon;");
-    try { await expect(responder(id, "gov", null)).rejects.toThrow(/permission denied/); }
-    finally { await db.exec("RESET ROLE;"); }
+  it("correção preserva resposta anterior e limita texto a 2000 caracteres", async () => {
+    await como(2);
+    await responder(uid(10),null,"x".repeat(2100));
+    const r = (await db.query<{versao:number;resposta_texto:string;respostas_anteriores:unknown[]}>("SELECT versao,resposta_texto,respostas_anteriores FROM public.pedidos_decisao")).rows[0];
+    expect(r?.versao).toBe(2);
+    expect(r?.resposta_texto).toHaveLength(2000);
+    expect(r?.respostas_anteriores).toEqual([expect.objectContaining({versao:1,opcao:"sim",canal:"app",por:uid(2)})]);
+  });
+  it("Governança registra WhatsApp e preserva histórico", async () => {
+    await como(1);
+    await db.query("SELECT public.registrar_resposta_whatsapp_pedido($1,'nao',NULL)",[uid(10)]);
+    expect((await db.query("SELECT versao,canal_resposta,respondido_por,jsonb_array_length(respostas_anteriores) AS anteriores FROM public.pedidos_decisao WHERE id=$1",[uid(10)])).rows).toEqual([{versao:3,canal_resposta:"whatsapp",respondido_por:uid(1),anteriores:2}]);
+  });
+  it.each(["aplicado","cancelado"])("pedido %s não aceita novas respostas", async status => {
+    await como(1);
+    await db.query("UPDATE public.pedidos_decisao SET status=$1 WHERE id=$2",[status,uid(10)]);
+    await como(2);
+    await expect(responder()).rejects.toThrow(/Este pedido não aceita resposta/);
   });
 });

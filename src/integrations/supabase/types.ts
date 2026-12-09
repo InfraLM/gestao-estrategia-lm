@@ -4656,6 +4656,102 @@ export type Database = {
           },
         ]
       }
+      pedidos_decisao: {
+        Row: {
+          aceita_texto: boolean
+          ancora: string | null
+          aplicado_em: string | null
+          canal_resposta: string | null
+          contexto: string | null
+          created_at: string
+          criado_por: string | null
+          decisao_estrategica_id: string | null
+          id: string
+          lia_avisada_em: string | null
+          lia_erro: string | null
+          nota_aplicacao: string | null
+          opcoes: NonNullable<Json>
+          para_usuario_id: string
+          pergunta: string
+          respondido_em: string | null
+          respondido_por: string | null
+          resposta_opcao_id: string | null
+          resposta_texto: string | null
+          respostas_anteriores: NonNullable<Json>
+          status: string
+          tela: string
+          tela_nome: string
+          tipo: string
+          updated_at: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          aceita_texto?: boolean
+          ancora?: string | null
+          aplicado_em?: string | null
+          canal_resposta?: string | null
+          contexto?: string | null
+          created_at?: string
+          criado_por?: string | null
+          decisao_estrategica_id?: string | null
+          id?: string
+          lia_avisada_em?: string | null
+          lia_erro?: string | null
+          nota_aplicacao?: string | null
+          opcoes?: NonNullable<Json>
+          para_usuario_id: string
+          pergunta: string
+          respondido_em?: string | null
+          respondido_por?: string | null
+          resposta_opcao_id?: string | null
+          resposta_texto?: string | null
+          respostas_anteriores?: NonNullable<Json>
+          status?: string
+          tela: string
+          tela_nome: string
+          tipo?: string
+          updated_at?: string
+          versao?: number
+        }
+        Update: {
+          aceita_texto?: boolean
+          ancora?: string | null
+          aplicado_em?: string | null
+          canal_resposta?: string | null
+          contexto?: string | null
+          created_at?: string
+          criado_por?: string | null
+          decisao_estrategica_id?: string | null
+          id?: string
+          lia_avisada_em?: string | null
+          lia_erro?: string | null
+          nota_aplicacao?: string | null
+          opcoes?: NonNullable<Json>
+          para_usuario_id?: string
+          pergunta?: string
+          respondido_em?: string | null
+          respondido_por?: string | null
+          resposta_opcao_id?: string | null
+          resposta_texto?: string | null
+          respostas_anteriores?: NonNullable<Json>
+          status?: string
+          tela?: string
+          tela_nome?: string
+          tipo?: string
+          updated_at?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedidos_decisao_decisao_estrategica_id_fkey"
+            columns: ["decisao_estrategica_id"]
+            isOneToOne: false
+            referencedRelation: "decisoes_estrategicas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       planejamento_revisoes: {
         Row: {
           aprovado_em: string | null
@@ -7899,6 +7995,44 @@ export type Database = {
         Args: { _dados: Json; _id: string }
         Returns: string
       }
+      pd_eh_gov: { Args: { _uid: string }; Returns: boolean }
+      pd_gravar_resposta: {
+        Args: { _canal: string; _id: string; _opcao: string; _texto: string }
+        Returns: {
+          aceita_texto: boolean
+          ancora: string | null
+          aplicado_em: string | null
+          canal_resposta: string | null
+          contexto: string | null
+          created_at: string
+          criado_por: string | null
+          decisao_estrategica_id: string | null
+          id: string
+          lia_avisada_em: string | null
+          lia_erro: string | null
+          nota_aplicacao: string | null
+          opcoes: NonNullable<Json>
+          para_usuario_id: string
+          pergunta: string
+          respondido_em: string | null
+          respondido_por: string | null
+          resposta_opcao_id: string | null
+          resposta_texto: string | null
+          respostas_anteriores: NonNullable<Json>
+          status: string
+          tela: string
+          tela_nome: string
+          tipo: string
+          updated_at: string
+          versao: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pedidos_decisao"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       planejamento_aprovar: { Args: { _id: string }; Returns: undefined }
       pmo_atualizar_status: { Args: { _itens: Json }; Returns: number }
       pmo_pode_atualizar: { Args: Record<PropertyKey, never>; Returns: boolean }
@@ -8047,6 +8181,80 @@ export type Database = {
         Returns: undefined
       }
       qw_vincular: { Args: Record<PropertyKey, never>; Returns: boolean }
+      registrar_resposta_whatsapp_pedido: {
+        Args: { _id: string; _opcao: string; _texto: string }
+        Returns: {
+          aceita_texto: boolean
+          ancora: string | null
+          aplicado_em: string | null
+          canal_resposta: string | null
+          contexto: string | null
+          created_at: string
+          criado_por: string | null
+          decisao_estrategica_id: string | null
+          id: string
+          lia_avisada_em: string | null
+          lia_erro: string | null
+          nota_aplicacao: string | null
+          opcoes: NonNullable<Json>
+          para_usuario_id: string
+          pergunta: string
+          respondido_em: string | null
+          respondido_por: string | null
+          resposta_opcao_id: string | null
+          resposta_texto: string | null
+          respostas_anteriores: NonNullable<Json>
+          status: string
+          tela: string
+          tela_nome: string
+          tipo: string
+          updated_at: string
+          versao: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pedidos_decisao"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      responder_pedido_decisao: {
+        Args: { _id: string; _opcao: string; _texto: string }
+        Returns: {
+          aceita_texto: boolean
+          ancora: string | null
+          aplicado_em: string | null
+          canal_resposta: string | null
+          contexto: string | null
+          created_at: string
+          criado_por: string | null
+          decisao_estrategica_id: string | null
+          id: string
+          lia_avisada_em: string | null
+          lia_erro: string | null
+          nota_aplicacao: string | null
+          opcoes: NonNullable<Json>
+          para_usuario_id: string
+          pergunta: string
+          respondido_em: string | null
+          respondido_por: string | null
+          resposta_opcao_id: string | null
+          resposta_texto: string | null
+          respostas_anteriores: NonNullable<Json>
+          status: string
+          tela: string
+          tela_nome: string
+          tipo: string
+          updated_at: string
+          versao: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pedidos_decisao"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       reun_receber: { Args: { _dados: Json }; Returns: string }
       revisao_aprovar_pendentes: {
         Args: { _revisao_id: string }
