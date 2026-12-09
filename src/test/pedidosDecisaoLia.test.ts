@@ -27,9 +27,9 @@ describe("Pedidos de decisão: chamada à Lia", () => {
   it("resultado da Lia: 403, tempo esgotado, 200 ok e 200 sem ok", () => {
     const r403 = resultadoDaLia(403);
     expect(r403.ok).toBe(false);
-    expect(!r403.ok && r403.erro).toContain("403");
+    expect("erro" in r403 ? r403.erro : "").toContain("403");
     const rt = resultadoDaLia("timeout");
-    expect(!rt.ok && rt.erro).toContain("tempo");
+    expect("erro" in rt ? rt.erro : "").toContain("tempo");
     expect(resultadoDaLia(200, { ok: true })).toEqual({ ok: true });
     expect(resultadoDaLia(200, { ok: false }).ok).toBe(false);
   });
