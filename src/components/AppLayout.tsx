@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation, Link } from "react-router-dom";
-import { LayoutDashboard, LayoutGrid, LineChart, FolderKanban, FolderArchive, Bell, Search, LogOut, ShieldCheck, Sparkles, Compass, Target, ListChecks, Repeat, Network, Workflow, ShieldAlert, ChevronDown, Briefcase, GitBranch, History, BookOpen, FileCheck2, ScrollText, Library, Server, TrendingUp, Settings2, LogIn, KeyRound, UserCog, User as UserIcon, PanelLeftClose, PanelLeftOpen, Menu } from "lucide-react";
+import { LayoutDashboard, LayoutGrid, LineChart, FolderKanban, FolderArchive, Search, LogOut, ShieldCheck, Sparkles, Compass, Target, ListChecks, Repeat, Network, Workflow, ShieldAlert, ChevronDown, Briefcase, GitBranch, History, BookOpen, FileCheck2, ScrollText, Library, Server, TrendingUp, Settings2, LogIn, KeyRound, UserCog, User as UserIcon, PanelLeftClose, PanelLeftOpen, Menu, MessageSquareReply } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,9 @@ import { moduleForPath } from "@/lib/moduleAccess";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useLembreteCiclo } from "@/hooks/useLembreteCiclo";
+import { usePedidosDecisao } from "@/features/pedidosDecisao/hooks/usePedidosDecisao";
+import SinoPedidos from "@/features/pedidosDecisao/components/SinoPedidos";
+import BotaoPedidoDecisao from "@/features/pedidosDecisao/components/BotaoPedidoDecisao";
 
 type NavChild = { to: string; label: string; icon: any };
 type NavGroup = { id: string; label: string; icon: any; children: NavChild[] };
@@ -112,7 +115,8 @@ const navGroups: NavGroup[] = [
 ];
 
 // Visível só para admin/super_admin (filtrado no componente).
-const integracoesGroup: NavGroup = { id: "integracoes", label: "Integrações", icon: Server, children: [{ to: "/governanca/integracao", label: "Integração Governança", icon: Server }] };
+const integracoesGroup: NavGroup = { id: "integracoes", label: "Integrações", icon: Server, children: [{ to: "/governanca/integracao", label: "Integração Governança", icon: Server }, { to: "/governanca/pedidos", label: "Pedidos de decisão", icon: MessageSquareReply }] };
+// "Pedidos de decisão" só aparece para a Governança (super_admin + Governança, a mesma regra da RLS).
 
 const titles: Record<string, string> = {
   "/quick-wins": "Quick Wins",
@@ -121,6 +125,7 @@ const titles: Record<string, string> = {
   "/pre-offsite/configuracao": "Pré-Offsite 2027 · Configuração e materiais",
   "/pre-offsite/anexo": "Pré-Offsite 2027 · Anexo para a condução",
   "/governanca/integracao": "Integração Governança",
+  "/governanca/pedidos": "Governança · Pedidos de decisão",
   "/contexto-decisoes": "Contexto e decisões",
   "/socios/insights": "Desejos dos Sócios 2027 · Insights sócios",
   "/estrutura-organizacional": "Estrutura organizacional",
@@ -167,6 +172,7 @@ const titles: Record<string, string> = {
 export default function AppLayout() {
   const loc = useLocation();
   const lembrete = useLembreteCiclo();
+  const pedidosDecisao = usePedidosDecisao();
   const title = titles[loc.pathname] ?? "Gestão e Estratégia";
   const { user, signOut } = useAuth();
   const [profile, setProfile] = useState<{ display_name?: string | null; cargo?: string | null; email?: string | null } | null>(null);
@@ -174,6 +180,7 @@ export default function AppLayout() {
   const isAdmin = access.isSuperAdmin || access.roles.includes("admin");
   const visibleGroups = [...navGroups, ...(isAdmin ? [integracoesGroup] : [])].map(group => ({ ...group, children: group.children.filter(child => {
     if (access.acessoPendente) return false;
+    if (child.to === "/governanca/pedidos") return pedidosDecisao.ehGov;
     if (access.liderRestrito) return child.to === "/quick-wins";
     const module = moduleForPath(child.to);
     return !module || access.canAccessPath(module, child.to);
@@ -353,10 +360,7 @@ export default function AppLayout() {
                 <Search className="h-4 w-4" />
                 <input className="bg-transparent outline-none flex-1 placeholder:text-muted-foreground" placeholder="Buscar projeto, KR, diretor..." />
               </div>
-              <button className="relative h-9 w-9 grid place-items-center rounded-md hover:bg-surface-muted">
-                <Bell className="h-4 w-4" />
-                <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary" />
-              </button>
+              <SinoPedidos pedidos={pedidosDecisao.pedidos} uid={pedidosDecisao.uid} ehGov={pedidosDecisao.ehGov} />
               <div className="flex items-center gap-3 pl-3 border-l border-border">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -404,12 +408,13 @@ export default function AppLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-6 animate-fade-in">
+        <main id="conteudo-principal" className="flex-1 p-6 animate-fade-in">
           {lembrete.ativo && loc.pathname !== "/metas/semanal" && <div role="status" className="mb-4 rounded border border-primary/40 bg-primary/5 p-3 text-sm">Formulário semanal do ciclo de {new Date(lembrete.ciclo + "T12:00").toLocaleDateString("pt-BR")} aberto — prazo segunda 23h59. <Link className="underline font-medium" to="/metas/semanal">Preencher agora</Link></div>}
           <Outlet />
         </main>
       </div>
       <ScrollNav />
+      <BotaoPedidoDecisao pedidos={pedidosDecisao.pedidos} uid={pedidosDecisao.uid} responder={pedidosDecisao.responder} />
     </div>
   );
 }

@@ -45,6 +45,7 @@ import SociosConsolidado from "@/features/socios/pages/SociosConsolidado";
 import SociosResponder from "@/features/socios/pages/SociosResponder";
 import NotFound from "./pages/NotFound.tsx";
 import GovernancaIntegracao from "@/features/governanca/pages/GovernancaIntegracao";
+import PedidosDecisao from "@/features/pedidosDecisao/pages/PedidosDecisao";
 import { AuthProvider } from "@/hooks/useAuth";
 import ModuleAccessGate from "./components/ModuleAccessGate";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
@@ -83,6 +84,7 @@ const App = () => (
               <Route path="/incentivos" element={<Incentivos />} />
               <Route path="/cesta-metas/insights" element={<CestaInsights />} />
               <Route path="/governanca/integracao" element={<GovernancaIntegracao />} />
+              <Route path="/governanca/pedidos" element={<PedidosDecisao />} />
               <Route path="/gestao-usuarios" element={<GestaoUsuarios />} />
               <Route path="/minhas-permissoes" element={<MinhasPermissoes />} />
               <Route path="/" element={<RedirInicio />} />

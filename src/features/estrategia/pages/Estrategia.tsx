@@ -9,6 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useSearchParams } from "react-router-dom";
+import { abaDaEstrategia, buscaComAba } from "@/features/estrategia/lib/abas";
 import { Target, Compass, Trophy, Telescope, Rocket, Layers, Shield, TrendingUp, Users, Cog, GraduationCap, Heart, DollarSign, Building2, Sparkles, Lightbulb, Grid2x2 } from "lucide-react";
 import EstrategiaToolInsights from "@/features/estrategia/components/EstrategiaToolInsights";
 import OkrsSemestrais from "@/features/estrategia/components/OkrsSemestrais";
@@ -153,7 +155,9 @@ function EstrategiaConteudo() {
   const metasBase = useMetasBase();
   const access = useModuleAccess();
   const vePainel = access.roles.includes("super_admin") && metasBase.isGovernanca;
-  const abaUrl = new URLSearchParams(window.location.search).get("aba");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const abaAtiva = abaDaEstrategia(searchParams.get("aba"), vePainel);
+  const trocarAba = (aba: string) => setSearchParams(buscaComAba(searchParams.toString(), aba), { replace: true });
   const tese = useConteudo("estr.tese", tese_DEF).data;
   const pilares = useConteudo<any[]>("estr.pilares", pilares_DEF).data;
   const ambicao = useConteudo("estr.ambicao", ambicao_DEF).data;
@@ -241,7 +245,7 @@ function EstrategiaConteudo() {
         ))}
       </div>
 
-      <Tabs key={vePainel ? "com-painel" : "sem-painel"} defaultValue={abaUrl === "cadastro-bsc" ? "cadastro-bsc" : abaUrl === "painel-resultados" && vePainel ? "painel-resultados" : "formulacao"} className="w-full">
+      <Tabs value={abaAtiva} onValueChange={trocarAba} className="w-full">
         <TabsList className={`grid grid-cols-2 h-auto w-full ${vePainel ? "sm:grid-cols-5 max-w-4xl" : "sm:grid-cols-4 max-w-3xl"}`}>
           {vePainel && <TabsTrigger value="painel-resultados">Painel de resultados</TabsTrigger>}
           <TabsTrigger value="formulacao">Formulação Estratégica</TabsTrigger>
