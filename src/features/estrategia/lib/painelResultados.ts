@@ -59,8 +59,10 @@ export type FontesPainel = {
 export type LinhaPainel = {
   i: IndPainel; bloco: Bloco; forma: FormaApuracao; bsc: string | null;
   porMes: Record<string, Celula>;
-  /** Último mês com farol (ou, sem farol, com número ou declaração): é o "apurado até agora". */
-  ultimoMes: string | null; atual: Celula | null; situacao: Situacao;
+  /** Mês mais recente com número ou declaração: é o "apurado até agora" (no mês aberto, soma/média acumulada da Matriz). */
+  ultimoMes: string | null; atual: Celula | null;
+  /** Situação = farol do último mês que tem farol; mesFarol diz de que mês ele é (pode ser anterior ao apurado). */
+  situacao: Situacao; mesFarol: string | null;
 };
 
 export function blocoDe(i: Pick<IndPainel, "origem" | "codigo">): Bloco | null {
@@ -92,14 +94,17 @@ export function celulasDoIndicador(i: IndPainel, f: FontesPainel): Record<string
 
 const temApontamento = (c: Celula) => c.valor != null || (c.fonte === "declarado" && (c.aval === "on" || c.aval === "off")) || (c.fonte === "entrega" && !!c.status_entrega);
 
-/** Situação atual: farol do último mês que tem farol; sem farol, "acompanhamento" se há número/declaração; senão "sem lançamento". */
-export function situacaoAtual(porMes: Record<string, Celula>): { ultimoMes: string | null; atual: Celula | null; situacao: Situacao } {
+/**
+ * Apurado: o mês mais recente com número ou declaração (não esconde número novo só porque ainda não tem farol).
+ * Situação: farol do último mês que tem farol; sem farol, "acompanhamento" se há número/declaração; senão "sem lançamento".
+ */
+export function situacaoAtual(porMes: Record<string, Celula>): { ultimoMes: string | null; atual: Celula | null; situacao: Situacao; mesFarol: string | null } {
   const meses = Object.keys(porMes).sort().reverse();
-  const comFarol = meses.find((m) => porMes[m]?.farol);
-  if (comFarol) return { ultimoMes: comFarol, atual: porMes[comFarol], situacao: porMes[comFarol].farol as Situacao };
-  const comDado = meses.find((m) => porMes[m] && temApontamento(porMes[m]));
-  if (comDado) return { ultimoMes: comDado, atual: porMes[comDado], situacao: "acompanhamento" };
-  return { ultimoMes: null, atual: null, situacao: "sem_lancamento" };
+  const comFarol = meses.find((m) => porMes[m]?.farol) ?? null;
+  const comDado = meses.find((m) => porMes[m] && temApontamento(porMes[m])) ?? comFarol;
+  if (!comDado) return { ultimoMes: null, atual: null, situacao: "sem_lancamento", mesFarol: null };
+  const situacao = comFarol ? (porMes[comFarol].farol as Situacao) : "acompanhamento";
+  return { ultimoMes: comDado, atual: porMes[comDado], situacao, mesFarol: comFarol };
 }
 
 export function montarPainel(indicadores: IndPainel[], f: FontesPainel): LinhaPainel[] {

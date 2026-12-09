@@ -63,6 +63,16 @@ describe("painel de resultados da árvore de KPIs", () => {
     expect(l.ultimoMes).toBe("2026-10");
   });
 
+  it("número mais novo sem farol aparece no apurado; a situação guarda o mês do último farol", () => {
+    const lancs = [{ indicador_id: "k1", competencia: "2026-09", valor: 100, revisao: 0 }, { indicador_id: "k1", competencia: "2026-12", valor: 50, revisao: 0 }];
+    const [l] = montarPainel([ind()], fontes({ lancs, metas: metas("k1", 100) }));
+    expect(l.porMes["2026-12"].farol).toBeFalsy();
+    expect(l.ultimoMes).toBe("2026-12");
+    expect(l.atual?.valor).toBe(50);
+    expect(l.mesFarol).toBe("2026-09");
+    expect(l.situacao).toBe("verde");
+  });
+
   it("resumo conta cada situação", () => {
     const r = resumir([{ situacao: "verde" }, { situacao: "verde" }, { situacao: "sem_lancamento" }] as any);
     expect(r).toMatchObject({ verde: 2, sem_lancamento: 1, vermelho: 0, total: 3 });

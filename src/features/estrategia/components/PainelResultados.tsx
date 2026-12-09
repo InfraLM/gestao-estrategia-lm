@@ -125,7 +125,8 @@ export default function PainelResultados() {
       <p className="text-xs text-muted-foreground">
         Situação: farol do último mês que já tem farol (verde na meta; amarelo abaixo da meta mas a até {fmtPct(regras.geralPct)} dela, ou na faixa
         própria do indicador; vermelho fora disso). "Em acompanhamento": há número ou declaração, mas ainda sem farol (mês aberto, sem meta
-        mensal ou meta do semestre declarada). "Sem lançamento": nenhum número no app. Soma e média acumulam os meses do semestre com número.
+        mensal ou meta do semestre declarada). "Sem lançamento": nenhum número no app. Apurado: o número ou a declaração mais recente; se ele ainda
+        não tem farol, a situação mostra de que mês é o farol. Soma e média acumulam os meses do semestre com número.
         Sem nota ponderada: o peso da cesta aparece só como referência. Etiqueta do BSC: KPI ligado ao item na árvore da Naira.
       </p>
     </div>
@@ -164,8 +165,7 @@ function Grupo({ id, titulo, linhas, dono, comPeso }: { id?: string; titulo: str
       <div className="hidden sm:block overflow-x-auto">
         <table className="w-full text-xs">
           <thead className="bg-muted/50 text-muted-foreground"><tr>
-            <th className="text-left p-2 min-w-[260px]">Indicador</th>
-            <th className="text-left p-2 min-w-[140px]">Dono</th>
+            <th className="text-left p-2 min-w-[260px]">Indicador e dono</th>
             {MESES_PAINEL.map((m) => <th key={m} className="p-2 text-center min-w-[72px]">{mesCurto(m)}</th>)}
             <th className="text-left p-2 min-w-[150px]">Apurado</th>
             <th className="text-left p-2 min-w-[120px]">Meta do semestre</th>
@@ -173,8 +173,7 @@ function Grupo({ id, titulo, linhas, dono, comPeso }: { id?: string; titulo: str
           </tr></thead>
           <tbody>{linhas.map((l) => (
             <tr key={l.i.id} id={`pr-linha-${l.i.id}-t`} className="border-t align-top">
-              <td className="p-2"><Cabecalho l={l} comPeso={comPeso} /></td>
-              <td className="p-2">{dono(l)}</td>
+              <td className="p-2"><Cabecalho l={l} comPeso={comPeso} /><div className="mt-1 text-muted-foreground">{dono(l)}</div></td>
               {MESES_PAINEL.map((m) => (
                 <td key={m} className="p-1" title={dica(l.porMes[m])}>
                   <div className={cn("rounded p-1 text-center tabular-nums", corCelula(l.porMes[m]))}>
@@ -184,7 +183,7 @@ function Grupo({ id, titulo, linhas, dono, comPeso }: { id?: string; titulo: str
               ))}
               <td className="p-2">
                 <div className="font-semibold tabular-nums">{textoCelula(l.atual, l.i.unidade)}{l.atual?.ating != null ? ` · ${pct(l.atual.ating)}` : ""}</div>
-                <div className="text-muted-foreground">{l.ultimoMes ? `até ${mesCurto(l.ultimoMes)}${l.atual?.origem ? ` · ${l.atual.origem}` : ""}` : "nenhum número no app"}</div>
+                <div className="text-muted-foreground">{l.ultimoMes ? `até ${mesCurto(l.ultimoMes)}${l.atual?.origem ? ` · ${origemLegivel(l.atual.origem)}` : ""}` : "nenhum número no app"}</div>
               </td>
               <td className="p-2">{l.i.meta_texto || comUnidade(l.i.meta_semestre, l.i.unidade)}</td>
               <td className="p-2"><SeloSituacao l={l} /></td>
@@ -210,9 +209,20 @@ function Cabecalho({ l, comPeso }: { l: LinhaPainel; comPeso?: boolean }) {
 }
 
 function SeloSituacao({ l }: { l: LinhaPainel }) {
-  return <span className={cn("inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] whitespace-nowrap", COR_SIT[l.situacao])}>
-    {l.atual?.critico && <Flame className="h-3 w-3" />}{SITUACAO_LBL[l.situacao]}
+  const doFarol = l.mesFarol ? l.porMes[l.mesFarol] : null;
+  // Farol de um mês anterior ao apurado: diz de quando é, para não parecer que vale para o número mais novo.
+  const antigo = !!l.mesFarol && l.mesFarol !== l.ultimoMes;
+  return <span className="inline-flex flex-col items-start gap-0.5">
+    <span className={cn("inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] whitespace-nowrap", COR_SIT[l.situacao])}>
+      {doFarol?.critico && <Flame className="h-3 w-3" />}{SITUACAO_LBL[l.situacao]}
+    </span>
+    {antigo && <span className="text-[10px] text-muted-foreground whitespace-nowrap">farol de {mesCurto(l.mesFarol as string)}</span>}
   </span>;
+}
+
+/** "Lançar mês" é o nome da tela de onde veio o número; no painel fica claro que é uma tela. */
+function origemLegivel(o: string) {
+  return o.replace(/(^|· )Lançar mês$/, "$1tela Lançar mês");
 }
 
 /** Texto bem curto para a célula do mês. */

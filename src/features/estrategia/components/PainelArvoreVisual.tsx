@@ -169,14 +169,14 @@ function Galhos({ n }: { n: number }) {
   if (n < 1) return null;
   const xs = Array.from({ length: n }, (_, k) => ((k + 0.5) / n) * 600);
   return (
-    <svg viewBox="0 0 600 64" preserveAspectRatio="none" className="hidden h-16 w-full md:block" aria-hidden>
+    <svg viewBox="0 0 600 64" preserveAspectRatio="none" className="pr-galhos hidden h-16 w-full md:block" aria-hidden>
       <defs>
-        <linearGradient id="pr-tronco" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="pr-tronco" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="64">
           <stop offset="0" stopColor="hsl(var(--primary))" stopOpacity=".9" /><stop offset="1" stopColor="hsl(var(--primary))" stopOpacity=".35" />
         </linearGradient>
       </defs>
       {xs.map((x, k) => (
-        <path key={k} pathLength={1} className="pr-galho" style={{ animationDelay: `${150 + k * 120}ms` }}
+        <path key={k}
           d={`M300 0 C300 34, ${x} 26, ${x} 64`} fill="none" stroke="url(#pr-tronco)" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       ))}
     </svg>
@@ -188,7 +188,7 @@ export function ArvoreVisual({ nsm, okrs }: { nsm: LinhaPainel | undefined; okrs
     <section aria-label="Árvore de KPIs" className="pr-cena">
       {nsm && <MedalhaoNsm l={nsm} />}
       {nsm && okrs.length > 0 && <Galhos n={okrs.length} />}
-      <div className={cn("grid gap-4 md:gap-5", okrs.length >= 3 ? "md:grid-cols-3" : okrs.length === 2 ? "md:grid-cols-2" : "", nsm ? "mt-4 md:mt-0" : "")}>
+      <div className={cn("grid grid-cols-1 gap-4 md:gap-5", okrs.length >= 3 ? "md:grid-cols-3" : okrs.length === 2 ? "md:grid-cols-2" : "", nsm ? "mt-4 md:mt-0" : "")}>
         {okrs.map((o) => <CartaoOkr key={o.id} titulo={o.titulo} linhas={o.linhas} />)}
       </div>
     </section>
