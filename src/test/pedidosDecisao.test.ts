@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   TELAS, chaveDaTela, pedidoEhDaTela, pedidosAbertosDaTela, contadorDoSino, linkDoPedido,
-  mensagemParaWhatsApp, respostaLegivel, ancoraDisponivel, opcoesDeAprovacao, idDoRotulo, type PedidoDecisao,
+  mensagemParaWhatsApp, respostaLegivel, ancoraDisponivel, opcoesDeAprovacao, idDoRotulo, opcoesComId, type PedidoDecisao,
 } from "@/features/pedidosDecisao/lib/pedidos";
 
 const naira = "u-naira";
@@ -85,5 +85,11 @@ describe("Pedidos de decisão: regras puras", () => {
   it("id da opção sai do rótulo, sem acento e minúsculo", () => {
     expect(idDoRotulo("Só a Governança!")).toBe("so-a-governanca");
     expect(idDoRotulo("  + diretores (só a cadeira) ")).toBe("diretores-so-a-cadeira");
+  });
+
+  it("opções do formulário: ignora vazias, id do rótulo e repetidos ganham -2", () => {
+    expect(opcoesComId(["Sim", "  ", "Não", "sim", "!!!"])).toEqual([
+      { id: "sim", rotulo: "Sim" }, { id: "nao", rotulo: "Não" }, { id: "sim-2", rotulo: "sim" }, { id: "opcao", rotulo: "!!!" },
+    ]);
   });
 });

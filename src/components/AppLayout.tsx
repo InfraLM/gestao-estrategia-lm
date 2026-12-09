@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation, Link } from "react-router-dom";
-import { LayoutDashboard, LayoutGrid, LineChart, FolderKanban, FolderArchive, Search, LogOut, ShieldCheck, Sparkles, Compass, Target, ListChecks, Repeat, Network, Workflow, ShieldAlert, ChevronDown, Briefcase, GitBranch, History, BookOpen, FileCheck2, ScrollText, Library, Server, TrendingUp, Settings2, LogIn, KeyRound, UserCog, User as UserIcon, PanelLeftClose, PanelLeftOpen, Menu } from "lucide-react";
+import { LayoutDashboard, LayoutGrid, LineChart, FolderKanban, FolderArchive, Search, LogOut, ShieldCheck, Sparkles, Compass, Target, ListChecks, Repeat, Network, Workflow, ShieldAlert, ChevronDown, Briefcase, GitBranch, History, BookOpen, FileCheck2, ScrollText, Library, Server, TrendingUp, Settings2, LogIn, KeyRound, UserCog, User as UserIcon, PanelLeftClose, PanelLeftOpen, Menu, MessageSquareReply } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
@@ -115,7 +115,8 @@ const navGroups: NavGroup[] = [
 ];
 
 // Visível só para admin/super_admin (filtrado no componente).
-const integracoesGroup: NavGroup = { id: "integracoes", label: "Integrações", icon: Server, children: [{ to: "/governanca/integracao", label: "Integração Governança", icon: Server }] };
+const integracoesGroup: NavGroup = { id: "integracoes", label: "Integrações", icon: Server, children: [{ to: "/governanca/integracao", label: "Integração Governança", icon: Server }, { to: "/governanca/pedidos", label: "Pedidos de decisão", icon: MessageSquareReply }] };
+// "Pedidos de decisão" só aparece para a Governança (super_admin + Governança, a mesma regra da RLS).
 
 const titles: Record<string, string> = {
   "/quick-wins": "Quick Wins",
@@ -124,6 +125,7 @@ const titles: Record<string, string> = {
   "/pre-offsite/configuracao": "Pré-Offsite 2027 · Configuração e materiais",
   "/pre-offsite/anexo": "Pré-Offsite 2027 · Anexo para a condução",
   "/governanca/integracao": "Integração Governança",
+  "/governanca/pedidos": "Governança · Pedidos de decisão",
   "/contexto-decisoes": "Contexto e decisões",
   "/socios/insights": "Desejos dos Sócios 2027 · Insights sócios",
   "/estrutura-organizacional": "Estrutura organizacional",
@@ -178,6 +180,7 @@ export default function AppLayout() {
   const isAdmin = access.isSuperAdmin || access.roles.includes("admin");
   const visibleGroups = [...navGroups, ...(isAdmin ? [integracoesGroup] : [])].map(group => ({ ...group, children: group.children.filter(child => {
     if (access.acessoPendente) return false;
+    if (child.to === "/governanca/pedidos") return pedidosDecisao.ehGov;
     if (access.liderRestrito) return child.to === "/quick-wins";
     const module = moduleForPath(child.to);
     return !module || access.canAccessPath(module, child.to);

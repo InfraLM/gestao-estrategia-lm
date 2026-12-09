@@ -133,3 +133,15 @@ export function opcoesDeAprovacao(): Opcao[] {
 export function idDoRotulo(rotulo: string): string {
   return rotulo.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
+
+// Ids das opções vêm do rótulo (sem acento, minúsculo); rótulos repetidos ganham -2, -3...
+export function opcoesComId(rotulos: string[]): Opcao[] {
+  const usados = new Set<string>();
+  return rotulos.map((r) => r.trim()).filter(Boolean).map((rotulo) => {
+    const base = idDoRotulo(rotulo) || "opcao";
+    let id = base;
+    for (let n = 2; usados.has(id); n++) id = `${base}-${n}`;
+    usados.add(id);
+    return { id, rotulo };
+  });
+}
