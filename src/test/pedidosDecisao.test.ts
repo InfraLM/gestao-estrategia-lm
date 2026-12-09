@@ -38,6 +38,12 @@ describe("Pedidos de decisão: regras puras", () => {
     expect(pedidoEhDaTela(pedido({ tela: "/okrs" }), "/okrs-x", "")).toBe(false);
   });
 
+  it("sem ?aba= na URL vale a aba padrão da tela (Estratégia abre na Formulação)", () => {
+    expect(pedidoEhDaTela(pedido({ tela: "/estrategia?aba=formulacao" }), "/estrategia", "")).toBe(true);
+    expect(pedidoEhDaTela(pedido({ tela: "/estrategia?aba=formulacao" }), "/estrategia", "?pedido=p1")).toBe(true);
+    expect(pedidoEhDaTela(pedido({ tela: "/estrategia?aba=painel-resultados" }), "/estrategia", "")).toBe(false);
+  });
+
   it("botão só com pedidos abertos da pessoa e da tela", () => {
     const lista = [pedido(), pedido({ id: "p2", para_usuario_id: outro }), pedido({ id: "p3", status: "cancelado" }), pedido({ id: "p4", status: "respondido" })];
     expect(pedidosAbertosDaTela(lista, naira, "/estrategia", "?aba=painel-resultados").map((p) => p.id)).toEqual(["p1"]);

@@ -88,10 +88,14 @@ export function chaveDaTela(pathname: string, search: string): string {
   return semBarraFinal(pathname) + (aba ? `?aba=${aba}` : "");
 }
 
+// Aba que a tela mostra quando a URL não tem ?aba= (Estratégia abre na Formulação).
+const ABA_PADRAO: Record<string, string> = { "/estrategia": "formulacao" };
+
 export function pedidoEhDaTela(p: Pick<PedidoDecisao, "tela">, pathname: string, search: string): boolean {
   const alvo = separar(p.tela);
-  if (alvo.caminho !== semBarraFinal(pathname)) return false;
-  return alvo.aba === null || alvo.aba === abaDe(search);
+  const caminho = semBarraFinal(pathname);
+  if (alvo.caminho !== caminho) return false;
+  return alvo.aba === null || alvo.aba === (abaDe(search) ?? ABA_PADRAO[caminho] ?? null);
 }
 
 export function pedidosAbertosDaTela(lista: PedidoDecisao[], uid: string | null, pathname: string, search: string): PedidoDecisao[] {
