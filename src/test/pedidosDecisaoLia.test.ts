@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { LIA_URL, corpoDaResposta, corpoDeEncerrar, resultadoDaLia } from "../../supabase/functions/pedidos-decisao-responder/lia";
+import { LIA_URL, corpoDaResposta, corpoDeEncerrar, resultadoDaLia, mesmaResposta } from "../../supabase/functions/pedidos-decisao-responder/lia";
 
 const pedido = {
   id: "5f0c1c8e-1111-4222-8333-444455556666", tela: "/estrategia?aba=painel-resultados", versao: 2,
@@ -32,5 +32,18 @@ describe("Pedidos de decisão: chamada à Lia", () => {
     expect("erro" in rt ? rt.erro : "").toContain("tempo");
     expect(resultadoDaLia(200, { ok: true })).toEqual({ ok: true });
     expect(resultadoDaLia(200, { ok: false }).ok).toBe(false);
+  });
+
+  it("mesma resposta de novo (nova tentativa, outra aba, 'Mudar' sem mudar) não vira versão nova", () => {
+    const atual = { status: "respondido", canal_resposta: "app", respondido_por: "u1", resposta_opcao_id: "gov", resposta_texto: "por enquanto" };
+    expect(mesmaResposta(atual, "u1", "gov", "  por enquanto ")).toBe(true);
+    expect(mesmaResposta({ ...atual, resposta_texto: null }, "u1", "gov", "   ")).toBe(true);
+    expect(mesmaResposta({ ...atual, resposta_texto: null }, "u1", "gov", undefined)).toBe(true);
+    expect(mesmaResposta(atual, "u1", "gov", "outra coisa")).toBe(false);
+    expect(mesmaResposta(atual, "u1", "todos", "por enquanto")).toBe(false);
+    expect(mesmaResposta({ ...atual, status: "aberto" }, "u1", "gov", "por enquanto")).toBe(false);
+    expect(mesmaResposta({ ...atual, canal_resposta: "whatsapp" }, "u1", "gov", "por enquanto")).toBe(false);
+    expect(mesmaResposta({ ...atual, respondido_por: "u2" }, "u1", "gov", "por enquanto")).toBe(false);
+    expect(mesmaResposta(null, "u1", "gov", "por enquanto")).toBe(false);
   });
 });

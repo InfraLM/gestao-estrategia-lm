@@ -39,3 +39,14 @@ export function resultadoDaLia(status: number | "timeout", corpo?: unknown): { o
   const ok = typeof corpo === "object" && corpo !== null && (corpo as { ok?: unknown }).ok === true;
   return ok ? { ok: true } : { ok: false, erro: "A Lia respondeu sem confirmar (ok ausente)" };
 }
+
+// A mesma pessoa mandando de novo a resposta que já está gravada pelo app (nova tentativa depois de
+// erro de rede, outra aba, "Mudar minha resposta" sem mudar): não grava versão nova nem gera outro
+// WhatsApp; a função só reenvia a mesma versão, que a Lia trata como repetida.
+// Texto normalizado como no banco (pd_gravar_resposta: btrim de espaços, vazio = null, até 2000).
+type RespostaAtual = { status: string; canal_resposta: string | null; respondido_por: string | null; resposta_opcao_id: string | null; resposta_texto: string | null };
+export function mesmaResposta(p: RespostaAtual | null, uid: string, opcao: string | null | undefined, texto: string | null | undefined): boolean {
+  if (!p || p.status !== "respondido" || p.canal_resposta !== "app" || p.respondido_por !== uid) return false;
+  const t = (texto ?? "").replace(/^ +| +$/g, "").slice(0, 2000) || null;
+  return (opcao ?? null) === p.resposta_opcao_id && t === p.resposta_texto;
+}

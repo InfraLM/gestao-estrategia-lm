@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { LIA_URL, corpoDaResposta, corpoDeEncerrar, resultadoDaLia } from "./lia.ts";
+import { LIA_URL, corpoDaResposta, corpoDeEncerrar, mesmaResposta, resultadoDaLia } from "./lia.ts";
 
 // Pedidos de decisão (desenho de 09/12/2026). A pessoa do pedido responde pelo app (RPC como ela mesma);
 // a Governança reenvia o aviso ou cancela. Depois, a Lia avisa o Arthur no WhatsApp (segredo GE_LIA_SEGREDO).
@@ -50,6 +50,10 @@ Deno.serve(async (req) => {
   }
 
   if (acao === "responder") {
+    const { data: atual } = await comoUsuario.from("pedidos_decisao").select("*").eq("id", id).maybeSingle();
+    if (atual && mesmaResposta(atual, uid, corpo.opcao, corpo.texto)) {
+      return out({ ok: true, pedido: atual, lia: atual.lia_avisada_em ? { ok: true } : await avisar(atual) });
+    }
     const { data: p, error } = await comoUsuario.rpc("responder_pedido_decisao", { _id: id, _opcao: corpo.opcao ?? null, _texto: corpo.texto ?? null });
     if (error || !p) return out({ ok: false, error: error?.message ?? "Não foi possível registrar" }, 400);
     return out({ ok: true, pedido: p, lia: await avisar(p) });
