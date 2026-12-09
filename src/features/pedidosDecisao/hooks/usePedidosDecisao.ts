@@ -41,7 +41,13 @@ export function usePedidosDecisao(): UsePedidosDecisao {
 
   const recarregar = useCallback(async () => {
     if (!uid) { setPedidos([]); setEhGov(false); return; }
-    if (teste) { setPedidos((atual) => (atual.length ? atual : [pedidoDeTeste(uid, loc.pathname, loc.search)])); return; }
+    if (teste) {
+      setPedidos((atual) => (atual.length ? atual : [pedidoDeTeste(uid, loc.pathname, loc.search)]));
+      // pd_eh_gov só lê (STABLE): a prévia também mostra o sino como a Governança vê.
+      const gov = await supabase.rpc("pd_eh_gov", { _uid: uid });
+      setEhGov(!gov.error && gov.data === true);
+      return;
+    }
     const [lista, gov] = await Promise.all([
       supabase.from("pedidos_decisao").select("*").in("status", ["aberto", "respondido"]).order("created_at", { ascending: true }),
       supabase.rpc("pd_eh_gov", { _uid: uid }),
