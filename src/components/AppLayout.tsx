@@ -15,6 +15,7 @@ import { useLembreteCiclo } from "@/hooks/useLembreteCiclo";
 import { usePedidosDecisao } from "@/features/pedidosDecisao/hooks/usePedidosDecisao";
 import SinoPedidos from "@/features/pedidosDecisao/components/SinoPedidos";
 import BotaoPedidoDecisao from "@/features/pedidosDecisao/components/BotaoPedidoDecisao";
+import BotaoTema from "./BotaoTema";
 
 type NavChild = { to: string; label: string; icon: any };
 type NavGroup = { id: string; label: string; icon: any; children: NavChild[] };
@@ -361,6 +362,7 @@ export default function AppLayout() {
                 <input className="bg-transparent outline-none flex-1 placeholder:text-muted-foreground" placeholder="Buscar projeto, KR, diretor..." />
               </div>
               <SinoPedidos pedidos={pedidosDecisao.pedidos} uid={pedidosDecisao.uid} ehGov={pedidosDecisao.ehGov} />
+              <BotaoTema />
               <div className="flex items-center gap-3 pl-3 border-l border-border">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
