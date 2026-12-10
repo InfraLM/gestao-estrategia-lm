@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode }
 import { fmtNum, NOME_MES } from "@/hooks/useMetasBase";
 import { cn } from "@/lib/utils";
 import { SITUACAO_LBL, SITUACOES, resumir, type LinhaPainel, type Situacao } from "@/features/estrategia/lib/painelResultados";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import "./painelResultados.css";
 
 export const COR_HSL: Record<Situacao, string> = {
@@ -121,7 +122,7 @@ function CartaoOkr({ titulo, linhas }: { titulo: string; linhas: LinhaPainel[] }
   return (
     <div {...t} className="pr-peca flex h-full flex-col gap-3 rounded-2xl border bg-card p-4">
       <div className="pr-relevo-leve">
-        <div className="text-xs font-semibold text-primary">{codigo.trim()}</div>
+        <div className="flex items-center gap-1 text-xs font-semibold text-primary">{codigo.trim()}<Explicacao id="estrategia.painel.okr-anel" /></div>
         <div className="text-sm font-semibold leading-snug">{(resto.join("—") || titulo).trim().toLocaleLowerCase("pt-BR").replace(/^./, (c) => c.toUpperCase())}</div>
       </div>
       <div className="flex items-center gap-3">
@@ -152,7 +153,7 @@ function MedalhaoNsm({ l }: { l: LinhaPainel }) {
         </Anel>
       </div>
       <div className="pr-relevo-leve min-w-0">
-        <div className="text-xs font-semibold text-primary">North Star Metric</div>
+        <div className="flex items-center gap-1 text-xs font-semibold text-primary">North Star Metric<Explicacao id="estrategia.painel.nsm" /></div>
         <div className="text-base font-semibold leading-snug sm:text-lg">{l.i.nome}</div>
         <div className="mt-1 text-sm text-muted-foreground">
           Meta do semestre <span className="font-semibold text-foreground tabular-nums">{l.i.meta_texto || fmtNum(l.i.meta_semestre)}</span>

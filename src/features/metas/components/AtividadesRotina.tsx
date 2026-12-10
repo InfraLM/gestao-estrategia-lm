@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
@@ -12,7 +13,7 @@ export default function AtividadesRotina({ciclo,cadeira}:{ciclo:string;cadeira:s
   useEffect(()=>setLimite(12),[ciclo,cadeira,status,origem]);
   useEffect(()=>{supabase.rpc('rotina_atividades_abertas',{_ciclo:ciclo}).then(({data,error})=>{setErro(error?'Não foi possível carregar as atividades':'');setItens((data??[]) as unknown as Atividade[]);});},[ciclo]);
   const filtrados=itens.filter(r=>(cadeira==='todas'||r.cadeira_id===cadeira||r.sinalizador_cadeira_id===cadeira) && (origem==='todas'||r.origem===origem) && (status==='todos' || (status==='abertos' ? !['resolvido','nao_procede'].includes(r.status) : status==='atrasados' ? r.atrasado : r.status===status))).sort((a,b)=>Number(b.atrasado)-Number(a.atrasado));
-  return <section className="space-y-3" aria-label="Atividades e impedimentos abertos"><h2 className="text-lg font-semibold">Atividades e impedimentos abertos</h2>
+  return <section className="space-y-3" aria-label="Atividades e impedimentos abertos"><h2 className="text-lg font-semibold"><TituloComAjuda id="metas.dashboard.atividades">Atividades e impedimentos abertos</TituloComAjuda></h2>
     <div className="flex flex-wrap gap-2"><Select value={origem} onValueChange={setOrigem}><SelectTrigger className="w-56" aria-label="Origem da atividade"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="todas">Todas as origens</SelectItem><SelectItem value="ata">Ata</SelectItem><SelectItem value="prioridade">Prioridade estratégica</SelectItem><SelectItem value="impedimento">Impedimento</SelectItem></SelectContent></Select>
       <Select value={status} onValueChange={setStatus}><SelectTrigger className="w-56" aria-label="Status da atividade"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="abertos">Em aberto</SelectItem><SelectItem value="todos">Todos os status</SelectItem><SelectItem value="atrasados">Atrasados</SelectItem>{Object.entries(STATUS_IMPEDIMENTO).map(([k,l])=><SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent></Select></div>
     {erro && <p role="alert" className="text-sm text-destructive">{erro}</p>}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FileText, Loader2, Printer } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -82,7 +83,7 @@ export default function SubmissoesHistorico({ versoes, nomes }: { versoes: Versa
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
-        <CardTitle className="text-base">Formulários enviados · histórico</CardTitle>
+        <CardTitle className="text-base"><TituloComAjuda id="outros.socios-consolidado.historico">Formulários enviados · histórico</TituloComAjuda></CardTitle>
         <Select value={filtro} onValueChange={setFiltro}>
           <SelectTrigger className="h-8 w-48"><SelectValue /></SelectTrigger>
           <SelectContent>

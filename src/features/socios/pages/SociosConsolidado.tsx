@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { cn } from "@/lib/utils";
 import { useConsolidado, reabrirSocio } from "@/features/socios/hooks/useSocios";
 import LinksSocios from "@/features/socios/components/LinksSocios";
@@ -109,7 +110,7 @@ export default function SociosConsolidado() {
             <Card key={s.p.id}>
               <CardContent className="pt-5 space-y-2 text-sm">
                 <div className="flex items-center justify-between"><span className="font-semibold">{s.p.nome_exibicao}</span>
-                  <Badge variant={st === "Enviado" ? "default" : "outline"} className={cn(st === "Pendente" && "text-muted-foreground")}>{st}</Badge></div>
+                  <span className="flex items-center gap-1"><Badge variant={st === "Enviado" ? "default" : "outline"} className={cn(st === "Pendente" && "text-muted-foreground")}>{st}</Badge><Explicacao id="outros.socios-consolidado.situacao-socio" /></span></div>
                 <div className="text-xs text-muted-foreground">{s.p.user_id ? `Último envio: ${fmtData(s.row?.enviado_em)}` : "Ainda não acessou"}</div>
                 {versoes.length > 0 && <div className="text-xs text-muted-foreground">{versoes.length} envio(s){versoes.length > 1 ? ` · reenviado em ${fmtData(versoes[0].enviado_em)}` : ""}</div>}
                 {s.row?.reaberto_ate && <div className="text-xs text-muted-foreground">Reaberto até {fmtData(s.row.reaberto_ate)}</div>}
@@ -122,7 +123,7 @@ export default function SociosConsolidado() {
             </Card>
           );
         })}
-        <Card><CardContent className="pt-5"><div className="text-xs text-muted-foreground">Divergências</div><div className="text-3xl font-bold text-primary">{divergencias}</div><div className="text-xs text-muted-foreground">perguntas com respostas diferentes</div></CardContent></Card>
+        <Card><CardContent className="pt-5"><div className="flex items-center gap-1 text-xs text-muted-foreground">Divergências<Explicacao id="outros.socios-consolidado.divergencias" /></div><div className="text-3xl font-bold text-primary">{divergencias}</div><div className="text-xs text-muted-foreground">perguntas com respostas diferentes</div></CardContent></Card>
       </div>
 
       {detalhe && (() => { const s = socios.find(x => x.p.id === detalhe); return s ? <div><h3 className="font-semibold mb-2">Trade-off · {s.p.nome_exibicao}</h3><TradeOff r={s.r} eixos={s.eixos} nomeObjetivo={nomeObjetivo} /></div> : null; })()}
@@ -130,7 +131,7 @@ export default function SociosConsolidado() {
       <EixosConsolidado respondentes={socios.map(s => ({ id: s.p.id, nome: s.p.nome_exibicao, respostas: s.r }))} />
 
       <Card>
-        <CardHeader className="pb-3"><CardTitle className="text-base">Mapa de divergências</CardTitle></CardHeader>
+        <CardHeader className="pb-3"><CardTitle className="text-base"><TituloComAjuda id="outros.socios-consolidado.mapa-divergencias">Mapa de divergências</TituloComAjuda></CardTitle></CardHeader>
         <CardContent className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr className="border-b text-left"><th className="py-2 pr-3">Pergunta</th>{socios.map(s => <th key={s.p.id} className="py-2 pr-3">{s.p.nome_exibicao}</th>)}</tr></thead>
@@ -148,7 +149,7 @@ export default function SociosConsolidado() {
       </Card>
 
       <Card>
-        <CardHeader className="pb-3"><CardTitle className="text-base">Linhas vermelhas</CardTitle></CardHeader>
+        <CardHeader className="pb-3"><CardTitle className="text-base"><TituloComAjuda id="outros.socios-consolidado.linhas-vermelhas">Linhas vermelhas</TituloComAjuda></CardTitle></CardHeader>
         <CardContent className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr className="border-b text-left"><th className="py-2 pr-3">Linha vermelha</th>{socios.map(s => <th key={s.p.id} className="py-2 pr-3">{s.p.nome_exibicao}</th>)}</tr></thead>
@@ -165,7 +166,7 @@ export default function SociosConsolidado() {
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
-          <CardHeader className="pb-3"><CardTitle className="text-base">Diretrizes e projetos por objetivo</CardTitle></CardHeader>
+          <CardHeader className="pb-3"><CardTitle className="text-base"><TituloComAjuda id="outros.socios-consolidado.diretrizes-por-objetivo">Diretrizes e projetos por objetivo</TituloComAjuda></CardTitle></CardHeader>
           <CardContent className="space-y-1 text-sm">
             {!Object.keys(porObjetivo).length && <p className="text-muted-foreground">Sem diretrizes ainda.</p>}
             {Object.entries(porObjetivo).sort().map(([o, v]) => (
@@ -174,7 +175,7 @@ export default function SociosConsolidado() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-3"><CardTitle className="text-base">Ranking de projetos</CardTitle></CardHeader>
+          <CardHeader className="pb-3"><CardTitle className="text-base"><TituloComAjuda id="outros.socios-consolidado.ranking-projetos">Ranking de projetos</TituloComAjuda></CardTitle></CardHeader>
           <CardContent className="space-y-2 text-sm">
             {!ranking.length && <p className="text-muted-foreground">Nenhum projeto indicado.</p>}
             {ranking.map((p, i) => (
@@ -189,7 +190,7 @@ export default function SociosConsolidado() {
       </div>
 
       <Card>
-        <CardHeader className="pb-3"><CardTitle className="text-base">Respostas abertas</CardTitle></CardHeader>
+        <CardHeader className="pb-3"><CardTitle className="text-base"><TituloComAjuda id="outros.socios-consolidado.respostas-abertas">Respostas abertas</TituloComAjuda></CardTitle></CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-3">
           {socios.map(s => (
             <div key={s.p.id} className="space-y-2 text-sm">

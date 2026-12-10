@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { toast } from "@/hooks/use-toast";
 import { useQwPerfil } from "@/hooks/useQuickWins";
 import {
@@ -135,11 +136,11 @@ function TabelaQuickWins({ lista, envio, editavel, cicloId, liderId, recarregar 
   const grade = "lg:grid-cols-[2rem_1.2fr_1.5fr_9rem_4.5rem_4.5rem_4.5rem_3.5rem]";
   return <div className="space-y-3">
     <div className="rounded-md border bg-muted/40 p-3 text-sm">
-      <strong>Critérios ICE (1 = baixo, 5 = alto):</strong>{" "}
+      <strong>Critérios ICE (1 = baixo, 5 = alto):</strong><Explicacao id="outros.quick-wins.ice" className="mx-1 align-middle" />{" "}
       {Object.values(ICE_LEGENDA).map(([n, t]) => <span key={n} className="mr-3 inline-block"><strong>{n}</strong> — {t.toLowerCase()}</span>)}
       <span className="inline-block">· <strong>ICE</strong> = média dos três</span>
     </div>
-    {envio && <p className="text-sm">{contagem(lista)} · {envio.status === "enviado" ? `resposta enviada em ${new Date(envio.enviado_em ?? "").toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : "rascunho"}</p>}
+    {envio && <p className="text-sm">{contagem(lista)} · {envio.status === "enviado" ? `resposta enviada em ${new Date(envio.enviado_em ?? "").toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : "rascunho"} <Explicacao id="outros.quick-wins.envio" /></p>}
     <div className={`hidden gap-2 rounded-t-md bg-muted px-2 py-2 text-xs font-semibold lg:grid ${grade}`} aria-hidden>
       <span>#</span><span>Iniciativa</span><span>Justificativa</span><span>Tem custo?</span><span title={ICE_LEGENDA.ice_impacto[1]}>Impacto</span><span title={ICE_LEGENDA.ice_confianca[1]}>Confiança</span><span title={ICE_LEGENDA.ice_facilidade[1]}>Facilidade</span><span>ICE</span>
     </div>
@@ -199,10 +200,10 @@ function Painel({ d }: { d: Dados }) {
       <div className="flex items-end"><Button variant="outline" onClick={exportar}><Download className="mr-1 h-4 w-4" />Exportar CSV</Button></div>
     </div>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {[["Líderes que responderam", `${ind.pctResponderam}%`], ["Iniciativas", ind.total], ["Com custo", `${ind.pctComCusto}%`], ["ICE médio", formatarIce(ind.iceMedio)]].map(([k, v]) =>
-        <Card key={k as string}><CardContent className="pt-6"><div className="text-2xl font-semibold">{v}</div><div className="text-sm text-muted-foreground">{k}</div></CardContent></Card>)}
+      {[["Líderes que responderam", `${ind.pctResponderam}%`, "outros.quick-wins.lideres-responderam"], ["Iniciativas", ind.total, "outros.quick-wins.iniciativas"], ["Com custo", `${ind.pctComCusto}%`, "outros.quick-wins.com-custo"], ["ICE médio", formatarIce(ind.iceMedio), "outros.quick-wins.ice-medio"]].map(([k, v, ajuda]) =>
+        <Card key={k as string}><CardContent className="pt-6"><div className="text-2xl font-semibold">{v}</div><div className="flex items-center gap-1 text-sm text-muted-foreground">{k}<Explicacao id={ajuda as string} /></div></CardContent></Card>)}
     </div>
-    <Card><CardHeader><CardTitle className="text-base">Ranking por ICE</CardTitle></CardHeader><CardContent>
+    <Card><CardHeader><CardTitle className="text-base"><TituloComAjuda id="outros.quick-wins.ranking">Ranking por ICE</TituloComAjuda></CardTitle></CardHeader><CardContent>
       {ranking.length ? <ol className="space-y-2">{ranking.map(({ item: i, lider: l }, n) => { const s = iceScore(i)!; return <li key={i.id} className="grid grid-cols-[1.5rem_1fr_auto] items-center gap-2 text-sm sm:grid-cols-[1.5rem_minmax(0,18rem)_1fr_auto]">
         <span className="text-muted-foreground">{n + 1}</span><span className="truncate" title={i.acao_proposta}>{i.acao_proposta} <span className="text-muted-foreground">· {l.nome}</span></span>
         <div className="hidden h-3 rounded-full bg-muted sm:block" aria-hidden><div className={`h-3 rounded-full ${BARRA_ICE[faixaIce(s)]}`} style={{ width: `${(s / 5) * 100}%` }} /></div><SeloIce i={i} />
@@ -210,7 +211,7 @@ function Painel({ d }: { d: Dados }) {
     </CardContent></Card>
     <div className="overflow-x-auto rounded-md border"><table className="w-full text-sm"><thead className="bg-muted"><tr>
       {["Líder", "Cargo", "Cadeira", "#", ROTULOS.acao_proposta, ROTULOS.observacao, "Tem custo", "Valor", "I", "C", "F"].map((h) => <th key={h} className="p-2 text-left">{h}</th>)}
-      <th className="p-2 text-left" aria-sort={ordenarIce ? "descending" : "none"}><button type="button" className="inline-flex items-center gap-1 font-semibold underline-offset-2 hover:underline" onClick={() => setOrdenarIce((v) => !v)} aria-pressed={ordenarIce}>ICE<ArrowDownWideNarrow className="h-3.5 w-3.5" /></button></th>
+      <th className="p-2 text-left" aria-sort={ordenarIce ? "descending" : "none"}><button type="button" className="inline-flex items-center gap-1 font-semibold underline-offset-2 hover:underline" onClick={() => setOrdenarIce((v) => !v)} aria-pressed={ordenarIce}>ICE<ArrowDownWideNarrow className="h-3.5 w-3.5" /></button><Explicacao id="outros.quick-wins.tabela-ice" className="ml-1" /></th>
     </tr></thead>
       <tbody>{visiveis.map(({ item: i, lider: l }) => <tr key={i.id} className="border-t align-top"><td className="p-2">{l.nome}</td><td className="p-2">{CARGOS[l.cargo] ?? l.cargo}</td><td className="p-2">{l.cadeira}</td><td className="p-2">{i.ordem}</td><td className="p-2">{i.acao_proposta}</td><td className="p-2">{i.observacao}</td><td className="p-2">{custoTexto(i)}</td><td className="p-2">{i.tem_custo ? i.investimento_estimado || "—" : "—"}</td><td className="p-2">{i.ice_impacto ?? "—"}</td><td className="p-2">{i.ice_confianca ?? "—"}</td><td className="p-2">{i.ice_facilidade ?? "—"}</td><td className="p-2"><SeloIce i={i} /></td></tr>)}
       {!visiveis.length && <tr><td colSpan={12} className="p-4 text-center text-muted-foreground">Nenhuma resposta enviada com esses filtros.</td></tr>}</tbody></table></div>
@@ -223,12 +224,12 @@ function Administracao({ d, recarregar }: { d: Dados; recarregar: () => void }) 
   const rpc = async (fn: string, args: object, ok: string) => { const { error } = await db.rpc(fn, args); if (error) return erro(error); toast({ title: ok }); recarregar(); };
   const cadeiras = Object.fromEntries(d.ctx.cadeiras.map((c) => [c.id, c.nome]));
   return <div className="space-y-6">
-    <Card><CardHeader><CardTitle className="text-base">Ciclos anuais</CardTitle></CardHeader><CardContent className="space-y-3">
+    <Card><CardHeader><CardTitle className="text-base"><TituloComAjuda id="outros.quick-wins.ciclos">Ciclos anuais</TituloComAjuda></CardTitle></CardHeader><CardContent className="space-y-3">
       {d.ciclos.map((c) => <CicloLinha key={c.id} c={c} rpc={rpc} />)}
       <Button variant="outline" size="sm" onClick={() => { const ano = window.prompt("Ano do novo ciclo"); if (ano) rpc("qw_ciclo_salvar", { _id: null, _dados: { ano: Number(ano) } }, "Ciclo criado em rascunho"); }}>Novo ciclo</Button>
     </CardContent></Card>
     <ConviteEmail d={d} />
-    <Card><CardHeader><CardTitle className="text-base">Líderes cadastrados</CardTitle><p className="text-sm text-muted-foreground">Cada líder ativo entra com o e-mail corporativo e responde só o próprio formulário.</p></CardHeader><CardContent className="space-y-3">
+    <Card><CardHeader><CardTitle className="text-base"><TituloComAjuda id="outros.quick-wins.lideres">Líderes cadastrados</TituloComAjuda></CardTitle><p className="text-sm text-muted-foreground">Cada líder ativo entra com o e-mail corporativo e responde só o próprio formulário.</p></CardHeader><CardContent className="space-y-3">
       <div className="grid gap-3 md:grid-cols-[1.4fr_1fr_1fr_1fr_auto] md:items-end">
         <FormField id="nl-email" label="E-mail corporativo" required><Input value={novo.email} onChange={(e) => setNovo({ ...novo, email: e.target.value })} placeholder="nome@liberdademedicaedu.com.br" /></FormField>
         <FormField id="nl-nome" label="Nome" required><Input value={novo.nome} onChange={(e) => setNovo({ ...novo, nome: e.target.value })} /></FormField>
@@ -302,7 +303,7 @@ function ConviteEmail({ d }: { d: Dados }) {
     if (r.falhas?.length) erro({ message: r.falhas.map((f: { erro: string }) => f.erro).join(" · ") });
     else toast({ title: r.enviados ? `Convite enviado para ${pessoa.nome}` : "Essa pessoa já recebeu o convite neste ciclo" });
   };
-  return <Card><CardHeader><CardTitle className="text-base flex items-center gap-2"><Mail className="h-4 w-4" />Convite por e-mail</CardTitle>
+  return <Card><CardHeader><CardTitle className="text-base flex items-center gap-2"><Mail className="h-4 w-4" />Convite por e-mail<Explicacao id="outros.quick-wins.convite" /></CardTitle>
     <p className="text-sm text-muted-foreground">Texto aprovado (assinado pela Naira) com o link direto para o formulário. Prazo usado: {ciclo?.data_fechamento ? dataBR(ciclo.data_fechamento) : "sem data de fechamento no ciclo"}.</p></CardHeader>
     <CardContent className="space-y-4">
       <div className="grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
@@ -310,7 +311,7 @@ function ConviteEmail({ d }: { d: Dados }) {
         <Button variant="outline" disabled={busy || !para.trim()} onClick={teste}><Send className="h-4 w-4 mr-2" />Enviar teste</Button>
       </div>
       <div className="space-y-2" aria-label="Envio Quick Wins">
-        <h3 className="text-sm font-semibold">Envio Quick Wins</h3>
+        <h3 className="text-sm font-semibold"><TituloComAjuda id="outros.quick-wins.lista-envio">Envio Quick Wins</TituloComAjuda></h3>
         <p className="text-xs text-muted-foreground">Quem recebe o convite (lista da Naira, e-mails conferidos na Zeev). Desligar tira a pessoa do envio sem apagar.</p>
         {lista.isError ? <p className="text-sm text-destructive">Não foi possível carregar a lista Envio Quick Wins.</p> :
         <div className="overflow-x-auto rounded-md border"><table className="w-full text-sm"><thead className="bg-muted"><tr>{["Diretoria", "Nome", "E-mail", "Situação", "Envia", "Convite individual"].map((h) => <th key={h} className="p-2 text-left">{h}</th>)}</tr></thead>

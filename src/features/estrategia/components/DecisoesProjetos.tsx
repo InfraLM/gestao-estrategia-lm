@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { DECISOES } from "@/lib/projetosGestao";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 /** Decisões de projetos com desvio (códigos SR), somente leitura, em Contexto e Decisões. */
 export default function DecisoesProjetos() {
@@ -11,7 +12,7 @@ export default function DecisoesProjetos() {
   }, []);
   return (
     <section className="space-y-2 pt-6">
-      <h2 className="text-lg font-semibold">Decisões de projetos (Status Report)</h2>
+      <h2 className="text-lg font-semibold inline-flex items-center gap-1.5">Decisões de projetos (Status Report) <Explicacao id="estrategia.contexto.decisoes-projetos" /></h2>
       {!lista.length ? <p className="text-sm text-muted-foreground">Nenhuma decisão de projeto registrada.</p> : (
         <div className="divide-y rounded border">{lista.map((d) => (
           <div key={d.id} className="p-3 text-sm space-y-1">

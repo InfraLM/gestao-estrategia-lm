@@ -15,6 +15,7 @@ import { NATUREZAS_BPMO, TIPOS_BPMO, STATUS_RISCO_BPMO, IMPACTO_LABEL, PROB_LABE
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { DiretoresMultiSelect } from "@/features/processos/components/DiretoresMultiSelect";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import PessoaSelect from '@/components/estrutura/PessoaSelect';
 
 
@@ -281,7 +282,7 @@ export default function GestaoProcessos() {
               </SelectContent>
             </Select>
             <div className="text-xs text-muted-foreground self-center">
-              {filtered.length} processo(s) · cada botão abre o espaço de gestão completo
+              {filtered.length} processo(s) · cada botão abre o espaço de gestão completo <Explicacao id="processos.gestao-processos.lista-completude" />
             </div>
           </CardContent>
         </Card>
@@ -336,7 +337,7 @@ export default function GestaoProcessos() {
             </div>
           </div>
         </div>
-        <Badge className={statusColors[selected?.status || ""] || "bg-muted"}>{selected?.status}</Badge>
+        <span className="inline-flex items-center gap-1"><Badge className={statusColors[selected?.status || ""] || "bg-muted"}>{selected?.status}</Badge><Explicacao id="processos.gestao-processos.status-processo" /></span>
       </div>
 
       <Tabs defaultValue="escopo">
@@ -353,9 +354,9 @@ export default function GestaoProcessos() {
         {/* ESCOPO */}
         <TabsContent value="escopo">
           <Card>
-            <CardHeader className="py-3"><CardTitle className="text-base">Escopo do Mapeamento</CardTitle></CardHeader>
+            <CardHeader className="py-3"><CardTitle className="text-base flex items-center gap-1.5">Escopo do Mapeamento <Explicacao id="processos.gestao-processos.escopo" /></CardTitle></CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Field label="Objetivo do processo">
+              <Field label="Objetivo do processo" ajuda="processos.gestao-processos.campo-objetivo">
                 <Textarea rows={3} value={e.objetivo || ""} onChange={ev => setEscopo({ objetivo: ev.target.value })} />
               </Field>
               <Field label="Entregas esperadas">
@@ -364,10 +365,10 @@ export default function GestaoProcessos() {
               <Field label="O que está incluso">
                 <Textarea rows={3} value={e.escopoIncluso || ""} onChange={ev => setEscopo({ escopoIncluso: ev.target.value })} />
               </Field>
-              <Field label="O que NÃO está incluso">
+              <Field label="O que NÃO está incluso" ajuda="processos.gestao-processos.campo-fora-escopo">
                 <Textarea rows={3} value={e.escopoExcluso || ""} onChange={ev => setEscopo({ escopoExcluso: ev.target.value })} />
               </Field>
-              <Field label="Patrocinador / Diretor(es)">
+              <Field label="Patrocinador / Diretor(es)" ajuda="processos.gestao-processos.campo-patrocinador">
                 <DiretoresMultiSelect
                   value={e.patrocinador || selected?.diretor || ""}
                   onChange={v => setEscopo({ patrocinador: v })}
@@ -376,14 +377,14 @@ export default function GestaoProcessos() {
                   options={DIRETORES_BPMO}
                 />
               </Field>
-              <Field label="Owner do processo"><PessoaSelect value={e.ownerPessoaId} texto={e.ownerProcesso || selected?.dono} onChange={p => setEscopo({ ownerPessoaId: p?.id ?? null })} /></Field>
+              <Field label="Owner do processo" ajuda="processos.gestao-processos.campo-owner"><PessoaSelect value={e.ownerPessoaId} texto={e.ownerProcesso || selected?.dono} onChange={p => setEscopo({ ownerPessoaId: p?.id ?? null })} /></Field>
               <Field label="Equipe de mapeamento"><Input value={e.equipeMapeamento || ""} onChange={ev => setEscopo({ equipeMapeamento: ev.target.value })} /></Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Início"><Input type="date" value={e.prazoInicio || ""} onChange={ev => setEscopo({ prazoInicio: ev.target.value })} /></Field>
                 <Field label="Término"><Input type="date" value={e.prazoTermino || ""} onChange={ev => setEscopo({ prazoTermino: ev.target.value })} /></Field>
               </div>
-              <Field label="Premissas"><Textarea rows={2} value={e.premissas || ""} onChange={ev => setEscopo({ premissas: ev.target.value })} /></Field>
-              <Field label="Restrições"><Textarea rows={2} value={e.restricoes || ""} onChange={ev => setEscopo({ restricoes: ev.target.value })} /></Field>
+              <Field label="Premissas" ajuda="processos.gestao-processos.campo-premissas"><Textarea rows={2} value={e.premissas || ""} onChange={ev => setEscopo({ premissas: ev.target.value })} /></Field>
+              <Field label="Restrições" ajuda="processos.gestao-processos.campo-restricoes"><Textarea rows={2} value={e.restricoes || ""} onChange={ev => setEscopo({ restricoes: ev.target.value })} /></Field>
             </CardContent>
           </Card>
         </TabsContent>
@@ -392,7 +393,7 @@ export default function GestaoProcessos() {
         <TabsContent value="analise">
           <Card>
             <CardHeader className="py-3 flex-row items-center justify-between">
-              <CardTitle className="text-base">Problemas e Oportunidades de Melhoria</CardTitle>
+              <CardTitle className="text-base flex items-center gap-1.5">Problemas e Oportunidades de Melhoria <Explicacao id="processos.gestao-processos.problemas" /></CardTitle>
               <Button size="sm" onClick={() => updateData({ problemas: [...data.problemas, { id: uid(), descricao: "", impacto: "Médio" }] })}>
                 <Plus className="h-3.5 w-3.5 mr-1" /> Adicionar
               </Button>
@@ -402,8 +403,8 @@ export default function GestaoProcessos() {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="min-w-[260px]">Problema identificado</TableHead>
-                    <TableHead className="min-w-[220px]">Causa raiz</TableHead>
-                    <TableHead className="w-[120px]">Impacto</TableHead>
+                    <TableHead className="min-w-[220px]"><span className="inline-flex items-center gap-1">Causa raiz<Explicacao id="processos.gestao-processos.coluna-causa-raiz" /></span></TableHead>
+                    <TableHead className="w-[120px]"><span className="inline-flex items-center gap-1">Impacto<Explicacao id="processos.gestao-processos.coluna-impacto-problema" /></span></TableHead>
                     <TableHead className="min-w-[260px]">Oportunidade de melhoria</TableHead>
                     <TableHead className="w-[40px]"></TableHead>
                   </TableRow>
@@ -449,16 +450,16 @@ export default function GestaoProcessos() {
 
 
         {/* AS-IS */}
-        <TabsContent value="asis"><MapaTab title="Mapeamento AS-IS (situação atual)" items={data.asIs} onChange={items => updateData({ asIs: items })} /></TabsContent>
+        <TabsContent value="asis"><MapaTab title="Mapeamento AS-IS (situação atual)" ajuda="processos.gestao-processos.asis" items={data.asIs} onChange={items => updateData({ asIs: items })} /></TabsContent>
         {/* TO-BE */}
-        <TabsContent value="tobe"><MapaTab title="Mapeamento TO-BE (situação futura)" items={data.toBe} onChange={items => updateData({ toBe: items })} copyFromAsIs={() => updateData({ toBe: data.asIs.map(a => ({ ...a, id: uid() })) })} /></TabsContent>
+        <TabsContent value="tobe"><MapaTab title="Mapeamento TO-BE (situação futura)" ajuda="processos.gestao-processos.tobe" items={data.toBe} onChange={items => updateData({ toBe: items })} copyFromAsIs={() => updateData({ toBe: data.asIs.map(a => ({ ...a, id: uid() })) })} /></TabsContent>
 
         {/* PLANO */}
         <TabsContent value="plano">
           <Card>
             <CardHeader className="py-3 flex-row items-center justify-between">
               <div>
-                <CardTitle className="text-base">Plano de Ação</CardTitle>
+                <CardTitle className="text-base flex items-center gap-1.5">Plano de Ação <Explicacao id="processos.gestao-processos.plano" /></CardTitle>
                 <div className="text-xs text-muted-foreground mt-1">Ações vinculadas à Melhoria Contínua aparecerão no backlog da área (origem: BPMO Processos).</div>
               </div>
               <Button size="sm" onClick={() => updateData({ plano: [...data.plano, { id: uid(), oQueFazer: "", status: "Backlog" }] })}>
@@ -474,7 +475,7 @@ export default function GestaoProcessos() {
                     <TableHead className="w-[160px]">Responsável</TableHead>
                     <TableHead className="w-[140px]">Prazo</TableHead>
                     <TableHead className="w-[150px]">Status</TableHead>
-                    <TableHead className="w-[180px]">Melhoria Contínua</TableHead>
+                    <TableHead className="w-[180px]"><span className="inline-flex items-center gap-1">Melhoria Contínua<Explicacao id="processos.gestao-processos.coluna-melhoria-continua" /></span></TableHead>
                     <TableHead className="w-[40px]"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -514,23 +515,23 @@ export default function GestaoProcessos() {
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, ajuda, children }: { label: string; ajuda?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label className="text-xs font-medium text-muted-foreground">{label}</label>
+      <label className="text-xs font-medium text-muted-foreground inline-flex items-center gap-1">{label}{ajuda && <Explicacao id={ajuda} />}</label>
       {children}
     </div>
   );
 }
 
-function MapaTab({ title, items, onChange, copyFromAsIs }: { title: string; items: MapaAtividade[]; onChange: (items: MapaAtividade[]) => void; copyFromAsIs?: () => void }) {
+function MapaTab({ title, ajuda, items, onChange, copyFromAsIs }: { title: string; ajuda: string; items: MapaAtividade[]; onChange: (items: MapaAtividade[]) => void; copyFromAsIs?: () => void }) {
   const add = () => onChange([...items, { id: uid(), codigo: `T${String(items.length + 1).padStart(2, "0")}`, atividade: "" }]);
   const upd = (id: string, patch: Partial<MapaAtividade>) => onChange(items.map(x => x.id === id ? { ...x, ...patch } : x));
   const del = (id: string) => onChange(items.filter(x => x.id !== id));
   return (
     <Card>
       <CardHeader className="py-3 flex-row items-center justify-between">
-        <CardTitle className="text-base">{title}</CardTitle>
+        <CardTitle className="text-base flex items-center gap-1.5">{title}<Explicacao id={ajuda} /></CardTitle>
         <div className="flex gap-2">
           {copyFromAsIs && <Button variant="outline" size="sm" onClick={copyFromAsIs}>Copiar AS-IS</Button>}
           <Button size="sm" onClick={add}><Plus className="h-3.5 w-3.5 mr-1" /> Adicionar atividade</Button>
@@ -545,7 +546,7 @@ function MapaTab({ title, items, onChange, copyFromAsIs }: { title: string; item
               <TableHead className="w-[150px]">Responsável</TableHead>
               <TableHead className="w-[130px]">Sistema</TableHead>
               <TableHead className="w-[100px]">Tempo</TableHead>
-              <TableHead className="w-[200px]">Agrega valor</TableHead>
+              <TableHead className="w-[200px]"><span className="inline-flex items-center gap-1">Agrega valor<Explicacao id="processos.gestao-processos.coluna-agrega-valor" /></span></TableHead>
               <TableHead className="min-w-[180px]">Observação</TableHead>
               <TableHead className="w-[40px]"></TableHead>
             </TableRow>
@@ -609,16 +610,16 @@ function AtividadesTab({ items, onChange }: { items: AtividadeAnalise[]; onChang
     <div className="space-y-4">
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <Card className="p-3"><div className="text-[11px] text-muted-foreground uppercase tracking-wide">Atividades</div><div className="text-2xl font-semibold tabular-nums">{stats.total}</div></Card>
-        <Card className="p-3"><div className="text-[11px] text-emerald-700 uppercase tracking-wide">TAV</div><div className="text-2xl font-semibold tabular-nums text-emerald-700">{stats.byClass.TAV || 0}</div></Card>
-        <Card className="p-3"><div className="text-[11px] text-amber-700 uppercase tracking-wide">TNAVN</div><div className="text-2xl font-semibold tabular-nums text-amber-700">{stats.byClass.TNAVN || 0}</div></Card>
-        <Card className="p-3"><div className="text-[11px] text-red-700 uppercase tracking-wide">TNAV</div><div className="text-2xl font-semibold tabular-nums text-red-700">{stats.byClass.TNAV || 0}</div></Card>
-        <Card className="p-3"><div className="text-[11px] text-muted-foreground uppercase tracking-wide">Alto Automação / IA</div><div className="text-2xl font-semibold tabular-nums">{stats.autoAlto}<span className="text-sm text-muted-foreground"> / {stats.iaAlto}</span></div></Card>
+        <Card className="p-3"><div className="text-[11px] text-emerald-700 uppercase tracking-wide inline-flex items-center gap-1">TAV<Explicacao id="processos.gestao-processos.kpi-tav" /></div><div className="text-2xl font-semibold tabular-nums text-emerald-700">{stats.byClass.TAV || 0}</div></Card>
+        <Card className="p-3"><div className="text-[11px] text-amber-700 uppercase tracking-wide inline-flex items-center gap-1">TNAVN<Explicacao id="processos.gestao-processos.kpi-tnavn" /></div><div className="text-2xl font-semibold tabular-nums text-amber-700">{stats.byClass.TNAVN || 0}</div></Card>
+        <Card className="p-3"><div className="text-[11px] text-red-700 uppercase tracking-wide inline-flex items-center gap-1">TNAV<Explicacao id="processos.gestao-processos.kpi-tnav" /></div><div className="text-2xl font-semibold tabular-nums text-red-700">{stats.byClass.TNAV || 0}</div></Card>
+        <Card className="p-3"><div className="text-[11px] text-muted-foreground uppercase tracking-wide inline-flex items-center gap-1">Alto Automação / IA<Explicacao id="processos.gestao-processos.kpi-alto-auto-ia" /></div><div className="text-2xl font-semibold tabular-nums">{stats.autoAlto}<span className="text-sm text-muted-foreground"> / {stats.iaAlto}</span></div></Card>
       </div>
 
       <Card>
         <CardHeader className="py-3 flex-row items-center justify-between">
           <div>
-            <CardTitle className="text-base flex items-center gap-2"><Bot className="h-4 w-4" /> Análise de Atividades · Potencial de Automação & IA</CardTitle>
+            <CardTitle className="text-base flex items-center gap-2"><Bot className="h-4 w-4" /> Análise de Atividades · Potencial de Automação & IA <Explicacao id="processos.gestao-processos.atividades" /></CardTitle>
             <p className="text-xs text-muted-foreground mt-1">Classifique cada atividade quanto a agregação de valor (TAV / TNAVN / TNAV) e potencial de automação e IA.</p>
           </div>
           <Button size="sm" onClick={() => add("TAV")}><Plus className="h-3.5 w-3.5 mr-1" /> Adicionar atividade</Button>
@@ -631,10 +632,10 @@ function AtividadesTab({ items, onChange }: { items: AtividadeAnalise[]; onChang
                 <TableHead className="min-w-[220px]">Atividade</TableHead>
                 <TableHead className="min-w-[180px]">Caminho</TableHead>
                 <TableHead className="w-[140px]">Área Responsável</TableHead>
-                <TableHead className="w-[140px]">Pot. Automação</TableHead>
-                <TableHead className="w-[140px]">Pot. IA</TableHead>
-                <TableHead className="w-[150px]">Tipo</TableHead>
-                <TableHead className="w-[120px]">Classificação</TableHead>
+                <TableHead className="w-[140px]"><span className="inline-flex items-center gap-1">Pot. Automação<Explicacao id="processos.gestao-processos.coluna-pot-automacao" /></span></TableHead>
+                <TableHead className="w-[140px]"><span className="inline-flex items-center gap-1">Pot. IA<Explicacao id="processos.gestao-processos.coluna-pot-ia" /></span></TableHead>
+                <TableHead className="w-[150px]"><span className="inline-flex items-center gap-1">Tipo<Explicacao id="processos.gestao-processos.coluna-tipo-atividade" /></span></TableHead>
+                <TableHead className="w-[120px]"><span className="inline-flex items-center gap-1">Classificação<Explicacao id="processos.gestao-processos.coluna-classificacao-atividade" /></span></TableHead>
                 <TableHead className="w-[40px]"></TableHead>
               </TableRow>
             </TableHeader>
@@ -683,7 +684,7 @@ function AtividadesTab({ items, onChange }: { items: AtividadeAnalise[]; onChang
       </Card>
 
       <Card className="p-4">
-        <div className="text-xs text-muted-foreground mb-2">Legenda</div>
+        <div className="text-xs text-muted-foreground mb-2 inline-flex items-center gap-1">Legenda<Explicacao id="processos.gestao-processos.legenda-atividades" /></div>
         <div className="flex flex-wrap gap-3 text-xs">
           {(["TAV","TNAVN","TNAV"] as const).map(k => (
             <Badge key={k} variant="outline" className={CLASSIF_INFO[k].color}>{CLASSIF_INFO[k].label} · {CLASSIF_INFO[k].full}</Badge>
@@ -774,7 +775,7 @@ function RiscosTab({ processoNome, items, onChange }: { processoNome: string; it
     <Card>
       <CardHeader className="py-3 flex-row items-center justify-between">
         <div>
-          <CardTitle className="text-base">Matriz de Riscos do Processo</CardTitle>
+          <CardTitle className="text-base flex items-center gap-1.5">Matriz de Riscos do Processo <Explicacao id="processos.gestao-processos.riscos" /></CardTitle>
           <p className="text-xs text-muted-foreground mt-1">
             Escala numérica 1-5 (Impacto × Ocorrência). Classificação: 1-3 Baixo · 4-6 Moderado · 8-12 Alto · 15-25 Extremo.
           </p>
@@ -802,7 +803,7 @@ function RiscosTab({ processoNome, items, onChange }: { processoNome: string; it
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-medium text-muted-foreground">Natureza</label>
+                    <label className="text-xs font-medium text-muted-foreground inline-flex items-center gap-1">Natureza<Explicacao id="processos.gestao-processos.campo-natureza" /></label>
                     <Select value={draft.natureza} onValueChange={v => setDraft(d => ({ ...d, natureza: v as NaturezaBPMO }))}>
                       <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                       <SelectContent>{NATUREZAS_BPMO.map(n => <SelectItem key={n} value={n}>{NAT_ICON[n]} {n}</SelectItem>)}</SelectContent>
@@ -822,14 +823,14 @@ function RiscosTab({ processoNome, items, onChange }: { processoNome: string; it
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   <div>
-                    <label className="text-xs font-medium text-muted-foreground">Impacto (1-5)</label>
+                    <label className="text-xs font-medium text-muted-foreground inline-flex items-center gap-1">Impacto (1-5)<Explicacao id="processos.gestao-processos.campo-impacto" /></label>
                     <Select value={String(draft.impacto ?? 3)} onValueChange={v => setDraft(d => ({ ...d, impacto: Number(v) as Risco["impacto"] }))}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>{[1,2,3,4,5].map(n => <SelectItem key={n} value={String(n)}>{n} · {IMPACTO_LABEL[n]}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-muted-foreground">Ocorrência (1-5)</label>
+                    <label className="text-xs font-medium text-muted-foreground inline-flex items-center gap-1">Ocorrência (1-5)<Explicacao id="processos.gestao-processos.campo-ocorrencia" /></label>
                     <Select value={String(draft.ocorrencia ?? 3)} onValueChange={v => setDraft(d => ({ ...d, ocorrencia: Number(v) as Risco["ocorrencia"] }))}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>{[1,2,3,4,5].map(n => <SelectItem key={n} value={String(n)}>{n} · {PROB_LABEL[n]}</SelectItem>)}</SelectContent>
@@ -847,7 +848,7 @@ function RiscosTab({ processoNome, items, onChange }: { processoNome: string; it
                   const c = classifRiscoBPMO(draft.impacto, draft.ocorrencia);
                   return (
                     <div className="rounded-md border p-2 text-xs flex items-center justify-between bg-muted/40">
-                      <span className="text-muted-foreground">Score: <strong className="tabular-nums">{c.score}</strong> ({draft.impacto ?? 0} × {draft.ocorrencia ?? 0})</span>
+                      <span className="text-muted-foreground inline-flex items-center gap-1"><Explicacao id="processos.gestao-processos.score" />Score: <strong className="tabular-nums">{c.score}</strong> ({draft.impacto ?? 0} × {draft.ocorrencia ?? 0})</span>
                       <Badge variant="outline" className={c.color}>{c.nivel}</Badge>
                     </div>
                   );
@@ -880,17 +881,17 @@ function RiscosTab({ processoNome, items, onChange }: { processoNome: string; it
           <TableHeader>
             <TableRow>
               <TableHead className="min-w-[220px]">Risco</TableHead>
-              <TableHead className="w-[130px]">Natureza</TableHead>
-              <TableHead className="w-[150px]">Tipo</TableHead>
+              <TableHead className="w-[130px]"><span className="inline-flex items-center gap-1">Natureza<Explicacao id="processos.gestao-processos.coluna-natureza" /></span></TableHead>
+              <TableHead className="w-[150px]"><span className="inline-flex items-center gap-1">Tipo<Explicacao id="processos.gestao-processos.coluna-tipo-risco" /></span></TableHead>
               <TableHead className="min-w-[220px]">Ações mitigadoras</TableHead>
-              <TableHead className="w-[80px]">Imp.</TableHead>
-              <TableHead className="w-[80px]">Ocorr.</TableHead>
-              <TableHead className="w-[140px]">Classificação</TableHead>
+              <TableHead className="w-[80px]"><span className="inline-flex items-center gap-1">Imp.<Explicacao id="processos.gestao-processos.coluna-imp" /></span></TableHead>
+              <TableHead className="w-[80px]"><span className="inline-flex items-center gap-1">Ocorr.<Explicacao id="processos.gestao-processos.coluna-ocorr" /></span></TableHead>
+              <TableHead className="w-[140px]"><span className="inline-flex items-center gap-1">Classificação<Explicacao id="processos.gestao-processos.coluna-classificacao-risco" /></span></TableHead>
               <TableHead className="w-[140px]">Responsável</TableHead>
               <TableHead className="w-[140px]">Prazo</TableHead>
               <TableHead className="w-[140px]">Conclusão</TableHead>
-              <TableHead className="w-[150px]">Status</TableHead>
-              <TableHead className="w-[90px]">Δ dias</TableHead>
+              <TableHead className="w-[150px]"><span className="inline-flex items-center gap-1">Status<Explicacao id="processos.gestao-processos.coluna-status-risco" /></span></TableHead>
+              <TableHead className="w-[90px]"><span className="inline-flex items-center gap-1">Δ dias<Explicacao id="processos.gestao-processos.coluna-delta-dias" /></span></TableHead>
               <TableHead className="w-[40px]"></TableHead>
             </TableRow>
           </TableHeader>

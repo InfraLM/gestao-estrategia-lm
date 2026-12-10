@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import FormPedido, { nomeDoUsuario, type Usuario } from "../components/FormPedido";
 import { autoriaDaResposta, linkDoPedido, mensagemParaWhatsApp, opcoesDoPedido, respostaLegivel, type PedidoDecisao, type RespostaAnterior, type StatusPedido } from "../lib/pedidos";
 
@@ -114,7 +115,7 @@ export default function PedidosDecisao() {
     <div className="space-y-6 pb-20">
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
-          <CardTitle>Novo pedido de decisão ou aprovação</CardTitle>
+          <CardTitle><TituloComAjuda id="outros.pedidos.novo-pedido">Novo pedido de decisão ou aprovação</TituloComAjuda></CardTitle>
           <Button variant={mostrarForm ? "outline" : "default"} className="rounded-full" onClick={() => setMostrarForm((v) => !v)} aria-expanded={mostrarForm}>
             {mostrarForm ? <><X className="h-4 w-4" /> Fechar</> : <><Plus className="h-4 w-4" /> Novo pedido</>}
           </Button>
@@ -134,11 +135,14 @@ export default function PedidosDecisao() {
         </CardContent>
       </Card>
 
-      <Tabs value={aba} onValueChange={(v) => setAba(v as StatusPedido)}>
-        <TabsList className="flex h-auto flex-wrap justify-start">
-          {ABAS.map((a) => <TabsTrigger key={a.v} value={a.v}>{a.l} ({contagem[a.v] ?? 0})</TabsTrigger>)}
-        </TabsList>
-      </Tabs>
+      <div className="flex items-start gap-2">
+        <Tabs value={aba} onValueChange={(v) => setAba(v as StatusPedido)}>
+          <TabsList className="flex h-auto flex-wrap justify-start">
+            {ABAS.map((a) => <TabsTrigger key={a.v} value={a.v}>{a.l} ({contagem[a.v] ?? 0})</TabsTrigger>)}
+          </TabsList>
+        </Tabs>
+        <Explicacao id="outros.pedidos.situacoes" className="mt-2" />
+      </div>
 
       {dados.isLoading ? <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
         : dados.isError ? <p className="text-sm text-destructive">Não foi possível carregar os pedidos.</p>

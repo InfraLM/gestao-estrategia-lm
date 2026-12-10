@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { ChevronRight, Download } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -18,11 +19,11 @@ const ESTADO: Record<EstadoAnalise, { txt: string; cls: string }> = {
 const AMARELO = "bg-yellow-100 text-yellow-900 dark:bg-yellow-500/20 dark:text-yellow-200";
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
-function Bloco({ titulo, aberto, children }: { titulo: string; aberto?: boolean; children: ReactNode }) {
+function Bloco({ titulo, aberto, children, ajuda }: { titulo: string; aberto?: boolean; children: ReactNode; ajuda?: string }) {
   return (
     <details open={aberto} className="group rounded-lg border bg-card">
       <summary className="flex cursor-pointer list-none items-center gap-2 p-3 [&::-webkit-details-marker]:hidden">
-        <ChevronRight className="h-4 w-4 shrink-0 transition-transform group-open:rotate-90" aria-hidden /><span className="min-w-0 break-words font-semibold">{titulo}</span>
+        <ChevronRight className="h-4 w-4 shrink-0 transition-transform group-open:rotate-90" aria-hidden /><span className="min-w-0 break-words font-semibold">{titulo}</span>{ajuda && <Explicacao id={ajuda} />}
       </summary>
       <div className="space-y-3 border-t p-3">{children}</div>
     </details>
@@ -100,7 +101,7 @@ export default function ReuniaoMensal() {
     <div className="min-w-0 space-y-4">
       <Card className="space-y-4 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h2 className="text-lg font-semibold">Reunião Mensal · {mesPorExtenso(mes)}</h2>
+          <h2 className="text-lg font-semibold"><TituloComAjuda id="metas.reuniao.resumo">Reunião Mensal · {mesPorExtenso(mes)}</TituloComAjuda></h2>
           <Button onClick={baixar} disabled={gerando}><Download className="mr-1 h-4 w-4" />{gerando ? "Gerando…" : "Baixar PDF"}</Button>
         </div>
         <div className="flex flex-wrap gap-2 text-sm">
@@ -124,7 +125,7 @@ export default function ReuniaoMensal() {
       {vermelhos.map((g) => <Bloco key={`${por}-${g.titulo}`} titulo={g.titulo} aberto>{g.linhas.map((l) => <Vermelho key={l.id} l={l} outro={por === "cadeira" ? l.objetivo : l.cadeira} />)}</Bloco>)}
       {r.amarelo > 0 && <Bloco titulo={`Amarelos (${r.amarelo})`}><Lista linhas={cor("amarelo")} por={por} /></Bloco>}
       {r.verde > 0 && <Bloco titulo={`Na meta (${r.verde})`}><Lista linhas={cor("verde")} por={por} /></Bloco>}
-      {nFalta > 0 && <Bloco titulo={`Falta preencher (${nFalta})`}>{falta.map((f) => (
+      {nFalta > 0 && <Bloco titulo={`Falta preencher (${nFalta})`} ajuda="metas.reuniao.falta-preencher">{falta.map((f) => (
         <div key={f.cadeira} className="space-y-1 text-sm">
           <p className="font-medium">{f.cadeira}</p>
           {f.semNumero.length > 0 && <p className="break-words text-muted-foreground">Sem número: {f.semNumero.join("; ")}</p>}

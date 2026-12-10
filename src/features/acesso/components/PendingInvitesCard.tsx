@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link, Mail } from "lucide-react";
 import { toast } from "sonner";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 
 type Invite = { id: string; email: string; display_name: string; aceito_em: string | null };
 
@@ -20,7 +21,7 @@ export default function PendingInvitesCard({ refreshKey }: { refreshKey: number 
     catch { toast.error("Não foi possível copiar. Selecione o link ao lado e copie."); }
   };
   return <Card className="p-4">
-    <h3 className="font-semibold flex items-center gap-2 mb-1"><Mail className="h-4 w-4" /> Convites pendentes</h3>
+    <h3 className="font-semibold flex items-center gap-2 mb-1"><Mail className="h-4 w-4" /> Convites pendentes<Explicacao id="outros.gestao-usuarios.convites" /></h3>
     <p className="text-xs text-muted-foreground mb-3">Envie o link para a pessoa entrar com a conta Google convidada.</p>
     {invites.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum convite pendente. Use "Novo usuário" para criar um.</p> :
       <div className="space-y-2">{invites.map(i => <div key={i.id} className="flex flex-wrap items-center gap-2 border rounded-md p-2">

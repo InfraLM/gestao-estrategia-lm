@@ -31,6 +31,7 @@ import EmpilhadosVinculo from "@/components/EmpilhadosVinculo";
 import { PredecessoraDialog, PredecessorBadge, isEntregaBloqueada } from "@/features/pmo/components/PredecessoraDialog";
 import { CentrosProjeto } from '@/components/FinanceiroObjetivo';
 import PessoaSelect from '@/components/estrutura/PessoaSelect';
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 const tooltipStyle = {
   background: "hsl(var(--card))",
@@ -139,7 +140,7 @@ function GestaoProjetoInner({ projeto: pj }: { projeto?: Projeto }) {
             </div>
             <h2 className="text-2xl font-semibold tracking-tight mt-0.5">{projeto.nome}</h2>
             <div className="flex items-center gap-2 mt-2 flex-wrap">
-              <SaudeBadge saude={(ultSR?.saude as any) ?? projeto.saude} />
+              <SaudeBadge saude={(ultSR?.saude as any) ?? projeto.saude} /><Explicacao id="pmo.projeto.saude" />
               {ultSR && <Badge variant="outline" className="text-[10px]">Status report {compLabel(ultSR.competencia)}{ultSR.pct_cronograma != null ? ` · cronograma ${ultSR.pct_cronograma}%` : ""}{ultSR.custo_realizado != null ? ` · realizado R$ ${ultSR.custo_realizado.toLocaleString("pt-BR")}` : ""}</Badge>}
               <Badge variant="outline" className="text-[10px]">BC: {projeto.statusBC}</Badge>
               <Badge variant="outline" className="text-[10px]">{projeto.status}</Badge>
@@ -171,7 +172,7 @@ function GestaoProjetoInner({ projeto: pj }: { projeto?: Projeto }) {
               <div className="text-foreground font-medium tabular-nums mt-0.5">{fmtDate(datasReais.terminoPrevisto)}</div>
             </div>
           </div>
-          <div className="text-[10px] text-muted-foreground mt-1">Conforme cronograma</div>
+          <div className="text-[10px] text-muted-foreground mt-1">Conforme cronograma <Explicacao id="pmo.projeto.datas-reais" /></div>
         </div>
       </div>
 
@@ -182,7 +183,7 @@ function GestaoProjetoInner({ projeto: pj }: { projeto?: Projeto }) {
         <Card className="p-5 shadow-card xl:col-span-2">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-semibold flex items-center gap-2"><DollarSign className="h-4 w-4 text-primary" /> Custo Projetado</h3>
+              <h3 className="font-semibold flex items-center gap-2"><DollarSign className="h-4 w-4 text-primary" /> Custo Projetado <Explicacao id="pmo.projeto.custo-projetado" /></h3>
               <p className="text-xs text-muted-foreground mt-0.5">BC × Orçado × Realizado por mês</p>
             </div>
             <div className="flex gap-4 text-xs">
@@ -214,7 +215,7 @@ function GestaoProjetoInner({ projeto: pj }: { projeto?: Projeto }) {
         {/* Horas do time */}
         <Card className="p-5 shadow-card">
           <div className="mb-4">
-            <h3 className="font-semibold flex items-center gap-2"><Users className="h-4 w-4 text-info" /> Horas do Time</h3>
+            <h3 className="font-semibold flex items-center gap-2"><Users className="h-4 w-4 text-info" /> Horas do Time <Explicacao id="pmo.projeto.horas-time" /></h3>
             <p className="text-xs text-muted-foreground mt-0.5">Dimensionadas por escopo e entregas</p>
           </div>
           <div className="space-y-3">
@@ -246,7 +247,7 @@ function GestaoProjetoInner({ projeto: pj }: { projeto?: Projeto }) {
         <Card className="p-5 shadow-card xl:col-span-3">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-semibold flex items-center gap-2"><Clock className="h-4 w-4 text-primary" /> Cronograma</h3>
+              <h3 className="font-semibold flex items-center gap-2"><Clock className="h-4 w-4 text-primary" /> Cronograma <Explicacao id="pmo.projeto.cronograma-grafico" /></h3>
               <p className="text-xs text-muted-foreground mt-0.5">Previsão · Execução · Extensão de prazo (em semanas)</p>
             </div>
             <div className="flex items-center gap-3 text-xs">
@@ -323,7 +324,7 @@ function GestaoProjetoInner({ projeto: pj }: { projeto?: Projeto }) {
             </div>
 
             <Card className="p-5 shadow-card">
-              <h3 className="font-semibold mb-4">Matriz P × I</h3>
+              <h3 className="font-semibold mb-4 inline-flex items-center gap-1.5">Matriz P × I<Explicacao id="pmo.projeto.matriz-pxi" /></h3>
               <div className="grid grid-cols-[auto_repeat(5,1fr)] gap-1 text-[10px]">
                 <div />
                 {[1, 2, 3, 4, 5].map(i => <div key={i} className="text-center text-muted-foreground font-semibold">{i}</div>)}
@@ -372,6 +373,7 @@ function GestaoProjetoInner({ projeto: pj }: { projeto?: Projeto }) {
                       d.farol === "vermelho" && "bg-destructive",
                     )} />
                     {d.dimensao}
+                    <Explicacao id="pmo.projeto.desvios" />
                   </h3>
                   <Badge variant="outline" className="tabular-nums">{d.deltaLabel}</Badge>
                 </div>
@@ -407,7 +409,7 @@ function GestaoProjetoInner({ projeto: pj }: { projeto?: Projeto }) {
             <Card className="p-5 shadow-card">
               <div className="mb-4">
                 <h3 className="font-semibold flex items-center gap-2">
-                  <DollarSign className="h-4 w-4 text-primary" /> Execução Financeira
+                  <DollarSign className="h-4 w-4 text-primary" /> Execução Financeira <Explicacao id="pmo.projeto.burn-rate" />
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">Burn-rate acumulado · Planejado vs Realizado (R$)</p>
               </div>
@@ -433,7 +435,7 @@ function GestaoProjetoInner({ projeto: pj }: { projeto?: Projeto }) {
               <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
                 <div>
                   <h3 className="font-semibold flex items-center gap-2">
-                    <ListChecks className="h-4 w-4 text-info" /> Execução do Escopo (EAP)
+                    <ListChecks className="h-4 w-4 text-info" /> Execução do Escopo (EAP) <Explicacao id="pmo.projeto.execucao-escopo" />
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     % cumulativo de entregas · Planejado vs Realizado (com base nas datas previstas e de conclusão da EAP)
@@ -498,7 +500,7 @@ function GestaoProjetoInner({ projeto: pj }: { projeto?: Projeto }) {
             </div>
 
             <Card className="p-5 shadow-card">
-              <h3 className="font-semibold mb-4">Quadrante</h3>
+              <h3 className="font-semibold mb-4 inline-flex items-center gap-1.5">Quadrante<Explicacao id="pmo.projeto.quadrante-stakeholders" /></h3>
               <div className="relative aspect-square border border-border rounded-md bg-surface-muted/30">
                 {/* Eixos */}
                 <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-border" />
@@ -612,7 +614,7 @@ function CronogramaEditavel({ editable, projetoId }: { editable: Editable; proje
     <Card className="p-5 shadow-card">
       <div className="flex items-center justify-between mb-4 gap-3">
         <div>
-          <h3 className="font-semibold">Cronograma editável</h3>
+          <h3 className="font-semibold inline-flex items-center gap-1.5">Cronograma editável<Explicacao id="pmo.projeto.cronograma-tabela" /></h3>
           <p className="text-xs text-muted-foreground mt-0.5">Colunas redimensionáveis (arraste a borda direita). Toda alteração é registrada no histórico.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -705,7 +707,7 @@ function RiscosEditavel({ riscos, projetoId }: { riscos: ReturnType<typeof build
     <Card className="p-5 shadow-card">
       <div className="flex items-center justify-between mb-4 gap-3">
         <div>
-          <h3 className="font-semibold">Registro de Riscos</h3>
+          <h3 className="font-semibold inline-flex items-center gap-1.5">Registro de Riscos<Explicacao id="pmo.projeto.riscos" /></h3>
           <p className="text-xs text-muted-foreground mt-0.5">Colunas redimensionáveis (arraste a borda direita).</p>
         </div>
         <div className="flex items-center gap-2">
@@ -793,7 +795,7 @@ function EapEditavel({ editable, projetoId }: { editable: Editable; projetoId: s
     <Card className="p-5 shadow-card">
       <div className="flex items-center justify-between mb-4 gap-3">
         <div>
-          <h3 className="font-semibold">Estrutura Analítica do Projeto (EAP) — editável</h3>
+          <h3 className="font-semibold inline-flex items-center gap-1.5">Estrutura Analítica do Projeto (EAP) — editável<Explicacao id="pmo.projeto.eap" /></h3>
           <p className="text-xs text-muted-foreground mt-0.5">
             Colunas redimensionáveis (arraste a borda direita do cabeçalho). Vincule <strong>predecessoras</strong> de outras entregas, projetos ou melhorias — atividades com pendentes ficam <strong>bloqueadas</strong> automaticamente (caminho crítico).
           </p>
@@ -941,7 +943,7 @@ function HistoricoTab({ editable }: { editable: Editable }) {
     <Card className="p-5 shadow-card">
       <div className="flex items-center justify-between mb-4 gap-3">
         <div>
-          <h3 className="font-semibold flex items-center gap-2"><History className="h-4 w-4 text-primary" /> Histórico de alterações</h3>
+          <h3 className="font-semibold flex items-center gap-2"><History className="h-4 w-4 text-primary" /> Histórico de alterações <Explicacao id="pmo.projeto.historico" /></h3>
           <p className="text-xs text-muted-foreground mt-0.5">{state.historico.length} evento(s) registrado(s) — alterações de cronograma, EAP e submissões. Colunas redimensionáveis.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -1025,7 +1027,7 @@ function CustosEditavel({
     <Card className="p-5 shadow-card">
       <div className="flex items-center justify-between mb-4 gap-3">
         <div>
-          <h3 className="font-semibold">Matriz de Custos por Categoria</h3>
+          <h3 className="font-semibold inline-flex items-center gap-1.5">Matriz de Custos por Categoria<Explicacao id="pmo.projeto.matriz-custos" /></h3>
           <p className="text-xs text-muted-foreground mt-0.5">BC × Orçado × Realizado · colunas redimensionáveis</p>
         </div>
         <Button size="sm" variant="ghost" onClick={reset} className="text-xs h-7">Resetar larguras</Button>
@@ -1105,7 +1107,7 @@ function StakeholdersEditavel({
     <Card className="p-5 shadow-card">
       <div className="flex items-center justify-between mb-4 gap-3">
         <div>
-          <h3 className="font-semibold">Stakeholders · Influência × Interesse</h3>
+          <h3 className="font-semibold inline-flex items-center gap-1.5">Stakeholders · Influência × Interesse<Explicacao id="pmo.projeto.stakeholders" /></h3>
           <p className="text-xs text-muted-foreground mt-0.5">{stakeholders.length} pessoas · colunas redimensionáveis</p>
         </div>
         <Button size="sm" variant="ghost" onClick={reset} className="text-xs h-7">Resetar larguras</Button>
@@ -1344,7 +1346,7 @@ function SubmissoesTab({ editable, projeto }: { editable: Editable; projeto: Pro
       <Card className="p-5 shadow-card">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h3 className="font-semibold flex items-center gap-2"><Upload className="h-4 w-4 text-primary" /> Submissões do projeto</h3>
+            <h3 className="font-semibold flex items-center gap-2"><Upload className="h-4 w-4 text-primary" /> Submissões do projeto <Explicacao id="pmo.projeto.submissoes" /></h3>
             <p className="text-xs text-muted-foreground mt-0.5">
               Atualize qualquer entregável da EAP submetendo planilha, PDF, texto ou gravação. Todas as submissões aparecem também no histórico do projeto.
             </p>

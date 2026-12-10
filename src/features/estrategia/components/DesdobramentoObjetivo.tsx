@@ -17,6 +17,7 @@ import FinanceiroObjetivo from '@/components/FinanceiroObjetivo';
 import KpisObjetivo from '@/features/estrategia/components/KpisObjetivo';
 import { useFitFinderAccess } from "@/hooks/useFitFinderAccess";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 const db = supabase as any;
 const AVAL: Record<string, { t: string; v: "default" | "destructive" | "outline" | "secondary" }> = {
@@ -119,8 +120,8 @@ export default function DesdobramentoObjetivo({ objetivoCodigo }: { objetivoCodi
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm">Desdobramento do objetivo · todas as origens</CardTitle>
-        <div className="flex flex-wrap gap-1.5 pt-1 text-xs">
+        <CardTitle className="text-sm inline-flex items-center gap-1.5">Desdobramento do objetivo · todas as origens <Explicacao id="estrategia.desdobramento.visao-geral" /></CardTitle>
+        <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs"><Explicacao id="estrategia.desdobramento.resumo" />
           <Badge variant="outline">{r.total} itens</Badge><Badge variant="outline">{new Set(todos.filter(i => i.aValidar).map(i => i.origem + i.id)).size} a validar</Badge>
           {(Object.keys(r.porOrigem) as OrigemImpacto[]).map((o) => <Badge key={o} variant="secondary">{ROTULO_ORIGEM[o]}: {r.porOrigem[o]}</Badge>)}
           <Badge variant={r.atrasados ? "destructive" : "outline"}>{r.atrasados} atrasados</Badge>
@@ -131,13 +132,13 @@ export default function DesdobramentoObjetivo({ objetivoCodigo }: { objetivoCodi
         {fitfinder.podeLer && acesso.canAccessPath("estrutura", "/estrutura-organizacional") && /^AC\.?02(\.|$)/i.test(objetivoCodigo) && <Button asChild size="sm" variant="outline"><Link to="/estrutura-organizacional?aba=prestadores">Ver raio-x dos prestadores</Link></Button>}
         <FinanceiroObjetivo codigo={objetivoCodigo} />
         <KpisObjetivo codigo={objetivoCodigo} />
-        <Bloco titulo="Direto no objetivo" itens={diretos} vincular={podeVincular ? { tipo: "objetivo", ref: obj.id } : null} gov={gov} onMudou={carregarGov} />
+        <Bloco titulo="Direto no objetivo" ajuda="estrategia.desdobramento.direto" itens={diretos} vincular={podeVincular ? { tipo: "objetivo", ref: obj.id } : null} gov={gov} onMudou={carregarGov} />
         {(["bsc", "okr", "cesta"] as const).map((g) => {
           const lista = doObj.filter((i) => i.origem === g);
           if (!lista.length) return null;
           return (
             <div key={g} className="space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{GRUPO[g]} ({lista.length})</p>
+              <p className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{GRUPO[g]} ({lista.length}) <Explicacao id={`estrategia.desdobramento.grupo-${g}`} /></p>
               {lista.map((i) => (
                 <Bloco key={i.id} titulo={`${i.codigo} · ${i.nome}`} sub={cad(i.cadeira_id)} farol={aval[i.id] ?? "pendente"} itens={itensDe([i.id])}
                   vincular={podeVincular ? { tipo: "indicador", ref: i.id } : null} gov={gov} onMudou={carregarGov}
@@ -147,7 +148,7 @@ export default function DesdobramentoObjetivo({ objetivoCodigo }: { objetivoCodi
           );
         })}
         <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Processos que impactam ({usaZeev ? procsObj.length : procsLocais.length}) · {usaZeev ? "app de processos" : "lista local (até a integração chegar)"}</p>
+          <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"><Explicacao id="estrategia.desdobramento.processos" />Processos que impactam ({usaZeev ? procsObj.length : procsLocais.length}) · {usaZeev ? "app de processos" : "lista local (até a integração chegar)"}</p>
           {usaZeev ? procsObj.map(({ p, k }) => <ProcLinha key={p.origem_id} p={p} k={k} cadeira={cadDir(p.diretoria)} />)
             : procsLocais.map((p) => (
               <div key={p.id} className="flex flex-wrap items-center gap-2 rounded border px-2 py-1.5 text-xs">
@@ -187,8 +188,8 @@ function ProcLinha({ p, k, cadeira }: { p: any; k: any; cadeira: string | null }
   );
 }
 
-function Bloco({ titulo, sub, farol, itens, vincular, gov, onMudou, extra }: {
-  titulo: string; sub?: string | null; farol?: string; itens: ItemImpacto[]; vincular: { tipo: string; ref: string } | null; gov: Gov; onMudou: () => void; extra?: React.ReactNode;
+function Bloco({ titulo, sub, farol, itens, vincular, gov, onMudou, extra, ajuda }: {
+  ajuda?: string; titulo: string; sub?: string | null; farol?: string; itens: ItemImpacto[]; vincular: { tipo: string; ref: string } | null; gov: Gov; onMudou: () => void; extra?: React.ReactNode;
 }) {
   const [abrir, setAbrir] = useState(false);
   const [busca, setBusca] = useState("");
@@ -215,8 +216,8 @@ function Bloco({ titulo, sub, farol, itens, vincular, gov, onMudou, extra }: {
   return (
     <div className="rounded border p-2 space-y-1.5">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="font-medium flex-1 min-w-[180px]">{titulo}{sub && <span className="text-xs text-muted-foreground"> · {sub}</span>}</span>
-        {farol && <Badge variant={AVAL[farol]?.v ?? "outline"}>{AVAL[farol]?.t ?? farol}</Badge>}
+        <span className="font-medium flex-1 min-w-[180px]">{titulo}{sub && <span className="text-xs text-muted-foreground"> · {sub}</span>}{ajuda && <Explicacao id={ajuda} className="ml-1" />}</span>
+        {farol && <Badge variant={AVAL[farol]?.v ?? "outline"}>{AVAL[farol]?.t ?? farol}</Badge>}{farol && <Explicacao id="estrategia.desdobramento.situacao-kpi" className="-ml-1" />}
         <Badge variant="outline">{itens.length}</Badge>
         {vincular && <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setAbrir(!abrir)}>Vincular ata/decisão</Button>}
       </div>

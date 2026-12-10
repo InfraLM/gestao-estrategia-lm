@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useMetasBase, MESES_2S26, NOME_MES } from "@/hooks/useMetasBase";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import { TIPOS_REVISAO, LIMITE_MENSAL, temSemFonte, diffLinhas } from "@/features/estrategia/lib/planejamentoFontes";
 
 const db = supabase as any;
@@ -56,12 +57,13 @@ export default function PlanejamentoRevisoes() {
           <Select value={comp} onValueChange={setComp}><SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>{MESES_2S26.map((m) => <SelectItem key={m} value={m}>{NOME_MES[m.slice(5)]}/26</SelectItem>)}</SelectContent></Select></div>}
         {gov && <Button onClick={gerar} disabled={gerando || noMes >= LIMITE_MENSAL}><Sparkles className="h-4 w-4 mr-1" />{gerando ? "Gerando…" : "Gerar rascunho com IA"}</Button>}
-        {gov && <span className="text-xs text-muted-foreground">{noMes}/{LIMITE_MENSAL} gerações neste mês · gere após o fechamento do mês</span>}
+        {gov && <span className="text-xs text-muted-foreground inline-flex items-center gap-1.5">{noMes}/{LIMITE_MENSAL} gerações neste mês · gere após o fechamento do mês <Explicacao id="estrategia.revisoes.limite-mensal" /></span>}
       </Card>
-      <p className="text-xs text-muted-foreground">A IA usa só decisões (D, SR, GOV), lançamentos, situações de checkouts enviados e status reports. Respostas dos Sócios e contatos ficam de fora. Cada afirmação cita a fonte; o que não confere aparece como [sem fonte] e impede a aprovação.</p>
+      <p className="text-xs text-muted-foreground"><Explicacao id="estrategia.revisoes.fontes" className="mr-1" />A IA usa só decisões (D, SR, GOV), lançamentos, situações de checkouts enviados e status reports. Respostas dos Sócios e contatos ficam de fora. Cada afirmação cita a fonte; o que não confere aparece como [sem fonte] e impede a aprovação.</p>
 
       <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
         <Card className="p-2 space-y-1 h-fit">
+          <div className="px-2 pt-1 text-xs font-semibold text-muted-foreground inline-flex items-center gap-1.5">Revisões <Explicacao id="estrategia.revisoes.status" /></div>
           {!revs.length && <p className="text-sm text-muted-foreground p-2">Nenhuma revisão ainda.</p>}
           {revs.filter((r) => gov || r.status !== "rascunho").map((r) => (
             <button key={r.id} onClick={() => setSel(r.id)} className={`w-full text-left rounded p-2 text-sm ${sel === r.id ? "bg-muted" : "hover:bg-muted/50"}`}>

@@ -17,6 +17,7 @@ import { FaroisReportLeitura } from "@/features/pmo/components/FaroisReportLeitu
 import { faroisParaEdicao, type FarolDimensao, type CorFarol } from "@/features/pmo/lib/statusReportFarois";
 import { exclusiveAction } from "@/lib/exclusiveAction";
 import { useRefetchOnFocus } from "@/hooks/useRefetchOnFocus";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 
 
 const periodos = ["Semanal", "Quinzenal", "Mensal"] as const;
@@ -195,6 +196,7 @@ export default function StatusReport() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Explicacao id="pmo.status-report.periodo" />
           <div className="flex rounded-md border border-border p-0.5 bg-background">
             {periodos.map(p => (
               <Button key={p} size="sm" variant={periodo === p ? "default" : "ghost"} aria-pressed={periodo === p} onClick={() => setPeriodo(p)}>{p}</Button>
@@ -211,9 +213,9 @@ export default function StatusReport() {
 
       {/* Semáforo */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <SemaforoCard icon={CircleDot} title="On-Track" subtitle="Projetos no prazo" value={onTrack} tone="success" />
-        <SemaforoCard icon={AlertCircle} title="Alerta Médio" subtitle="Desvios gerenciáveis" value={alerta} tone="warning" />
-        <SemaforoCard icon={ShieldAlert} title="Off-Track" subtitle="Desvios críticos" value={offTrack} tone="destructive" />
+        <SemaforoCard icon={CircleDot} title="On-Track" subtitle="Projetos no prazo" value={onTrack} tone="success" ajuda="pmo.status-report.semaforo-on-track" />
+        <SemaforoCard icon={AlertCircle} title="Alerta Médio" subtitle="Desvios gerenciáveis" value={alerta} tone="warning" ajuda="pmo.status-report.semaforo-alerta" />
+        <SemaforoCard icon={ShieldAlert} title="Off-Track" subtitle="Desvios críticos" value={offTrack} tone="destructive" ajuda="pmo.status-report.semaforo-off-track" />
       </div>
 
       {/* Melhorias Estratégicas · sincronizado com página Melhorias */}
@@ -221,7 +223,7 @@ export default function StatusReport() {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <TrendingUp className="h-4 w-4 text-primary" />
-            <h3 className="font-semibold">Melhorias Estratégicas · Situação Atual</h3>
+            <h3 className="font-semibold"><TituloComAjuda id="pmo.status-report.melhorias">Melhorias Estratégicas · Situação Atual</TituloComAjuda></h3>
           </div>
           <Link to="/melhorias" className="text-xs text-primary hover:underline inline-flex items-center gap-1">
             Abrir Gestão de Melhorias <ExternalLink className="h-3 w-3" />
@@ -255,7 +257,7 @@ export default function StatusReport() {
       {/* Resumo de avanços por projeto */}
       <Card className="p-5 shadow-card">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-semibold">Resumo de Avanços do Período · por Projeto</h3>
+          <h3 className="font-semibold"><TituloComAjuda id="pmo.status-report.resumo-avancos">Resumo de Avanços do Período · por Projeto</TituloComAjuda></h3>
           <span className="text-xs text-muted-foreground flex items-center gap-1">
             {loadingSR && <Loader2 className="h-3 w-3 animate-spin" />}
             Sincronizado com Gestão de Projetos
@@ -294,7 +296,7 @@ export default function StatusReport() {
 
       {/* Projetos ativos */}
       <div>
-        <h3 className="font-semibold mb-3 px-1">Projetos Ativos · Atualização do Período</h3>
+        <h3 className="font-semibold mb-3 px-1"><TituloComAjuda id="pmo.status-report.projetos-ativos">Projetos Ativos · Atualização do Período</TituloComAjuda></h3>
         <div className="space-y-3">
           {ativos.map(p => {
             const isOpen = expanded === p.id;
@@ -341,7 +343,7 @@ export default function StatusReport() {
                       <Textarea rows={2} placeholder="Descreva os desvios observados no período…" value={d.desvios} disabled={saving === p.id} onChange={e => setDraft(p.id, { desvios: e.target.value })} />
                     </FormField>
                     <fieldset className="min-w-0 space-y-2" disabled={saving === p.id}>
-                      <legend className="text-xs font-semibold uppercase text-muted-foreground">Desvios críticos · Faróis</legend>
+                      <legend className="text-xs font-semibold uppercase text-muted-foreground"><TituloComAjuda id="pmo.status-report.farois">Desvios críticos · Faróis</TituloComAjuda></legend>
                       <div className="divide-y divide-border rounded-md border border-border">
                         {d.farois_dimensoes.map((dd, index) => <div key={dd.dimensao} className="grid gap-2 p-3 sm:grid-cols-[8rem_10rem_1fr] sm:items-center">
                           <span className="text-sm font-medium">{dd.dimensao}</span>
@@ -424,7 +426,7 @@ export default function StatusReport() {
 
                     <div>
                       <div className="flex items-center justify-between text-xs mb-1.5">
-                        <span className="font-semibold uppercase tracking-wider text-muted-foreground">Execução Financeira</span>
+                        <span className="font-semibold uppercase tracking-wider text-muted-foreground"><TituloComAjuda id="pmo.status-report.execucao-financeira">Execução Financeira</TituloComAjuda></span>
                         <span className="tabular-nums">R$ {p.realizado.toLocaleString("pt-BR")} / R$ {p.budget.toLocaleString("pt-BR")}</span>
                       </div>
                       <div className="h-2 rounded-full bg-muted overflow-hidden">
@@ -457,7 +459,7 @@ export default function StatusReport() {
       <Card className="p-5 shadow-card">
         <div className="flex items-center gap-2 mb-3">
           <Sparkles className="h-4 w-4 text-primary" />
-          <h3 className="font-semibold">Forecast do Próximo Ciclo</h3>
+          <h3 className="font-semibold"><TituloComAjuda id="pmo.status-report.forecast">Forecast do Próximo Ciclo</TituloComAjuda></h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
           <div>
@@ -482,7 +484,7 @@ export default function StatusReport() {
   );
 }
 
-function SemaforoCard({ icon: Icon, title, subtitle, value, tone }: any) {
+function SemaforoCard({ icon: Icon, title, subtitle, value, tone, ajuda }: any) {
   const map: Record<string, string> = {
     success: "bg-success-soft border-success/30 text-success",
     warning: "bg-warning-soft border-warning/40 text-warning-foreground",
@@ -492,7 +494,7 @@ function SemaforoCard({ icon: Icon, title, subtitle, value, tone }: any) {
     <Card className={cn("p-5 border-2 shadow-card", map[tone])}>
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-xs uppercase tracking-wider font-semibold opacity-80">{title}</div>
+          <div className="text-xs uppercase tracking-wider font-semibold"><span className="opacity-80">{title}</span>{ajuda && <Explicacao id={ajuda} className="ml-1 text-current" />}</div>
           <div className="text-4xl font-bold tabular-nums mt-1">{value}</div>
           <div className="text-xs opacity-70 mt-1">{subtitle}</div>
         </div>

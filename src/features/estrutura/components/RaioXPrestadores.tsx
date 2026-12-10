@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { useFitFinderAccess } from "@/hooks/useFitFinderAccess";
 import { DIRETORIAS_FITFINDER } from "../../../../supabase/functions/fitfinder-sync/mapear";
 import { X, Plus } from "lucide-react";
@@ -92,7 +93,7 @@ export default function RaioXPrestadores() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="font-semibold">Raio-x dos prestadores</h3>
+          <h3 className="font-semibold"><TituloComAjuda id="outros.estrutura.raio-x">Raio-x dos prestadores</TituloComAjuda></h3>
           <p className="text-xs text-muted-foreground">Dados agregados do Fit Finder por diretoria. Grupos com menos de 3 pessoas aparecem como “grupo pequeno”. Nenhum dado individual é guardado aqui.</p>
         </div>
         <Badge variant="outline">Última sincronização: {ultima ? new Date(ultima).toLocaleString("pt-BR") : "nunca"}</Badge>
@@ -100,7 +101,7 @@ export default function RaioXPrestadores() {
 
       {gov && (
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm">Integração com o Fit Finder (Governança/CEO)</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-sm"><TituloComAjuda id="outros.estrutura.integracao-fitfinder">Integração com o Fit Finder (Governança/CEO)</TituloComAjuda></CardTitle></CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="flex flex-wrap items-center gap-3">
               <span className="flex items-center gap-2"><Switch aria-label="Ligar integração Fit Finder" checked={!!d.cfg?.ativo} onCheckedChange={ligar} /> {d.cfg?.ativo ? "Ligada" : "Desligada"}</span>
@@ -114,7 +115,7 @@ export default function RaioXPrestadores() {
             <p className="text-xs text-muted-foreground">A liberação exige vínculo confirmado e não libera acesso à Estrutura organizacional.</p>
             {d.log.length > 0 && <ul className="text-xs text-muted-foreground">{d.log.map((l: any) => <li key={l.id}>{new Date(l.iniciado_em).toLocaleString("pt-BR")} · {l.ok ? `OK · ${l.diretorias} diretorias` : l.ok === false ? `Falha${l.mensagem ? ` · ${l.mensagem}` : ""}` : "Em andamento"}</li>)}</ul>}
             <div className="space-y-1.5">
-              <p className="text-xs font-medium">Diretorias do Fit Finder → cadeiras ({d.mapa.filter((m: any) => m.status === "confirmado").length}/{d.mapa.length} vínculos confirmados)</p>
+              <p className="flex items-center gap-1 text-xs font-medium">Diretorias do Fit Finder → cadeiras ({d.mapa.filter((m: any) => m.status === "confirmado").length}/{d.mapa.length} vínculos confirmados) <Explicacao id="outros.estrutura.vinculos-fitfinder" /></p>
               <p className="text-xs text-muted-foreground">Números da diretoria inteira, não separados por cadeira. Sugestões aguardam confirmação da Naira.</p>
               {diretorias.map(dir => <section key={dir} className="space-y-2 border-b py-3">
                 <h4 className="text-sm font-medium break-words">{dir} · {mapaDe(dir).map((m: any) => nomeCad(m.cadeira_id)).filter(Boolean).join(", ") || "Sem cadeiras"}</h4>
@@ -160,11 +161,11 @@ export default function RaioXPrestadores() {
                 {e.grupo_pequeno ? <p className="text-sm text-muted-foreground">Grupo pequeno (menos de 3 prestadores): indicadores ocultos para preservar a privacidade.</p> : <>
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="rounded border p-2"><div className="text-xl font-semibold">{fmtNum(e.total_prestadores)}</div><div className="text-[11px] text-muted-foreground">Prestadores</div></div>
-                    <div className="rounded border p-2"><div className="text-xl font-semibold">{fmtNum(e.aderencia?.media)}</div><div className="text-[11px] text-muted-foreground">Aderência média ao cargo</div></div>
-                    <div className="rounded border p-2"><div className="text-xl font-semibold">{fmtNum(e.ocupacao?.media)}</div><div className="text-[11px] text-muted-foreground">Ocupação média</div></div>
+                    <div className="rounded border p-2"><div className="text-xl font-semibold">{fmtNum(e.aderencia?.media)}</div><div className="text-[11px] text-muted-foreground">Aderência média ao cargo<Explicacao id="outros.estrutura.aderencia" className="ml-0.5" /></div></div>
+                    <div className="rounded border p-2"><div className="text-xl font-semibold">{fmtNum(e.ocupacao?.media)}</div><div className="text-[11px] text-muted-foreground">Ocupação média<Explicacao id="outros.estrutura.ocupacao" className="ml-0.5" /></div></div>
                   </div>
                   <section><h4 className="mb-1 text-xs font-medium">Distribuição por cargo</h4><Barras itens={e.por_cargo} /></section>
-                  <section><h4 className="mb-1 text-xs font-medium">Testes cognitivos</h4><Barras itens={testes} /></section>
+                  <section><h4 className="mb-1 text-xs font-medium"><TituloComAjuda id="outros.estrutura.testes-cognitivos">Testes cognitivos</TituloComAjuda></h4><Barras itens={testes} /></section>
                   <section>
                     <h4 className="mb-1 text-xs font-medium">Aderência ao cargo · abaixo do esperado: {fmt(e.aderencia?.abaixo_esperado)}</h4>
                     <Barras itens={e.aderencia?.faixas ?? []} />

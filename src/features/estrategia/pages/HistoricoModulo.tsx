@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Download, FileText, Pencil } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import ConteudoRevisoesHistorico from "@/features/estrategia/components/ConteudoRevisoesHistorico";
 import { NOMES_CONTEUDO, DocumentoConteudo } from "@/lib/conteudoRevisoes";
 
@@ -50,7 +51,7 @@ export default function HistoricoModulo({ titulo, descricao, modulo, prefixos, d
       {modulo === "estrategia" && <ConteudoRevisoesHistorico documentoInicial={documento} />}
 
       <Card className="p-4 space-y-3">
-        <h3 className="font-semibold text-sm flex items-center gap-2"><FileText className="h-4 w-4 text-primary" /> Arquivos enviados ({subs.length})</h3>
+        <h3 className="font-semibold text-sm flex items-center gap-2"><FileText className="h-4 w-4 text-primary" /> Arquivos enviados ({subs.length}) <Explicacao id="estrategia.historico.arquivos-enviados" /></h3>
         {loading ? <p className="text-sm text-muted-foreground">Carregando…</p> : subs.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhum arquivo enviado ainda.</p>
         ) : subs.map((s) => (
@@ -70,7 +71,7 @@ export default function HistoricoModulo({ titulo, descricao, modulo, prefixos, d
 
       {prefixos.length > 0 && (
         <Card className="p-4 space-y-2">
-          <h3 className="font-semibold text-sm flex items-center gap-2"><Pencil className="h-4 w-4 text-primary" /> Edições de conteúdo ({edits.length})</h3>
+          <h3 className="font-semibold text-sm flex items-center gap-2"><Pencil className="h-4 w-4 text-primary" /> Edições de conteúdo ({edits.length}) <Explicacao id="estrategia.historico.edicoes-conteudo" /></h3>
           {loading ? null : edits.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma edição registrada.</p> : edits.map((e) => (
             <div key={e.chave} className="text-sm flex justify-between gap-3 border-t pt-2 first:border-0 first:pt-0">
               <span>{NOMES[e.chave] ?? e.chave}</span>

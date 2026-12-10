@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useConteudo } from "@/hooks/useConteudo";
 import { EditarConteudo } from "@/components/EditarConteudo";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 type Framework = "PESTEL" | "Porter" | "RBV_VRIN" | "Oceano_Azul" | "SWOT" | "Ansoff" | "Geral";
 
@@ -208,7 +209,7 @@ function DiagnosticoConteudo() {
 
               {aiPreview && (
                 <Card className="p-4 bg-primary/5 border-primary/30 space-y-2">
-                  <div className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="h-4 w-4 text-primary" /> Análise da IA</div>
+                  <div className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="h-4 w-4 text-primary" /> Análise da IA <Explicacao id="estrategia.diagnostico.analise-ia" /></div>
                   <p className="text-sm">{aiPreview.resumo}</p>
                   <div className="flex flex-wrap gap-2 text-xs">
                     <Badge variant="secondary">Categoria: {aiPreview.categoria}</Badge>
@@ -234,7 +235,7 @@ function DiagnosticoConteudo() {
 
       {/* Propósito */}
       <Card className="p-5 shadow-card bg-gradient-to-br from-primary/5 to-transparent">
-        <div className="flex justify-end -mt-2 -mr-2"><span className="ml-auto"><EditarConteudo chave="diag.proposito" padrao={VISAO_MISSAO_DEF} titulo="Propósito, BHAG e Valores" /></span></div>
+        <div className="flex items-center justify-between -mt-2 -mr-2"><span className="text-xs font-semibold text-muted-foreground inline-flex items-center gap-1.5">Propósito, BHAG e Valores <Explicacao id="estrategia.diagnostico.proposito" /></span><span className="ml-auto"><EditarConteudo chave="diag.proposito" padrao={VISAO_MISSAO_DEF} titulo="Propósito, BHAG e Valores" /></span></div>
         <div className="grid md:grid-cols-3 gap-5">
           <div>
             <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-1">Propósito</div>
@@ -257,7 +258,7 @@ function DiagnosticoConteudo() {
       <Card className="p-5 shadow-card border-l-4 border-l-primary">
         <div className="flex items-center gap-2 mb-1">
           <Lightbulb className="h-4 w-4 text-primary" />
-          <h3 className="font-semibold">Principais Saídas do Diagnóstico</h3><EditarConteudo chave="diag.saidas" padrao={saidas_DEF} titulo="Saídas e Síntese" />
+          <h3 className="font-semibold inline-flex items-center gap-1.5">Principais Saídas do Diagnóstico <Explicacao id="estrategia.diagnostico.saidas" /></h3><EditarConteudo chave="diag.saidas" padrao={saidas_DEF} titulo="Saídas e Síntese" />
         </div>
         <p className="text-xs text-muted-foreground mb-4">
           Sínteses transversais que conectam PESTEL, Porter, RBV/VRIN, Oceano Azul, SWOT e Ansoff — base para a Formulação Estratégica.
@@ -290,7 +291,7 @@ function DiagnosticoConteudo() {
         {/* PESTEL */}
         <TabsContent value="pestel" className="mt-5">
           <Card className="p-5 shadow-card">
-            <h3 className="font-semibold mb-1 flex items-center gap-2"><Compass className="h-4 w-4 text-info" /> Análise PESTEL <span className="ml-auto"><EditarConteudo chave="diag.pestel" padrao={PESTEL_DATA_DEF} titulo="PESTEL" /></span></h3>
+            <h3 className="font-semibold mb-1 flex items-center gap-2"><Compass className="h-4 w-4 text-info" /> Análise PESTEL <Explicacao id="estrategia.diagnostico.pestel" /> <span className="ml-auto"><EditarConteudo chave="diag.pestel" padrao={PESTEL_DATA_DEF} titulo="PESTEL" /></span></h3>
             <p className="text-xs text-muted-foreground mb-4">Macroambiente — fatores externos que afetam o negócio.</p>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
               {Object.entries(PESTEL_DATA).map(([k, items]) => (
@@ -308,7 +309,7 @@ function DiagnosticoConteudo() {
         {/* PORTER */}
         <TabsContent value="porter" className="mt-5">
           <Card className="p-5 shadow-card">
-            <h3 className="font-semibold mb-1 flex items-center gap-2"><Shield className="h-4 w-4 text-destructive" /> 5 Forças de Porter <span className="ml-auto"><EditarConteudo chave="diag.porter" padrao={PORTER_DATA_DEF} titulo="5 Forças de Porter" /></span></h3>
+            <h3 className="font-semibold mb-1 flex items-center gap-2"><Shield className="h-4 w-4 text-destructive" /> 5 Forças de Porter <Explicacao id="estrategia.diagnostico.porter" /> <span className="ml-auto"><EditarConteudo chave="diag.porter" padrao={PORTER_DATA_DEF} titulo="5 Forças de Porter" /></span></h3>
             <p className="text-xs text-muted-foreground mb-4">Análise da competição setorial.</p>
             <div className="space-y-2">
               {PORTER_DATA.map(p => (
@@ -331,11 +332,11 @@ function DiagnosticoConteudo() {
         {/* RBV */}
         <TabsContent value="rbv" className="mt-5">
           <Card className="p-5 shadow-card">
-            <h3 className="font-semibold mb-1 flex items-center gap-2"><Layers className="h-4 w-4 text-primary" /> RBV / VRIN <span className="ml-auto"><EditarConteudo chave="diag.rbv" padrao={RBV_RECURSOS_DEF} titulo="RBV / VRIN" /></span></h3>
+            <h3 className="font-semibold mb-1 flex items-center gap-2"><Layers className="h-4 w-4 text-primary" /> RBV / VRIN <Explicacao id="estrategia.diagnostico.rbv" /> <span className="ml-auto"><EditarConteudo chave="diag.rbv" padrao={RBV_RECURSOS_DEF} titulo="RBV / VRIN" /></span></h3>
             <p className="text-xs text-muted-foreground mb-4">Recursos internos · ✔ atende plenamente · ◐ parcial · ✖ não atende.</p>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead><tr className="border-b border-border"><th className="text-left p-2 text-xs uppercase tracking-wider text-muted-foreground">Tipo</th><th className="text-left p-2 text-xs uppercase tracking-wider text-muted-foreground">Recurso</th><th className="text-center p-2 text-xs uppercase tracking-wider text-muted-foreground w-20">VRIN</th></tr></thead>
+                <thead><tr className="border-b border-border"><th className="text-left p-2 text-xs uppercase tracking-wider text-muted-foreground">Tipo</th><th className="text-left p-2 text-xs uppercase tracking-wider text-muted-foreground">Recurso</th><th className="text-center p-2 text-xs uppercase tracking-wider text-muted-foreground w-20"><span className="inline-flex items-center gap-1">VRIN <Explicacao id="estrategia.diagnostico.vrin-coluna" /></span></th></tr></thead>
                 <tbody>
                   {RBV_RECURSOS.map(r => (
                     <tr key={r.item} className="border-b border-border/50">
@@ -357,7 +358,7 @@ function DiagnosticoConteudo() {
         {/* OCEANO AZUL */}
         <TabsContent value="oceano" className="mt-5">
           <Card className="p-5 shadow-card">
-            <h3 className="font-semibold mb-1 flex items-center gap-2"><Workflow className="h-4 w-4 text-success" /> Oceano Azul — Matriz ERRC <span className="ml-auto"><EditarConteudo chave="diag.errc" padrao={ERRC_DEF} titulo="Oceano Azul ERRC" /></span></h3>
+            <h3 className="font-semibold mb-1 flex items-center gap-2"><Workflow className="h-4 w-4 text-success" /> Oceano Azul — Matriz ERRC <Explicacao id="estrategia.diagnostico.oceano-azul" /> <span className="ml-auto"><EditarConteudo chave="diag.errc" padrao={ERRC_DEF} titulo="Oceano Azul ERRC" /></span></h3>
             <p className="text-xs text-muted-foreground mb-4">Eliminar · Reduzir · Elevar · Criar.</p>
             <div className="grid md:grid-cols-2 gap-3">
               {Object.entries(ERRC).map(([k, items]) => {
@@ -377,7 +378,7 @@ function DiagnosticoConteudo() {
         {/* SWOT */}
         <TabsContent value="swot" className="mt-5">
           <Card className="p-5 shadow-card">
-            <h3 className="font-semibold mb-1 flex items-center gap-2"><Target className="h-4 w-4 text-warning" /> Matriz SWOT <span className="ml-auto"><EditarConteudo chave="diag.swot" padrao={SWOT_DATA_DEF} titulo="SWOT" /></span></h3>
+            <h3 className="font-semibold mb-1 flex items-center gap-2"><Target className="h-4 w-4 text-warning" /> Matriz SWOT <Explicacao id="estrategia.diagnostico.swot" /> <span className="ml-auto"><EditarConteudo chave="diag.swot" padrao={SWOT_DATA_DEF} titulo="SWOT" /></span></h3>
             <p className="text-xs text-muted-foreground mb-4">Síntese estratégica — base para hipóteses e BSC.</p>
             <div className="grid md:grid-cols-2 gap-3">
               {Object.entries(SWOT_DATA).map(([k, items]) => {
@@ -397,7 +398,7 @@ function DiagnosticoConteudo() {
         {/* ANSOFF */}
         <TabsContent value="ansoff" className="mt-5">
           <Card className="p-5 shadow-card">
-            <h3 className="font-semibold mb-1 flex items-center gap-2"><TrendingUp className="h-4 w-4 text-primary" /> Matriz Ansoff <span className="ml-auto"><EditarConteudo chave="diag.ansoff" padrao={ANSOFF_DEF} titulo="Ansoff" /></span></h3>
+            <h3 className="font-semibold mb-1 flex items-center gap-2"><TrendingUp className="h-4 w-4 text-primary" /> Matriz Ansoff <Explicacao id="estrategia.diagnostico.ansoff" /> <span className="ml-auto"><EditarConteudo chave="diag.ansoff" padrao={ANSOFF_DEF} titulo="Ansoff" /></span></h3>
             <p className="text-xs text-muted-foreground mb-4">Estratégias de crescimento.</p>
             <div className="grid md:grid-cols-2 gap-3">
               {ANSOFF.map(a => (
@@ -426,7 +427,7 @@ function DiagnosticoConteudo() {
                 </SelectContent>
               </Select>
             </div>
-            <span className="text-xs text-muted-foreground">{filtered.length} insight(s)</span>
+            <span className="text-xs text-muted-foreground inline-flex items-center gap-1.5">{filtered.length} insight(s) <Explicacao id="estrategia.diagnostico.insights" /></span>
           </div>
 
           {loading ? (

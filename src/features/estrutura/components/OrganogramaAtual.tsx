@@ -13,6 +13,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "
 import EditarCargo, { type CargoEdicao } from "@/features/estrutura/components/EditarCargo";
 import { useBaseOrganizacional } from '@/hooks/useBaseOrganizacional';
 import { nomeVinculado } from '@/lib/baseOrganizacional';
+import { Explicacao, TituloComAjuda } from '@/components/ajuda/Explicacao';
 
 export default function OrganogramaAtual({ canEdit }: { canEdit: boolean }) {
   const org = useBaseOrganizacional();
@@ -56,7 +57,7 @@ export default function OrganogramaAtual({ canEdit }: { canEdit: boolean }) {
   const raizes = cargos.filter(c => !c.parent_id || !cargos.some(p => p.id === c.parent_id));
   const no = (c: Cargo): NoOrganograma => ({ id: c.id, nome: c.nome, ocupante: c.ocupante_nome, ativo: c.ativo, filhos: cargos.filter(f => f.parent_id === c.id).map(no) });
   return <div className="min-w-0 space-y-5">
-    <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-semibold">Organograma LM</h3><p className="text-sm text-muted-foreground">{cargos.length} cargos · {cargos.filter(c => c.ativo).length} ativos</p></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-semibold"><TituloComAjuda id="outros.estrutura.organograma-atual">Organograma LM</TituloComAjuda></h3><p className="text-sm text-muted-foreground">{cargos.length} cargos · {cargos.filter(c => c.ativo).length} ativos</p></div>
       <div className="flex flex-wrap gap-2"><Button variant="outline" size="icon" title={lista ? "Organograma" : "Lista de cargos"} aria-label={lista ? "Organograma" : "Lista de cargos"} onClick={() => setLista(!lista)}>{lista ? <Network className="h-4 w-4" /> : <List className="h-4 w-4" />}</Button>{canEdit && <><Button variant="outline" onClick={() => arquivo.current?.click()}><Upload className="mr-2 h-4 w-4" />Importar planilha</Button><Button onClick={() => setEditando({ nome: "", ocupante_nome: null, parent_id: null, nivel: "outro", ordem: cargos.length, ativo: true })}><Plus className="mr-2 h-4 w-4" />Novo cargo</Button></>}</div>
     </div>
     <input ref={arquivo} type="file" accept=".xlsx,.xls" className="hidden" aria-label="Planilha do organograma" onChange={async e => { const f = e.target.files?.[0]; if (!f) return; try { setErro(""); setImportados(lerOrganograma(await f.arrayBuffer())); } catch (e) { setErro(e instanceof Error ? e.message : "Planilha inválida."); } e.target.value = ""; }} />

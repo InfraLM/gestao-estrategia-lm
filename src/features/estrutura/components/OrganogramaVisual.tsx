@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Maximize, Minus, Plus, FoldVertical, UnfoldVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import "@/features/estrutura/components/organogramaVisual.css";
 
@@ -10,7 +11,7 @@ function Acao({ nome, children, executar }: { nome: string; children: React.Reac
   return <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" aria-label={nome} onClick={executar}>{children}</Button></TooltipTrigger><TooltipContent>{nome}</TooltipContent></Tooltip>;
 }
 
-export default function OrganogramaVisual({ nos, abrir, rotulo = "Organograma atualizado" }: { nos: NoOrganograma[]; abrir: (id: string) => void; rotulo?: string }) {
+export default function OrganogramaVisual({ nos, abrir, rotulo = "Organograma atualizado", ajuda }: { nos: NoOrganograma[]; abrir: (id: string) => void; rotulo?: string; ajuda?: string }) {
   const painel = useRef<HTMLDivElement>(null);
   const desenho = useRef<HTMLUListElement>(null);
   const [fechados, setFechados] = useState<Set<string> | null>(null);
@@ -55,6 +56,7 @@ export default function OrganogramaVisual({ nos, abrir, rotulo = "Organograma at
   };
   return <section aria-label={rotulo} className="org-visual">
     <div className="flex flex-wrap items-center justify-end gap-1 border-b pb-2">
+      {ajuda && <Explicacao id={ajuda} className="mr-auto" />}
       <Acao nome="Recolher ramificações" executar={() => { setFechados(null); setAutomatico(true); }}><FoldVertical className="h-4 w-4" /></Acao>
       <Acao nome="Expandir todas as cadeiras" executar={() => { setFechados(new Set()); setAutomatico(false); }}><UnfoldVertical className="h-4 w-4" /></Acao>
       <span className="mx-2 h-5 border-l" />

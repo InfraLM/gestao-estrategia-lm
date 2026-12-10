@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMetasBase } from "@/hooks/useMetasBase";
 import { useAvaliacoesBsc, cadeirasVisiveisBsc } from "@/hooks/useAvaliacoesBsc";
 import { usePortfolioVinculos } from "@/hooks/usePortfolioVinculos";
+import { TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { AVALIACAO_LBL, type Avaliacao } from "@/lib/avaliacaoBsc";
 import { avaliacaoKr, contarVinculosKr, semestreVigente } from "@/features/pmo/lib/aderenciaOkrs";
 
@@ -34,7 +35,7 @@ export default function AderenciaOkrs() {
   return (
     <Card className="p-5 shadow-card">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-semibold">Aderência aos OKRs {sem}</h3>
+        <h3 className="font-semibold"><TituloComAjuda id="pmo.dashboard.aderencia-okrs">Aderência aos OKRs {sem}</TituloComAjuda></h3>
         <span className="text-xs text-muted-foreground">Avaliação do mês e itens vinculados por KR (validados · a validar)</span>
       </div>
       {okrs.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum OKR cadastrado para {sem}.</p> :

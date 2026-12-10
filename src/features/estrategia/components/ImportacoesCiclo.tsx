@@ -10,6 +10,7 @@ import { Download,Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { metas2030Arvore } from '@/features/estrategia/data/metas2030';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
+import { Explicacao } from "@/components/ajuda/Explicacao";
 const db=supabase as any;
 async function lerArquivo(file:File){if(file.size>10*1024*1024)throw new Error('Arquivo excede 10 MB.');const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});return wb.SheetNames.flatMap(n=>{const sheet=wb.Sheets[n];return sheet?XLSX.utils.sheet_to_json<Record<string,unknown>>(sheet,{defval:'',raw:false}):[];});}
 export default function ImportacoesCiclo({projetos,indicadores,gov,gestor,onSalvo}:{projetos:any[];indicadores:any[];gov:boolean;gestor:boolean;onSalvo:()=>void}){
@@ -24,7 +25,7 @@ export default function ImportacoesCiclo({projetos,indicadores,gov,gestor,onSalv
   toast.success(`${data} registros importados${tipo==='budget'?' · centros novos a confirmar':''}.`);setBudgets([]);setMetas([]);onSalvo();window.dispatchEvent(new Event('orc-atualizado'));
  }catch(e){toast.error(e instanceof Error?e.message:'Importação recusada');await db.rpc('orc_registrar_falha',{_modo:tipo==='budget'?'modelo_budget':'metas2030',_mensagem:'Importação recusada',_arquivo:fileName});onSalvo();}finally{setBusy(false);}};
  const faltantes=indicadores.filter(i=>i.origem==='bsc'&&i.status==='ativo'&&!i.parent_id&&!i.meta_2030&&!doMapaArvore(metas2030Arvore as Record<string,any>,i));
- return <section className="space-y-4"><h3 className="font-semibold">Preparação de budgets e metas 2030</h3><div className="flex flex-wrap gap-2">
+ return <section className="space-y-4"><h3 className="font-semibold inline-flex items-center gap-1.5">Preparação de budgets e metas 2030 <Explicacao id="estrategia.importacoes.preparacao" /></h3><div className="flex flex-wrap gap-2">
  {gov&&<><Button variant="outline" disabled={busy||!projetos.length} onClick={modelo}><Download className="mr-2 h-4 w-4"/>Modelo budget / centros ({projetos.length} projetos)</Button><Button variant="outline" disabled={busy} onClick={()=>budgetInput.current?.click()}><Upload className="mr-2 h-4 w-4"/>Importar modelo preenchido</Button></>}
  {gestor&&<Button className="h-auto whitespace-normal text-left" variant="outline" disabled={busy} onClick={()=>metaInput.current?.click()}><Upload className="mr-2 h-4 w-4 shrink-0"/>Importar metas 2030 da Árvore de KPIs (xlsx)</Button>}
  <input ref={budgetInput} type="file" accept=".xlsx,.csv" className="hidden" onChange={e=>{const f=e.target.files?.[0];if(f)void ler(f,'budget');e.target.value='';}}/><input ref={metaInput} type="file" accept=".xlsx" className="hidden" onChange={e=>{const f=e.target.files?.[0];if(f)void ler(f,'metas');e.target.value='';}}/></div>

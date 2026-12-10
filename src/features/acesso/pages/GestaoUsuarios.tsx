@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserPermissions } from "@/features/acesso/hooks/useUserPermissions";
 import { toast } from "sonner";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { Loader2, ShieldCheck, Users, Building2, FolderKanban, Plus, Trash2, Settings2 } from "lucide-react";
 import UserModuleMatrix from "@/features/acesso/components/UserModuleMatrix";
 import UserInvitationDialog from "@/features/acesso/components/UserInvitationDialog";
@@ -141,12 +142,12 @@ export default function GestaoUsuarios() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="p-4 flex items-center gap-3"><Users className="h-5 w-5 text-primary" /><div><div className="text-2xl font-semibold">{profiles.length}</div><div className="text-xs text-muted-foreground">Usuários</div></div></Card>
         <Card className="p-4 flex items-center gap-3"><Building2 className="h-5 w-5 text-primary" /><div><div className="text-2xl font-semibold">{departamentos.length}</div><div className="text-xs text-muted-foreground">Departamentos</div></div></Card>
-        <Card className="p-4 flex items-center gap-3"><ShieldCheck className="h-5 w-5 text-primary" /><div><div className="text-2xl font-semibold">{Object.values(rolesByUser).filter((r) => r.includes("admin") || r.includes("super_admin")).length}</div><div className="text-xs text-muted-foreground">Admins</div></div></Card>
+        <Card className="p-4 flex items-center gap-3"><ShieldCheck className="h-5 w-5 text-primary" /><div><div className="text-2xl font-semibold">{Object.values(rolesByUser).filter((r) => r.includes("admin") || r.includes("super_admin")).length}</div><div className="flex items-center gap-1 text-xs text-muted-foreground">Admins<Explicacao id="outros.gestao-usuarios.admins" /></div></div></Card>
       </div>
 
       <Card className="p-4">
         <div className="flex flex-wrap gap-3 items-center justify-between mb-3">
-          <h3 className="font-semibold flex items-center gap-2"><Building2 className="h-4 w-4" /> Departamentos</h3>
+          <h3 className="font-semibold flex items-center gap-2"><Building2 className="h-4 w-4" /> Departamentos<Explicacao id="outros.gestao-usuarios.departamentos" /></h3>
           <div className="flex gap-2 max-w-full">
             <Input placeholder="Novo departamento (ex: vinda do Zeev)" value={novoDep} onChange={(e) => setNovoDep(e.target.value)} className="w-64 min-w-0" />
             <Button onClick={criarDep} size="sm"><Plus className="h-3 w-3" />Criar</Button>
@@ -163,7 +164,7 @@ export default function GestaoUsuarios() {
 
       <Card className="p-4">
         <div className="flex flex-wrap gap-3 items-center justify-between mb-4">
-          <h3 className="font-semibold flex items-center gap-2"><Users className="h-4 w-4" /> Usuários e permissões</h3>
+          <h3 className="font-semibold flex items-center gap-2"><Users className="h-4 w-4" /> Usuários e permissões<Explicacao id="outros.gestao-usuarios.usuarios" /></h3>
           <div className="flex flex-wrap items-center gap-2">
             <Input placeholder="Buscar por nome ou e-mail" value={filtro} onChange={(e) => setFiltro(e.target.value)} className="w-64" />
             {me.isSuperAdmin && <UserInvitationDialog departamentos={departamentos} onSaved={() => { setInviteKey(k => k + 1); void load(true); }} />}
@@ -209,7 +210,7 @@ export default function GestaoUsuarios() {
                         </div>
 
                         <div>
-                          <Label className="text-xs uppercase text-muted-foreground">Tipo de usuário</Label>
+                          <Label className="flex items-center gap-1 text-xs uppercase text-muted-foreground">Tipo de usuário<Explicacao id="outros.gestao-usuarios.tipo-de-usuario" /></Label>
                           <div className="space-y-2 mt-1">
                             {me.isSuperAdmin && (
                               <label className="flex items-center gap-2 text-sm">
@@ -230,7 +231,7 @@ export default function GestaoUsuarios() {
 
                         {(userRoles.includes("admin") || userRoles.includes("super_admin")) && (
                           <div>
-                            <Label className="text-xs uppercase text-muted-foreground">Módulos com edição (Admin)</Label>
+                            <Label className="flex items-center gap-1 text-xs uppercase text-muted-foreground">Módulos com edição (Admin)<Explicacao id="outros.gestao-usuarios.modulos-admin" /></Label>
                             <div className="grid grid-cols-2 gap-2 mt-1">
                               {MODULOS.map((m) => (
                                 <label key={m.id} className="flex items-center gap-2 text-sm border rounded-md p-2">
@@ -244,7 +245,7 @@ export default function GestaoUsuarios() {
                         )}
 
                         <div>
-                          <Label className="text-xs uppercase text-muted-foreground flex items-center gap-1"><FolderKanban className="h-3 w-3" /> Projetos liberados (input em entregáveis)</Label>
+                          <Label className="text-xs uppercase text-muted-foreground flex items-center gap-1"><FolderKanban className="h-3 w-3" /> Projetos liberados (input em entregáveis)<Explicacao id="outros.gestao-usuarios.projetos-liberados" /></Label>
                           <div className="border rounded-md max-h-64 overflow-y-auto p-2 space-y-1 mt-1">
                             {projetos.map((pr) => (
                               <label key={pr.id} className="flex items-center gap-2 text-sm">

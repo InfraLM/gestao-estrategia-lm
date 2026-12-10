@@ -6,6 +6,7 @@ import { ShieldCheck, Building2, FolderKanban, Loader2, KeyRound } from "lucide-
 import { Link } from "react-router-dom";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
 import { ACCESS_MODULES } from "@/lib/moduleAccess";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 
 const MODULO_LABELS: Record<string, string> = {
   pmo: "PMO · Projetos, Status Report, Gestão",
@@ -36,7 +37,7 @@ export default function MinhasPermissoes() {
   return (
     <div className="space-y-6 max-w-5xl">
       <section className="space-y-3">
-        <h3 className="font-semibold">Acesso por módulo</h3>
+        <h3 className="font-semibold"><TituloComAjuda id="outros.minhas-permissoes.modulos">Acesso por módulo</TituloComAjuda></h3>
         <div className="divide-y border rounded-md">{ACCESS_MODULES.map(m => {
           const grant = access.grants.find(g => g.modulo === m.id);
           const label = access.isSuperAdmin ? "Acesso total" : grant?.nivel === "nenhum" ? "Sem acesso" : grant?.nivel === "leitura" ? "Somente consulta" : grant?.nivel === "edicao" ? "Consulta e edição" : "Acesso atual mantido";
@@ -51,7 +52,7 @@ export default function MinhasPermissoes() {
           <div className="flex-1">
             <h2 className="text-lg font-semibold">{user.email}</h2>
             <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <Badge variant="default" className="gap-1"><ShieldCheck className="h-3 w-3" />{tipoUsuario}</Badge>
+              <Badge variant="default" className="gap-1"><ShieldCheck className="h-3 w-3" />{tipoUsuario}</Badge><Explicacao id="outros.minhas-permissoes.tipo" />
               {p.departamento && <Badge variant="secondary" className="gap-1"><Building2 className="h-3 w-3" />{p.departamento.nome}</Badge>}
               {!p.departamento && <Badge variant="outline">Sem departamento atribuído</Badge>}
             </div>
@@ -60,7 +61,7 @@ export default function MinhasPermissoes() {
       </Card>
 
       <Card className="p-6">
-        <h3 className="font-semibold mb-3 flex items-center gap-2"><KeyRound className="h-4 w-4" /> Módulos com permissão de edição</h3>
+        <h3 className="font-semibold mb-3 flex items-center gap-2"><KeyRound className="h-4 w-4" /> Módulos com permissão de edição<Explicacao id="outros.minhas-permissoes.edicao" /></h3>
         {p.isSuperAdmin ? (
           <p className="text-sm">Acesso total a todos os módulos.</p>
         ) : p.modulos.length === 0 ? (
@@ -75,7 +76,7 @@ export default function MinhasPermissoes() {
       </Card>
 
       <Card className="p-6">
-        <h3 className="font-semibold mb-3 flex items-center gap-2"><FolderKanban className="h-4 w-4" /> Projetos liberados para input de entregáveis</h3>
+        <h3 className="font-semibold mb-3 flex items-center gap-2"><FolderKanban className="h-4 w-4" /> Projetos liberados para input de entregáveis<Explicacao id="outros.minhas-permissoes.projetos" /></h3>
         {p.isSuperAdmin || p.roles.includes("admin") || p.roles.includes("pmo") ? (
           <p className="text-sm">Acesso a todos os projetos por papel ({p.roles.join(", ")}).</p>
         ) : p.projetosLiberados.length === 0 ? (

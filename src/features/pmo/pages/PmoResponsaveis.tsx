@@ -12,6 +12,7 @@ import { useProjetosGestao } from "@/hooks/useProjetosGestao";
 import { sugerirCadeiras } from "@/lib/projetosGestao";
 import VinculosImpactoProjeto from "@/features/pmo/components/VinculosImpactoProjeto";
 import GrupoMultiSelect from "@/components/socios/GrupoMultiSelect";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 const db = supabase as any;
 type Filtro = "todos" | "sugeridos" | "fila" | "confirmados";
@@ -75,8 +76,8 @@ export default function PmoResponsaveis() {
       <div><h1 className="text-2xl font-bold">Responsáveis dos projetos</h1>
         <p className="text-sm text-muted-foreground">Sugestões a confirmar · cadeira principal e apoio</p></div>
       <div className="grid gap-3 sm:grid-cols-4">
-        {[["Projetos", g.projetos.length], ["Cadeira confirmada", confirmados], ["Situação confirmada pelo diretor", situacao], ["Sem responsável (fila)", fila]].map(([t, n]) => (
-          <Card key={t as string} className="p-3"><p className="text-xs text-muted-foreground">{t}</p><p className="text-2xl font-semibold">{n}</p></Card>
+        {[["Projetos", g.projetos.length, "pmo.responsaveis.projetos"], ["Cadeira confirmada", confirmados, "pmo.responsaveis.cadeira-confirmada"], ["Situação confirmada pelo diretor", situacao, "pmo.responsaveis.situacao-confirmada"], ["Sem responsável (fila)", fila, "pmo.responsaveis.fila"]].map(([t, n, ajuda]) => (
+          <Card key={t as string} className="p-3"><p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">{t}<Explicacao id={ajuda as string} /></p><p className="text-2xl font-semibold">{n}</p></Card>
         ))}
       </div>
       <div className="flex flex-wrap gap-2 items-center">
@@ -85,7 +86,7 @@ export default function PmoResponsaveis() {
           <SelectTrigger className="w-56"><SelectValue /></SelectTrigger>
           <SelectContent><SelectItem value="todos">Todos</SelectItem><SelectItem value="sugeridos">A confirmar (com sugestão)</SelectItem><SelectItem value="fila">Fila sem responsável</SelectItem><SelectItem value="confirmados">Confirmados</SelectItem></SelectContent>
         </Select>
-        <Select value={confianca} onValueChange={setConfianca}><SelectTrigger className="w-48" aria-label="Confiança da sugestão"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="todas">Todas as confianças</SelectItem>{['alta','media','baixa'].map(v=><SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select>
+        <Select value={confianca} onValueChange={setConfianca}><SelectTrigger className="w-48" aria-label="Confiança da sugestão"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="todas">Todas as confianças</SelectItem>{['alta','media','baixa'].map(v=><SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select><Explicacao id="pmo.responsaveis.confianca" />
         {gov&&<Button variant="outline" disabled={busy} onClick={gerar}>{busy?'Gerando…':'Sugerir responsáveis com IA'}</Button>}
         {gov && marcados.length > 0 && <>
           <Button size="sm" disabled={busy} onClick={confirmarSugestoes}>Confirmar escolha de {marcados.length}</Button>
@@ -98,7 +99,7 @@ export default function PmoResponsaveis() {
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-xs"><tr>
             {gov && <th className="p-2"><Checkbox checked={visiveis.length > 0 && visiveis.every((l) => marcados.includes(l.p.id))} onCheckedChange={(c) => setMarcados(c ? visiveis.map((l) => l.p.id) : [])} aria-label="Marcar todos" /></th>}
-            <th className="p-2">Projeto</th><th className="p-2">Status</th><th className="p-2">Diretor (texto)</th><th className="p-2">Cadeira principal</th><th className="p-2">Apoio</th><th className="p-2">Vínculos</th><th className="p-2"></th>
+            <th className="p-2">Projeto</th><th className="p-2">Status</th><th className="p-2">Diretor (texto)</th><th className="p-2"><span className="inline-flex items-center gap-1.5">Cadeira principal<Explicacao id="pmo.responsaveis.cadeira-principal" /></span></th><th className="p-2"><span className="inline-flex items-center gap-1.5">Apoio<Explicacao id="pmo.responsaveis.apoio" /></span></th><th className="p-2">Vínculos</th><th className="p-2"></th>
           </tr></thead>
           <tbody>{visiveis.map((l) => {
             const v = valor(l);

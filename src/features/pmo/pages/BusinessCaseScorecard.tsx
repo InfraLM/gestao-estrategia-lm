@@ -14,6 +14,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useProjetosDB } from "@/hooks/useProjetosDB";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 type Sub = any;
 
@@ -142,7 +143,7 @@ export default function BusinessCaseScorecard() {
       <Card className="border-primary/40 bg-primary/5">
         <CardContent className="p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 justify-between">
           <div>
-            <div className="font-semibold text-sm flex items-center gap-2"><FileUp className="h-4 w-4 text-primary" /> Já tem o BC pronto?</div>
+            <div className="font-semibold text-sm flex items-center gap-2"><FileUp className="h-4 w-4 text-primary" /> Já tem o BC pronto? <Explicacao id="pmo.business-case.carregar-pronto" /></div>
             <p className="text-xs text-muted-foreground">Carregue o arquivo (PDF, DOCX, PPTX) e a IA extrai os dados e aplica o ScoreCard LM automaticamente.</p>
           </div>
           <div>
@@ -168,7 +169,7 @@ export default function BusinessCaseScorecard() {
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <CardTitle className="flex items-center gap-2 text-lg">
-                    <Sparkles className="h-4 w-4 text-primary" /> Submeter Business Case (formulário)
+                    <Sparkles className="h-4 w-4 text-primary" /> Submeter Business Case (formulário) <Explicacao id="pmo.business-case.formulario" />
                   </CardTitle>
                   <CardDescription>Preencher manualmente — análise pelo framework <b>ScoreCard LM</b>.</CardDescription>
                 </div>
@@ -229,7 +230,7 @@ export default function BusinessCaseScorecard() {
           </div>
 
           <div className="pt-2 border-t">
-            <div className="text-xs font-semibold text-muted-foreground mb-2">1. Tese Financeira</div>
+            <div className="text-xs font-semibold text-muted-foreground mb-2">1. Tese Financeira <Explicacao id="pmo.business-case.tese-financeira" /></div>
             <div className="grid grid-cols-2 gap-2">
               <div><Label>ROI 24m (%)</Label><Input type="number" value={form.roi_pct} onChange={(e)=>set("roi_pct", e.target.value)} /></div>
               <div><Label>Payback (meses)</Label><Input type="number" value={form.payback_meses} onChange={(e)=>set("payback_meses", e.target.value)} /></div>
@@ -237,7 +238,7 @@ export default function BusinessCaseScorecard() {
           </div>
 
           <div className="pt-2 border-t">
-            <div className="text-xs font-semibold text-muted-foreground mb-2">2. Risco Institucional</div>
+            <div className="text-xs font-semibold text-muted-foreground mb-2">2. Risco Institucional <Explicacao id="pmo.business-case.risco-institucional" /></div>
             <div className="grid grid-cols-3 gap-2">
               {(["risco_juridico","risco_reputacional","risco_clinico"] as const).map((k)=>(
                 <div key={k}>
@@ -256,7 +257,7 @@ export default function BusinessCaseScorecard() {
           </div>
 
           <div className="pt-2 border-t">
-            <div className="text-xs font-semibold text-muted-foreground mb-2">3. Evidência de Demanda</div>
+            <div className="text-xs font-semibold text-muted-foreground mb-2">3. Evidência de Demanda <Explicacao id="pmo.business-case.evidencia-demanda" /></div>
             <div className="grid grid-cols-2 gap-2">
               <div><Label>% base ativa</Label><Input type="number" value={form.pct_base_demanda} onChange={(e)=>set("pct_base_demanda", e.target.value)} /></div>
               <div>
@@ -275,7 +276,7 @@ export default function BusinessCaseScorecard() {
           </div>
 
           <div className="pt-2 border-t">
-            <div className="text-xs font-semibold text-muted-foreground mb-2">4. Capacidade Operacional</div>
+            <div className="text-xs font-semibold text-muted-foreground mb-2">4. Capacidade Operacional <Explicacao id="pmo.business-case.capacidade-operacional" /></div>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <Label>Peso técnico</Label>
@@ -293,7 +294,7 @@ export default function BusinessCaseScorecard() {
           </div>
 
           <div className="pt-2 border-t">
-            <div className="text-xs font-semibold text-muted-foreground mb-2">5. Trade-offs</div>
+            <div className="text-xs font-semibold text-muted-foreground mb-2">5. Trade-offs <Explicacao id="pmo.business-case.trade-offs" /></div>
             <Select value={form.conflito_fila} onValueChange={(v)=>set("conflito_fila", v)}>
               <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -305,7 +306,7 @@ export default function BusinessCaseScorecard() {
           </div>
 
           <div className="pt-2 border-t">
-            <div className="text-xs font-semibold text-muted-foreground mb-2">Janela Estratégica (1–3)</div>
+            <div className="text-xs font-semibold text-muted-foreground mb-2">Janela Estratégica (1–3) <Explicacao id="pmo.business-case.janela-form" /></div>
             <div className="grid grid-cols-3 gap-2">
               {(["janela_exclusividade","janela_urgencia","janela_custo_inacao"] as const).map((k)=>(
                 <div key={k}>
@@ -421,6 +422,7 @@ function AnaliseDetalhe({ sub }: { sub: any }) {
             <div className={`px-3 py-2 rounded-md border flex items-center gap-2 ${meta.cls}`}>
               <Icon className="h-4 w-4" />
               <span className="text-sm font-medium">{meta.label}</span>
+              <Explicacao id="pmo.business-case.gate" />
             </div>
           )}
         </div>
@@ -437,7 +439,7 @@ function AnaliseDetalhe({ sub }: { sub: any }) {
 
         {r.janela && (
           <div className="p-3 rounded-md bg-surface-muted border">
-            <div className="text-xs font-semibold text-muted-foreground mb-1">JANELA ESTRATÉGICA</div>
+            <div className="text-xs font-semibold text-muted-foreground mb-1">JANELA ESTRATÉGICA <Explicacao id="pmo.business-case.janela" /></div>
             <div className="text-sm"><b>{r.janela.pontos}/9</b> · {r.janela.classificacao} {r.janela.concessao_aplicada ? "· Concessão aplicada" : ""}</div>
             {r.janela.justificativa && <p className="text-xs text-muted-foreground mt-1">{r.janela.justificativa}</p>}
           </div>
@@ -449,7 +451,7 @@ function AnaliseDetalhe({ sub }: { sub: any }) {
             r.wave.alinhamento === "desalinhado" ? "bg-rose-500/10 border-rose-500/40" :
             "bg-amber-500/10 border-amber-500/40"
           }`}>
-            <div className="text-xs font-semibold text-muted-foreground mb-1">CLASSIFICAÇÃO DE WAVE</div>
+            <div className="text-xs font-semibold text-muted-foreground mb-1">CLASSIFICAÇÃO DE WAVE <Explicacao id="pmo.business-case.wave" /></div>
             <div className="text-sm">
               Declarada: <b>{r.wave.declarada ?? "não declarada"}</b> · Sugerida: <b>{r.wave.sugerida}</b>
               {" · "}
@@ -530,7 +532,7 @@ function ScorecardMatriz({ list, onSelect, selectedId }: { list: any[]; onSelect
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /> Matriz ScoreCard LM</CardTitle>
+        <CardTitle className="text-base flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /> Matriz ScoreCard LM <Explicacao id="pmo.business-case.matriz-scorecard" /></CardTitle>
         <CardDescription>Comparativo dos projetos analisados — uma coluna por dimensão e o gate final.</CardDescription>
       </CardHeader>
       <CardContent className="overflow-x-auto">
@@ -541,8 +543,8 @@ function ScorecardMatriz({ list, onSelect, selectedId }: { list: any[]; onSelect
               {DIMENSOES_ORDEM.map((d) => (
                 <TableHead key={d} className="text-center text-[11px]">{d}</TableHead>
               ))}
-              <TableHead className="text-center">Janela</TableHead>
-              <TableHead className="text-center">Gate</TableHead>
+              <TableHead className="text-center"><span className="inline-flex items-center gap-1.5">Janela<Explicacao id="pmo.business-case.janela" /></span></TableHead>
+              <TableHead className="text-center"><span className="inline-flex items-center gap-1.5">Gate<Explicacao id="pmo.business-case.gate" /></span></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

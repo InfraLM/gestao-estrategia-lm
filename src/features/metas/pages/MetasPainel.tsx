@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { useAtasAguardando } from "@/features/metas/components/GestaoPendenciasRotina";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
@@ -172,10 +173,10 @@ export default function MetasPainel() {
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-muted-foreground border-b">
               <tr>
-                <th className="py-2 pr-3">Cadeira</th><th className="pr-3">Conformidade do ciclo semanal</th>
-                <th className="pr-3">Form. mensal de OKRs/metas</th>
-                <th className="pr-3">Indicadores (BSC, KRs e cesta)</th><th className="pr-3">Ciclo semanal (checkout + check-in)</th>
-                <th className="pr-3">Iniciativas atrasadas</th><th className="pr-3">Status reports pendentes no mês</th>
+                <th className="py-2 pr-3">Cadeira</th><th className="pr-3"><TituloComAjuda id="metas.painel.conformidade">Conformidade do ciclo semanal</TituloComAjuda></th>
+                <th className="pr-3"><TituloComAjuda id="metas.painel.form-mensal">Form. mensal de OKRs/metas</TituloComAjuda></th>
+                <th className="pr-3"><TituloComAjuda id="metas.painel.indicadores">Indicadores (BSC, KRs e cesta)</TituloComAjuda></th><th className="pr-3"><TituloComAjuda id="metas.painel.ciclo-semanal">Ciclo semanal (checkout + check-in)</TituloComAjuda></th>
+                <th className="pr-3"><TituloComAjuda id="metas.painel.iniciativas-atrasadas">Iniciativas atrasadas</TituloComAjuda></th><th className="pr-3"><TituloComAjuda id="metas.painel.status-reports">Status reports pendentes no mês</TituloComAjuda></th>
               </tr>
             </thead>
             <tbody>
@@ -216,7 +217,7 @@ export default function MetasPainel() {
       {b.isGovernanca && <AvisosCiclo />}
       {(b.isGovernanca || b.cadeiras.some(c=>c.nome==='CEO'&&c.id===b.minhaCadeira)) && <DesviosKpiPauta indicadores={b.indicadores} cadeiras={b.cadeiras}/>}
       <Card className="p-4">
-        <h2 className="font-semibold mb-3">Avisos de mudanças em dados já enviados</h2>
+        <h2 className="font-semibold mb-3"><TituloComAjuda id="metas.painel.avisos">Avisos de mudanças em dados já enviados</TituloComAjuda></h2>
         {avisos.length === 0 && reaberturas.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma alteração após envio nesta competência.</p>}
         <div className="space-y-2">
           {reaberturas.map(({ c, e, ant }) => (
@@ -243,7 +244,7 @@ export default function MetasPainel() {
 function FilaAguardandoCard() {
   const q = useAtasAguardando(true);
   return <Card className="flex flex-wrap items-center justify-between gap-2 p-4">
-    <div><p className="font-semibold">Ações de atas aguardando avaliação: {q.isPending ? "…" : q.data?.length ?? 0}</p>
+    <div><p className="inline-flex items-center gap-1.5 font-semibold">Ações de atas aguardando avaliação: {q.isPending ? "…" : q.data?.length ?? 0}<Explicacao id="metas.painel.fila-atas" /></p>
       <p className="text-xs text-muted-foreground">Sem responsável ligado a uma cadeira; não vão para nenhum formulário até a Governança atribuir.</p></div>
     <Button asChild variant="outline" size="sm"><Link to="/semanal/dashboard">Avaliar e atribuir</Link></Button>
   </Card>;

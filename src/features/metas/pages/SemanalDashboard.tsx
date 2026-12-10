@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import AtividadesRotina from "@/features/metas/components/AtividadesRotina";
 import GestaoPendenciasRotina from "@/features/metas/components/GestaoPendenciasRotina";
 import { AcoesEntregaLista } from "@/components/AcoesEntregaCheckout";
@@ -75,7 +76,7 @@ export default function SemanalDashboard() {
       <header><h1 className="text-2xl font-bold">Dashboard da Rotina Semanal</h1>
         <p className="text-sm text-muted-foreground">Aderência e apontamentos de KPI de todas as cadeiras. Prioridades e entregas fora do planejado das outras cadeiras seguem o interruptor de transparência ({t.ativo ? "ligado" : "desligado"}).</p></header>
       <Card className="p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-1"><Label>Ciclo (check-in)</Label><Select value={ate} onValueChange={setAte}><SelectTrigger aria-label="Ciclo"><SelectValue /></SelectTrigger>
+        <div className="space-y-1"><div className="flex items-center gap-1.5"><Label>Ciclo (check-in)</Label><Explicacao id="metas.dashboard.filtros" /></div><Select value={ate} onValueChange={setAte}><SelectTrigger aria-label="Ciclo"><SelectValue /></SelectTrigger>
           <SelectContent>{[...new Set([ate, ...ciclos])].sort().reverse().map((s) => <SelectItem key={s} value={s}>{fmt(s)} (checkout {fmt(semanaCheckout(s))})</SelectItem>)}</SelectContent></Select></div>
         <div className="space-y-1"><Label>Período</Label><Select value={n} onValueChange={setN}><SelectTrigger aria-label="Período"><SelectValue /></SelectTrigger>
           <SelectContent>{["1", "2", "4", "8", "13"].map((x) => <SelectItem key={x} value={x}>{x === "1" ? "Só este ciclo" : `Últimas ${x} semanas`}</SelectItem>)}</SelectContent></Select></div>
@@ -88,12 +89,12 @@ export default function SemanalDashboard() {
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {(Object.keys(ORIGEM_DASH_LBL) as OrigemDash[]).filter((o) => origem === "todas" || o === origem).map((o) => {
           const itens = todos.filter((k) => origemDash(k) === o);
-          return <Card key={o} className="p-4 space-y-2"><p className="text-sm font-semibold">{ORIGEM_DASH_LBL[o]} <span className="text-muted-foreground font-normal">· {itens.length} apontamentos</span></p><Contagens itens={itens} titulo={ORIGEM_DASH_LBL[o]} /></Card>;
+          return <Card key={o} className="p-4 space-y-2"><p className="inline-flex items-center gap-1.5 text-sm font-semibold">{ORIGEM_DASH_LBL[o]} <span className="text-muted-foreground font-normal">· {itens.length} apontamentos</span><Explicacao id="metas.dashboard.contagens" /></p><Contagens itens={itens} titulo={ORIGEM_DASH_LBL[o]} /></Card>;
         })}
       </section>
       <Card className="p-4 space-y-2"><p className="text-sm font-semibold">Consolidado · {geral.total} apontamentos{semanasOut.length > 1 ? ` em ${semanasOut.length} semanas` : ""}</p><Contagens itens={todos} titulo="Consolidado" /></Card>
 
-      <h2 className="text-lg font-semibold">Aderência por diretor</h2>
+      <h2 className="text-lg font-semibold"><TituloComAjuda id="metas.dashboard.aderencia">Aderência por diretor</TituloComAjuda></h2>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {cadeiras.map((c) => {
           const cf = conf.de(c.id); const sit = situacaoCiclo(c.id);
@@ -113,10 +114,10 @@ export default function SemanalDashboard() {
       </div>
 
       <AtividadesRotina ciclo={ate} cadeira={cad} />
-      <AcoesEntregaLista titulo="Ações e entregas por diretor" filtro={{ cadeira_id: cad === "todas" ? undefined : cad }} cadeiras={b.cadeiras} />
+      <AcoesEntregaLista ajuda="metas.dashboard.acoes-entregas" titulo="Ações e entregas por diretor" filtro={{ cadeira_id: cad === "todas" ? undefined : cad }} cadeiras={b.cadeiras} />
       {b.isGovernanca && <GestaoPendenciasRotina cadeiras={b.cadeiras} />}
 
-      <h2 className="text-lg font-semibold">Formulários do ciclo {fmt(ate)}</h2>
+      <h2 className="text-lg font-semibold"><TituloComAjuda id="metas.dashboard.formularios">Formulários do ciclo {fmt(ate)}</TituloComAjuda></h2>
       <div className="grid gap-3 lg:grid-cols-2">
         {cadeiras.map((c) => {
           const r = regs.find((x) => x.cadeira_id === c.id && x.semana === cicloAtualOut);

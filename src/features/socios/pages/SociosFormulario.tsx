@@ -12,6 +12,7 @@ import { useMinhaResposta } from "@/features/socios/hooks/useSocios";
 import { useObjetivosKpis, kpiId, kpiObjetivo, kpiNome } from "@/features/socios/hooks/useObjetivosKpis";
 import { useConteudo } from "@/hooks/useConteudo";
 import { EditarConteudo } from "@/components/EditarConteudo";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import GrupoMultiSelect from "@/components/socios/GrupoMultiSelect";
 import { BlocoPergunta, Campo, Help, Opcoes, Regua, SelectSimples } from "@/features/socios/components/Campos";
 import { CONTEXTO_2027, CardContexto } from "@/features/socios/data/sociosContexto2027";
@@ -119,6 +120,7 @@ export function FormularioSocio({ q }: { q: any }) {
             </div>
             <div className="flex items-center gap-2 text-xs">
               <Badge variant={status === "Enviado" ? "default" : "outline"}>{status}{row?.versao ? ` · v${row.versao}` : ""}</Badge>
+              <Explicacao id="outros.socios-formulario.situacao" />
               <span className="text-muted-foreground">Devolução até {PRAZO_TEXTO}</span>
               {salvando ? <span className="text-muted-foreground">Salvando…</span> : salvoEm && <span className="text-muted-foreground">Salvo às {salvoEm.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>}
             </div>
@@ -127,6 +129,7 @@ export function FormularioSocio({ q }: { q: any }) {
             {ETAPAS.map((e, i) => (
               <button key={e} type="button" onClick={() => irPara(i + 1)} className={cn("rounded-full px-3 py-1 text-xs border", etapa === i + 1 ? "bg-primary text-primary-foreground border-primary" : "border-border hover:bg-muted")}>{i + 1} {e}</button>
             ))}
+            <Explicacao id="outros.socios-formulario.etapas" className="self-center" />
           </nav>
           {previa && <div className="rounded-md border border-primary/40 bg-primary/5 px-3 py-2 text-sm">Modo prévia: você vê o formulário exatamente como os sócios. Pode clicar e preencher para testar, mas nada é salvo nem enviado.</div>}
           {dis && <div className="flex items-center gap-2 text-sm text-destructive"><Lock className="h-4 w-4" /> Prazo encerrado. O formulário está em modo leitura; peça reabertura à Naira ou ao Ian.</div>}
@@ -213,7 +216,7 @@ export function FormularioSocio({ q }: { q: any }) {
             <Campo label="Quem lidera o novo e quem fica 100% no core"><Textarea value={r.novo_lider ?? ""} onChange={e => setR("novo_lider", e.target.value)} disabled={dis} /></Campo>
           </BlocoPergunta>
           <Card id="q-invest" className={cn(pend.has("invest") && !r.invest_ok && "border-destructive")}>
-            <CardHeader className="pb-3"><CardTitle className="text-base">7. Onde investir R$ 1 mi</CardTitle></CardHeader>
+            <CardHeader className="pb-3"><CardTitle className="text-base"><TituloComAjuda id="outros.socios-formulario.ranking-investimento">7. Onde investir R$ 1 mi</TituloComAjuda></CardTitle></CardHeader>
             <CardContent className="space-y-3">
               <Help>Ordene do mais prioritário (1º) para o menos prioritário (6º).</Help>
               <ol className="space-y-1.5">
@@ -282,7 +285,7 @@ export function FormularioSocio({ q }: { q: any }) {
             </CardContent>
           </Card>
           <Card>
-            <CardHeader className="pb-3"><CardTitle className="text-base">15. Linhas vermelhas e preocupações</CardTitle></CardHeader>
+            <CardHeader className="pb-3"><CardTitle className="text-base"><TituloComAjuda id="outros.socios-formulario.linhas-vermelhas">15. Linhas vermelhas e preocupações</TituloComAjuda></CardTitle></CardHeader>
             <CardContent className="space-y-4">
               <Help>Linha vermelha é um limite que, se cruzado, faria você votar contra o plano.</Help>
               {[...new Set(LINHAS_VERMELHAS.map(l => l.grupo))].map(g => (
@@ -310,7 +313,7 @@ export function FormularioSocio({ q }: { q: any }) {
       {etapa === 6 && (
         <div className="space-y-4">
           <Card>
-            <CardHeader className="pb-3"><CardTitle className="text-base">Pontos de partida</CardTitle></CardHeader>
+            <CardHeader className="pb-3"><CardTitle className="text-base"><TituloComAjuda id="outros.socios-formulario.pontos-de-partida">Pontos de partida</TituloComAjuda></CardTitle></CardHeader>
             <CardContent className="space-y-2">
               <Help>Diretrizes sugeridas a partir das suas respostas. Clique em "Usar" para trazer e ajustar.</Help>
               {diretrizesSugeridas(r).map(s => (
@@ -323,7 +326,7 @@ export function FormularioSocio({ q }: { q: any }) {
           </Card>
           <Card id="q-diretrizes" className={cn(pend.has("diretrizes") && !d.diretrizes.some(x => x.texto?.trim()) && "border-destructive")}>
             <CardHeader className="pb-3 flex-row items-center justify-between space-y-0">
-              <CardTitle className="text-base">Diretrizes <span className="text-xs font-normal text-muted-foreground">(obrigatório: pelo menos 1)</span></CardTitle>
+              <CardTitle className="text-base"><TituloComAjuda id="outros.socios-formulario.diretrizes">Diretrizes <span className="text-xs font-normal text-muted-foreground">(obrigatório: pelo menos 1)</span></TituloComAjuda></CardTitle>
               <Button size="sm" variant="outline" disabled={dis} onClick={() => mudar(x => ({ ...x, diretrizes: [...x.diretrizes, { texto: "", objetivos: [] }] }))}><Plus className="h-4 w-4 mr-1" />Diretriz</Button>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -340,7 +343,7 @@ export function FormularioSocio({ q }: { q: any }) {
           </Card>
           <Card>
             <CardHeader className="pb-3 flex-row items-center justify-between space-y-0">
-              <CardTitle className="text-base">Projetos estratégicos <span className="text-xs font-normal text-muted-foreground">(opcional, até 5, em ordem de prioridade)</span></CardTitle>
+              <CardTitle className="text-base"><TituloComAjuda id="outros.socios-formulario.projetos">Projetos estratégicos <span className="text-xs font-normal text-muted-foreground">(opcional, até 5, em ordem de prioridade)</span></TituloComAjuda></CardTitle>
               <Button size="sm" variant="outline" disabled={dis || d.projetos.length >= 5} onClick={() => mudar(x => ({ ...x, projetos: [...x.projetos, { nome: "", objetivos: [], kpis: [] }] }))}><Plus className="h-4 w-4 mr-1" />Projeto</Button>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -399,7 +402,7 @@ export function TradeOff({ r, eixos, nomeObjetivo }: { r: Respostas; eixos: Retu
   return (
     <div className="space-y-4">
       <Card>
-        <CardHeader className="pb-3"><CardTitle className="text-base">Seu posicionamento</CardTitle></CardHeader>
+        <CardHeader className="pb-3"><CardTitle className="text-base"><TituloComAjuda id="outros.socios-formulario.posicionamento">Seu posicionamento</TituloComAjuda></CardTitle></CardHeader>
         <CardContent className="space-y-5">
           {pos ? <div><div className="text-xl font-semibold text-primary">{pos.titulo}</div>{pos.frase && <p className="text-sm text-muted-foreground">{pos.frase}</p>}</div>
             : <p className="text-sm text-muted-foreground">Responda as perguntas de Motor e de caixa para ver seu posicionamento.</p>}
@@ -409,7 +412,7 @@ export function TradeOff({ r, eixos, nomeObjetivo }: { r: Respostas; eixos: Retu
         </CardContent>
       </Card>
       <Card>
-        <CardHeader className="pb-3"><CardTitle className="text-base">Você escolhe / você abre mão de</CardTitle></CardHeader>
+        <CardHeader className="pb-3"><CardTitle className="text-base"><TituloComAjuda id="outros.socios-formulario.escolhas">Você escolhe / você abre mão de</TituloComAjuda></CardTitle></CardHeader>
         <CardContent>
           <div className="divide-y text-sm">
             {escolhas(r).map(e => (
@@ -419,14 +422,14 @@ export function TradeOff({ r, eixos, nomeObjetivo }: { r: Respostas; eixos: Retu
         </CardContent>
       </Card>
       <Card>
-        <CardHeader className="pb-3"><CardTitle className="text-base">Tensões</CardTitle></CardHeader>
+        <CardHeader className="pb-3"><CardTitle className="text-base"><TituloComAjuda id="outros.socios-formulario.tensoes">Tensões</TituloComAjuda></CardTitle></CardHeader>
         <CardContent className="space-y-2">
           {!t.length && <p className="text-sm text-muted-foreground">Nenhuma tensão identificada nas suas respostas.</p>}
           {t.map(x => <div key={x} className="flex gap-2 rounded-md border border-warning/40 bg-warning/10 p-2 text-sm"><AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-warning" />{x}</div>)}
         </CardContent>
       </Card>
       <Card>
-        <CardHeader className="pb-3"><CardTitle className="text-base">Objetivos do BSC sugeridos</CardTitle></CardHeader>
+        <CardHeader className="pb-3"><CardTitle className="text-base"><TituloComAjuda id="outros.socios-formulario.objetivos-sugeridos">Objetivos do BSC sugeridos</TituloComAjuda></CardTitle></CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           {objetivosSugeridos(r).map(c => <Badge key={c} variant="outline">{c} · {nomeObjetivo(c)}</Badge>)}
         </CardContent>

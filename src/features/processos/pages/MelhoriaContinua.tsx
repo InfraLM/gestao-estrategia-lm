@@ -15,6 +15,7 @@ import { useProcessosDB } from "@/hooks/useProcessosDB";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import PessoaSelect from '@/components/estrutura/PessoaSelect';
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import NomeOrganizacional from '@/components/estrutura/NomeOrganizacional';
 
 const AREAS = [
@@ -72,6 +73,13 @@ interface RiscoProcesso {
   statusChangedAt?: string;
   statusHistory?: StatusEvent[];
 }
+
+const KPI_AJUDA: Record<string, string> = {
+  "Total de ações": "processos.melhoria-continua.kpi-total",
+  "Origem BPMO": "processos.melhoria-continua.kpi-bpmo",
+  "Origem OKRs": "processos.melhoria-continua.kpi-okrs",
+  "Concluídas": "processos.melhoria-continua.kpi-concluidas",
+};
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
@@ -486,7 +494,7 @@ export default function MelhoriaContinua() {
               ["Concluídas", acoes.filter(a => a.status === "Concluído").length, "text-emerald-700", null, () => { setOrigemFilter("Todas"); setKpiStatus("Concluído"); }, kpiStatus === "Concluído"],
             ] as [string, number, string, React.ReactNode, () => void, boolean][]).map(([l, v, c, ic, fn, on]) => (
               <Card key={l} role="button" tabIndex={0} onClick={fn} onKeyDown={(e) => e.key === "Enter" && fn()} className={`p-5 shadow-card cursor-pointer hover:shadow-elevated transition-shadow ${on ? "ring-2 ring-primary" : ""}`}>
-                <div className="text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">{ic}{l}</div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">{ic}{l}<Explicacao id={KPI_AJUDA[l]} /></div>
                 <div className={`mt-2 text-3xl font-semibold tabular-nums ${c}`}>{v}</div>
               </Card>
             ))}
@@ -495,7 +503,7 @@ export default function MelhoriaContinua() {
           {/* Import / Template */}
           <Card className="p-4 shadow-card flex flex-wrap items-center justify-between gap-3">
             <div className="text-sm">
-              <div className="font-medium">Importação em lote</div>
+              <div className="font-medium"><span className="inline-flex items-center gap-1.5">Importação em lote <Explicacao id="processos.melhoria-continua.importacao" /></span></div>
               <div className="text-muted-foreground text-xs">Baixe o template Excel, preencha e suba para criar várias ações de uma vez.</div>
             </div>
             <div className="flex items-center gap-2">
@@ -638,14 +646,14 @@ export default function MelhoriaContinua() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-[130px] freeze-col-1">Origem</TableHead>
+                      <TableHead className="w-[130px] freeze-col-1"><span className="inline-flex items-center gap-1">Origem<Explicacao id="processos.melhoria-continua.coluna-origem" /></span></TableHead>
                       <TableHead className="freeze-col-2 left-[130px] min-w-[240px]">O que fazer?</TableHead>
-                      <TableHead>Processo vinculado</TableHead>
+                      <TableHead><span className="inline-flex items-center gap-1">Processo vinculado<Explicacao id="processos.melhoria-continua.coluna-processo" /></span></TableHead>
                       <TableHead className="w-[150px]">Responsável</TableHead>
                       <TableHead className="w-[150px]">Prevista</TableHead>
                       <TableHead className="w-[150px]">Conclusão</TableHead>
-                      <TableHead className="w-[170px]">Status</TableHead>
-                      <TableHead className="w-[120px]">Δ Status</TableHead>
+                      <TableHead className="w-[170px]"><span className="inline-flex items-center gap-1">Status<Explicacao id="processos.melhoria-continua.coluna-status-acao" /></span></TableHead>
+                      <TableHead className="w-[120px]"><span className="inline-flex items-center gap-1">Δ Status<Explicacao id="processos.melhoria-continua.coluna-delta-acao" /></span></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -707,7 +715,7 @@ export default function MelhoriaContinua() {
         <TabsContent value="riscos" className="space-y-4 mt-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-lg font-semibold flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-amber-600" /> Riscos & Ações Mitigadoras por Processo</h3>
+              <h3 className="text-lg font-semibold flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-amber-600" /> Riscos & Ações Mitigadoras por Processo <Explicacao id="processos.melhoria-continua.riscos" /></h3>
               <p className="text-sm text-muted-foreground">Cada risco é vinculado a um processo da Matriz de Processos.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -770,7 +778,7 @@ export default function MelhoriaContinua() {
                   </div>
                   <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <label className="text-xs font-medium text-muted-foreground">Impacto (1-5)</label>
+                      <label className="text-xs font-medium text-muted-foreground inline-flex items-center gap-1">Impacto (1-5) <Explicacao id="processos.melhoria-continua.impacto" /></label>
                       <Select value={String(riscoDraft.impacto ?? 3)} onValueChange={v => setRiscoDraft(d => ({ ...d, impacto: Number(v) as Escala }))}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
@@ -779,7 +787,7 @@ export default function MelhoriaContinua() {
                       </Select>
                     </div>
                     <div>
-                      <label className="text-xs font-medium text-muted-foreground">Probabilidade (1-5)</label>
+                      <label className="text-xs font-medium text-muted-foreground inline-flex items-center gap-1">Probabilidade (1-5) <Explicacao id="processos.melhoria-continua.probabilidade" /></label>
                       <Select value={String(riscoDraft.probabilidade ?? 3)} onValueChange={v => setRiscoDraft(d => ({ ...d, probabilidade: Number(v) as Escala }))}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
@@ -801,7 +809,7 @@ export default function MelhoriaContinua() {
                     const c = classifRisco(riscoDraft.impacto as number, riscoDraft.probabilidade as number);
                     return (
                       <div className="rounded-md border p-2 text-xs flex items-center justify-between bg-muted/40">
-                        <span className="text-muted-foreground">Score: <strong className="tabular-nums">{c.score}</strong> ({riscoDraft.impacto ?? 0} × {riscoDraft.probabilidade ?? 0})</span>
+                        <span className="text-muted-foreground inline-flex items-center gap-1"><Explicacao id="processos.melhoria-continua.score" />Score: <strong className="tabular-nums">{c.score}</strong> ({riscoDraft.impacto ?? 0} × {riscoDraft.probabilidade ?? 0})</span>
                         <Badge variant="outline" className={cn("text-[11px]", c.color)}>{c.nivel}</Badge>
                       </div>
                     );
@@ -837,15 +845,15 @@ export default function MelhoriaContinua() {
                 <TableRow>
                   <TableHead className="min-w-[200px] freeze-col-1">Processo</TableHead>
                   <TableHead className="freeze-col-2 left-[200px] min-w-[240px]">Risco</TableHead>
-                  <TableHead className="w-[130px]">Natureza</TableHead>
-                  <TableHead className="w-[150px]">Tipo</TableHead>
-                  <TableHead className="w-[130px]">Classificação</TableHead>
+                  <TableHead className="w-[130px]"><span className="inline-flex items-center gap-1">Natureza<Explicacao id="processos.melhoria-continua.coluna-natureza" /></span></TableHead>
+                  <TableHead className="w-[150px]"><span className="inline-flex items-center gap-1">Tipo<Explicacao id="processos.melhoria-continua.coluna-tipo" /></span></TableHead>
+                  <TableHead className="w-[130px]"><span className="inline-flex items-center gap-1">Classificação<Explicacao id="processos.melhoria-continua.coluna-classificacao-risco" /></span></TableHead>
                   <TableHead>Ação Mitigadora</TableHead>
                   <TableHead className="w-[140px]">Responsável</TableHead>
                   <TableHead className="w-[150px]">Prevista</TableHead>
                   <TableHead className="w-[150px]">Conclusão</TableHead>
-                  <TableHead className="w-[160px]">Status</TableHead>
-                  <TableHead className="w-[110px]">Δ Status</TableHead>
+                  <TableHead className="w-[160px]"><span className="inline-flex items-center gap-1">Status<Explicacao id="processos.melhoria-continua.coluna-status-risco" /></span></TableHead>
+                  <TableHead className="w-[110px]"><span className="inline-flex items-center gap-1">Δ Status<Explicacao id="processos.melhoria-continua.coluna-delta-risco" /></span></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

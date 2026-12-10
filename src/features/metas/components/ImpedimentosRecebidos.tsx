@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { FormField } from '@/components/FormField';
 import { exclusiveAction } from '@/lib/exclusiveAction';
 import { supabase } from '@/integrations/supabase/client';
@@ -63,7 +64,7 @@ export default function ImpedimentosRecebidos({ itens, cadeira, ciclo, editar, g
   const recebidos=itens.filter(r=>devidoImpedimento(r,cadeira,ciclo));
   const outros=itens.filter(r=>!recebidos.some(x=>x.id===r.id));
   return <section id="bloco-impedimentos" className="space-y-2">
-    {!semTitulo && <h2 className="font-semibold">Impedimentos recebidos e sinalizados</h2>}
+    {!semTitulo && <h2 className="font-semibold"><TituloComAjuda id="metas.semanal.impedimentos-recebidos">Impedimentos recebidos e sinalizados</TituloComAjuda></h2>}
     {!itens.length && <p className="text-sm text-muted-foreground">Nenhum impedimento atribuído.</p>}
     {recebidos.map(r=><Linha key={`${r.id}-${r.resposta_ciclo?.plano ?? ''}-${r.resposta_status}`} item={r} cadeira={cadeira} ciclo={ciclo} editar={editar} governanca={governanca} onReload={onReload}/>)}
     {outros.length>0 && <details open={outros.some(r=>r.cadeira_id===cadeira && !['resolvido','nao_procede'].includes(r.resposta_status))}><summary className="cursor-pointer text-sm">Sinalizados / encerrados ({outros.length})</summary>{outros.map(r=><Linha key={`${r.id}-${r.resposta_status}`} item={r} cadeira={cadeira} ciclo={ciclo} editar={editar} governanca={governanca} onReload={onReload}/>)}</details>}

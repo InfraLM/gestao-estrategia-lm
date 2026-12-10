@@ -11,6 +11,7 @@ import { OKRS as OKRS_DEF } from "@/data/okrs";
 import { useConteudo } from "@/hooks/useConteudo";
 import { EditarConteudo } from "@/components/EditarConteudo";
 import { useProjetosDB } from "@/hooks/useProjetosDB";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 const STORAGE_KEY = "okrs-vinculos-v1";
 
@@ -72,6 +73,7 @@ export default function OkrsSemestrais() {
           <div className="flex items-center gap-2">
             <Target className="h-5 w-5 text-primary" />
             <CardTitle>OKRs Semestrais · Vínculo com Portfólio</CardTitle>
+            <Explicacao id="estrategia.okrs-semestrais.visao-geral" />
           </div>
           <p className="text-sm text-muted-foreground mt-1">
             Cada Key Result pode ser vinculado a projetos do portfólio estratégico e a iniciativas do backlog, deixando explícito quem impacta diretamente cada resultado-chave.
@@ -99,6 +101,7 @@ export default function OkrsSemestrais() {
                         <Badge className="bg-primary/10 text-primary border border-primary/30">
                           {stats[okr.id]?.projetos ?? 0} projetos · {stats[okr.id]?.iniciativas ?? 0} iniciativas
                         </Badge>
+                        <Explicacao id="estrategia.okrs-semestrais.vinculos" />
                       </div>
                       <p className="text-sm text-muted-foreground mt-1">{okr.objetivo}</p>
                     </CardHeader>
@@ -107,7 +110,7 @@ export default function OkrsSemestrais() {
                         const vinc = mapa[kr.id] || [];
                         return (
                           <div key={kr.id} className="p-3 rounded-lg bg-muted/30 border border-border">
-                            <div className="text-sm font-medium mb-2">{kr.titulo}</div>
+                            <div className="text-sm font-medium mb-2 flex items-start gap-1.5"><span>{kr.titulo}</span><Explicacao id="estrategia.okrs-semestrais.kr" className="mt-0.5" /></div>
 
                             <div className="flex flex-wrap items-center gap-2">
                               {vinc.map(v => (

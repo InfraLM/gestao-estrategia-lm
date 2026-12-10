@@ -14,6 +14,7 @@ import { objetivosBSC, okrs } from "@/data/mockData";
 import PessoaSelect from '@/components/estrutura/PessoaSelect';
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 
 type FaroLight = "verde" | "amarelo" | "vermelho";
 
@@ -159,6 +160,7 @@ export default function Submissao() {
               <h3 className="font-semibold flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-primary" />
                 Submissão com Análise por IA
+                <Explicacao id="pmo.submissao.analise-ia" />
               </h3>
               <p className="text-xs text-muted-foreground mt-1">
                 Faça upload de PDF, apresentação, planilha, gravação ou texto. A IA preenche os campos automaticamente, projeta ICE Score, vínculo estratégico e OKR, e sinaliza divergências.
@@ -213,6 +215,7 @@ export default function Submissao() {
             <div className="mt-3 p-3 rounded-md bg-destructive/5 border border-destructive/30">
               <div className="flex items-center gap-2 mb-2 text-xs font-semibold text-destructive">
                 <AlertTriangle className="h-3.5 w-3.5" /> Conselho IA · {divergencias.filter(d => !d.resolucao).length} divergência(s) aguardando o PMO
+                <Explicacao id="pmo.submissao.divergencias" />
               </div>
               <div className="space-y-2">
                 {divergencias.map((d, i) => (
@@ -268,7 +271,7 @@ export default function Submissao() {
               <PessoaSelect label="Gerente do Projeto" value={gerentePessoa} texto={gerente} onChange={p => { setGerentePessoa(p?.id ?? null); setGerente(p?.nome ?? ''); }} />
             </div>
             <div className="md:col-span-2">
-              <Label>Categoria Estratégica</Label>
+              <div className="flex items-center gap-1.5"><Label>Categoria Estratégica</Label><Explicacao id="pmo.submissao.categoria" /></div>
               <Select value={categoria} onValueChange={setCategoria}><SelectTrigger className="mt-1"><SelectValue placeholder="Selecionar categoria..." /></SelectTrigger>
                 <SelectContent>
                   {["Eficiência Operacional","Expansão Comercial","Experiência e Retenção do Aluno","IA e Automação","Inovação","Marca e Diferenciação Competitiva","Sustentação e Escala"].map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
@@ -282,7 +285,7 @@ export default function Submissao() {
           <h3 className="font-semibold mb-4">Classificação Estratégica</h3>
           <div className="space-y-4">
             <div>
-              <Label>Classificação do Projeto</Label>
+              <div className="flex items-center gap-1.5"><Label>Classificação do Projeto</Label><Explicacao id="pmo.submissao.classificacao" /></div>
               <RadioGroup defaultValue="Melhoria Contínua" className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-2">
                 {["Institucional","Melhoria Contínua","Melhoria Contínua com EPP","Novo Produto"].map(v => (
                   <label key={v} className="flex items-center gap-2 px-3 py-2 rounded-md border border-border cursor-pointer hover:bg-surface-muted text-sm">
@@ -293,7 +296,7 @@ export default function Submissao() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <Label>Wave Sugerida</Label>
+                <div className="flex items-center gap-1.5"><Label>Wave Sugerida</Label><Explicacao id="pmo.submissao.wave" /></div>
                 <Select><SelectTrigger className="mt-1"><SelectValue placeholder="Wave..." /></SelectTrigger>
                   <SelectContent>{["Wave 1","Wave 2","Wave 3"].map(w => <SelectItem key={w} value={w}>{w}</SelectItem>)}</SelectContent>
                 </Select>
@@ -322,7 +325,7 @@ export default function Submissao() {
               <Input type="number" value={budget} onChange={e => setBudget(e.target.value)} placeholder="0,00" className="mt-1" />
             </div>
             <div className="flex items-center justify-between gap-4 pt-6">
-              <Label className="m-0">Possui Business Case?</Label>
+              <div className="flex items-center gap-1.5"><Label className="m-0">Possui Business Case?</Label><Explicacao id="pmo.submissao.business-case" /></div>
               <Switch checked={hasBC} onCheckedChange={setHasBC} />
             </div>
             <div className="md:col-span-2">
@@ -334,7 +337,7 @@ export default function Submissao() {
             </div>
             <div className="md:col-span-2 pt-2">
               <div className="flex items-center justify-between mb-3">
-                <Label className="m-0">ICE Score</Label>
+                <div className="flex items-center gap-1.5"><Label className="m-0">ICE Score</Label><Explicacao id="pmo.submissao.ice" /></div>
                 <span className="text-2xl font-semibold tabular-nums text-primary">{ice}</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -354,7 +357,7 @@ export default function Submissao() {
         </Card>
 
         <Card className="p-6 shadow-card">
-          <h3 className="font-semibold mb-4">Vínculo Estratégico</h3>
+          <h3 className="font-semibold mb-4"><TituloComAjuda id="pmo.submissao.vinculo-estrategico">Vínculo Estratégico</TituloComAjuda></h3>
           <div className="space-y-4">
             <div>
               <Label>Objetivos Estratégicos (BSC)</Label>
@@ -441,7 +444,7 @@ export default function Submissao() {
               <Card className="p-5 shadow-card">
                 <div className="flex items-center gap-2 mb-3">
                   <Sparkles className="h-4 w-4 text-primary" />
-                  <h4 className="font-semibold text-sm">Vínculo Estratégico Sugerido</h4>
+                  <h4 className="font-semibold text-sm"><TituloComAjuda id="pmo.submissao.vinculo-sugerido">Vínculo Estratégico Sugerido</TituloComAjuda></h4>
                 </div>
                 <div className="flex flex-wrap gap-2 mb-3">
                   <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-primary/10 text-primary border border-primary/30">F.01 — Maximizar LTV e NRR</span>
@@ -452,7 +455,7 @@ export default function Submissao() {
               </Card>
 
               <Card className="p-5 shadow-card">
-                <h4 className="font-semibold text-sm mb-3">Análise de Coerência</h4>
+                <h4 className="font-semibold text-sm mb-3"><TituloComAjuda id="pmo.submissao.coerencia">Análise de Coerência</TituloComAjuda></h4>
                 <ul className="space-y-2.5">
                   {dimensoes.map(d => (
                     <li key={d.label} className="flex items-start gap-3 text-sm">
@@ -465,7 +468,7 @@ export default function Submissao() {
               </Card>
 
               <Card className="p-5 shadow-card">
-                <h4 className="font-semibold text-sm mb-3">Questionamentos para Clareza Mínima</h4>
+                <h4 className="font-semibold text-sm mb-3"><TituloComAjuda id="pmo.submissao.questionamentos">Questionamentos para Clareza Mínima</TituloComAjuda></h4>
                 <div className="space-y-3">
                   {perguntas.map((p, i) => (
                     <div key={i}>

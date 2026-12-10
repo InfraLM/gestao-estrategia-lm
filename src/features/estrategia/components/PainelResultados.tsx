@@ -13,6 +13,7 @@ import { useRegrasFarol } from "@/features/metas/hooks/useRegrasFarol";
 import { fmtPct, pctDoIndicador } from "@/features/metas/lib/regrasFarol";
 import type { Celula } from "@/features/metas/lib/matrizApontamentos";
 import { cn } from "@/lib/utils";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import { ArvoreVisual, CestaBlocos } from "@/features/estrategia/components/PainelArvoreVisual";
 import rev02 from "@/data/bscRev02.json";
 import {
@@ -81,7 +82,7 @@ export default function PainelResultados() {
       <Card className="p-4 space-y-3">
         <div className="flex flex-wrap items-start gap-2">
           <div className="min-w-0">
-            <h2 className="font-semibold">Painel de resultados · 2º semestre de 2026</h2>
+            <h2 className="font-semibold inline-flex items-center gap-1.5">Painel de resultados · 2º semestre de 2026 <Explicacao id="estrategia.painel.visao-geral" /></h2>
             <p className="text-xs text-muted-foreground">
               Árvore de KPIs: NSM, OKRs com os KRs e a cesta de metas de cada cadeira. Mesmo cálculo da Matriz de apontamentos
               (lançamento do mês; sem lançamento, o último checkout enviado).{ultimoComDado ? ` Último mês com número: ${mesCurto(ultimoComDado)}.` : ""}
@@ -89,7 +90,8 @@ export default function PainelResultados() {
           </div>
           <Badge variant="outline" className="ml-auto shrink-0">Prévia: só a Governança vê</Badge>
         </div>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+          <Explicacao id="estrategia.painel.resumo-situacoes" />
           {blocos.map((bl) => {
             const r = resumir(linhas.filter((l) => l.bloco === bl));
             return (
@@ -108,14 +110,14 @@ export default function PainelResultados() {
 
       <section className="space-y-3 pt-4">
         <div>
-          <h3 className="font-semibold">Cesta de metas por cadeira</h3>
+          <h3 className="font-semibold inline-flex items-center gap-1.5">Cesta de metas por cadeira <Explicacao id="estrategia.painel.cesta" /></h3>
           <p className="text-xs text-muted-foreground">Um traço por item, na cor da situação. Clique na cadeira para ver o mês a mês.</p>
         </div>
         <CestaBlocos cadeiras={cadeirasCesta.map((c) => ({ id: c.id, nome: c.nome, diretor: c.diretor_nome, linhas: linhas.filter((l) => l.bloco === "cesta" && l.i.cadeira_id === c.id) }))} />
       </section>
 
       <section className="space-y-4 pt-4">
-        <h3 className="font-semibold">Mês a mês</h3>
+        <h3 className="font-semibold inline-flex items-center gap-1.5">Mês a mês <Explicacao id="estrategia.painel.mes-a-mes" /></h3>
         <Grupo titulo="North Star Metric (NSM)" linhas={linhas.filter((l) => l.bloco === "nsm")} dono={dono} />
         {okrs.map((o) => <Grupo key={o.id} titulo={o.nome} linhas={linhas.filter((l) => l.bloco === "okr" && l.i.okr_id === o.id)} dono={dono} />)}
         {okrSemGrupo.length > 0 && <Grupo titulo="KRs sem OKR" linhas={okrSemGrupo} dono={dono} />}
@@ -167,9 +169,9 @@ function Grupo({ id, titulo, linhas, dono, comPeso }: { id?: string; titulo: str
           <thead className="bg-muted/50 text-muted-foreground"><tr>
             <th className="text-left p-2 min-w-[260px]">Indicador e dono</th>
             {MESES_PAINEL.map((m) => <th key={m} className="p-2 text-center min-w-[72px]">{mesCurto(m)}</th>)}
-            <th className="text-left p-2 min-w-[150px]">Apurado</th>
+            <th className="text-left p-2 min-w-[150px]"><span className="inline-flex items-center gap-1">Apurado <Explicacao id="estrategia.painel.apurado" /></span></th>
             <th className="text-left p-2 min-w-[120px]">Meta do semestre</th>
-            <th className="text-left p-2 min-w-[120px]">Situação</th>
+            <th className="text-left p-2 min-w-[120px]"><span className="inline-flex items-center gap-1">Situação <Explicacao id="estrategia.painel.situacao" /></span></th>
           </tr></thead>
           <tbody>{linhas.map((l) => (
             <tr key={l.i.id} id={`pr-linha-${l.i.id}-t`} className="border-t align-top">

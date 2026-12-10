@@ -12,6 +12,7 @@ import { projetos } from "@/data/mockData";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { SaudeBadge } from "@/components/badges";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import PessoaSelect from '@/components/estrutura/PessoaSelect';
 
 interface KPI { indicador: string; atual: string; meta: string }
@@ -111,7 +112,7 @@ export default function MelhoriaDetalhe() {
               <Sparkles className="h-5 w-5 text-primary" />{projeto.nome}
             </h2>
             <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
-              <span>Diretor: {projeto.diretor}</span> · <SaudeBadge saude={projeto.saude} />
+              <span>Diretor: {projeto.diretor}</span> · <SaudeBadge saude={projeto.saude} /><Explicacao id="processos.melhoria-detalhe.saude" />
             </div>
           </div>
         </div>
@@ -123,7 +124,7 @@ export default function MelhoriaDetalhe() {
       {amplitudeYes && (
         <Card className="p-4 border-purple-300 bg-purple-50">
           <div className="text-sm text-purple-900">
-            <strong>Classificação automática:</strong> esta melhoria tem impacto em processos corporativos.
+            <span className="inline-flex align-middle mr-1"><Explicacao id="processos.melhoria-detalhe.classificacao-automatica" /></span><strong>Classificação automática:</strong> esta melhoria tem impacto em processos corporativos.
             Deve seguir o caminho <strong>Melhoria com Impacto em Processos (EPP)</strong> com suporte do Escritório de Processos.
           </div>
         </Card>
@@ -147,13 +148,13 @@ export default function MelhoriaDetalhe() {
 
       {/* 3. Classificação */}
       <Card className="p-6 shadow-card space-y-4">
-        <h3 className="font-semibold">3. Classificação de Melhoria</h3>
+        <h3 className="font-semibold inline-flex items-center gap-1.5">3. Classificação de Melhoria <Explicacao id="processos.melhoria-detalhe.classificacao" /></h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div><Label>Processo ou atividade impactada</Label><Input value={bc.processo_impactado} onChange={e => setBc({ ...bc, processo_impactado: e.target.value })} /></div>
           <div><Label>Áreas envolvidas</Label><Input value={bc.areas_envolvidas} onChange={e => setBc({ ...bc, areas_envolvidas: e.target.value })} /></div>
         </div>
         <div className="space-y-2 pt-2">
-          <Label className="text-sm">Tabela de Amplitude</Label>
+          <Label className="text-sm inline-flex items-center gap-1.5">Tabela de Amplitude <Explicacao id="processos.melhoria-detalhe.amplitude" /></Label>
           {[
             ["amplitude_outra_area", "Envolve outra área, altera entregas ou SLA entre departamentos?"],
             ["amplitude_processo_corporativo", "A melhoria altera processo corporativo mapeado?"],
@@ -170,14 +171,14 @@ export default function MelhoriaDetalhe() {
 
       {/* 4. Hipótese */}
       <Card className="p-6 shadow-card space-y-4">
-        <h3 className="font-semibold">4. Hipótese de Melhoria</h3>
+        <h3 className="font-semibold inline-flex items-center gap-1.5">4. Hipótese de Melhoria <Explicacao id="processos.melhoria-detalhe.hipotese" /></h3>
         <div><Label>Descrição da ação proposta</Label><Textarea rows={3} value={bc.hipotese_acao} onChange={e => setBc({ ...bc, hipotese_acao: e.target.value })} /></div>
         <div><Label>Resultado esperado</Label><Textarea rows={2} value={bc.hipotese_resultado} onChange={e => setBc({ ...bc, hipotese_resultado: e.target.value })} /></div>
       </Card>
 
       {/* 5. Impacto */}
       <Card className="p-6 shadow-card space-y-4">
-        <h3 className="font-semibold">5. Impacto Esperado</h3>
+        <h3 className="font-semibold inline-flex items-center gap-1.5">5. Impacto Esperado <Explicacao id="processos.melhoria-detalhe.impacto" /></h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div><Label>Tempo operacional (horas liberadas / redução)</Label><Textarea rows={2} value={bc.impacto_tempo} onChange={e => setBc({ ...bc, impacto_tempo: e.target.value })} /></div>
           <div><Label>Qualidade (redução de erros/retrabalho)</Label><Textarea rows={2} value={bc.impacto_qualidade} onChange={e => setBc({ ...bc, impacto_qualidade: e.target.value })} /></div>
@@ -189,7 +190,7 @@ export default function MelhoriaDetalhe() {
       {/* 6. KPIs */}
       <Card className="p-6 shadow-card space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold">6. Indicadores Impactados (KPI)</h3>
+          <h3 className="font-semibold inline-flex items-center gap-1.5">6. Indicadores Impactados (KPI) <Explicacao id="processos.melhoria-detalhe.kpis" /></h3>
           <Button size="sm" variant="outline" onClick={addKpi} className="gap-1.5"><Plus className="h-3.5 w-3.5" />Adicionar KPI</Button>
         </div>
         {bc.kpis.length === 0 && <p className="text-sm text-muted-foreground">Nenhum KPI cadastrado.</p>}
@@ -215,7 +216,7 @@ export default function MelhoriaDetalhe() {
 
       {/* 8. Critério de Sucesso */}
       <Card className="p-6 shadow-card space-y-4">
-        <h3 className="font-semibold">8. Critério de Sucesso</h3>
+        <h3 className="font-semibold inline-flex items-center gap-1.5">8. Critério de Sucesso <Explicacao id="processos.melhoria-detalhe.criterio-sucesso" /></h3>
         <Textarea rows={3} value={bc.criterio_sucesso} onChange={e => setBc({ ...bc, criterio_sucesso: e.target.value })}
           placeholder="Condições para considerar a melhoria bem-sucedida" />
       </Card>

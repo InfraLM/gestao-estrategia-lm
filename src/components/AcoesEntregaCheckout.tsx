@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { Check, ChevronsUpDown, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -123,7 +124,7 @@ export default function AcoesEntregaCheckout({ cadeira, ciclo, podeEditar, indic
 
   return <div className={cn("space-y-3", !visualNovo && "rounded border p-3")} aria-label="Ações e entregas">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div>{!visualNovo && <h3 className="font-medium">Ações e entregas por projeto ou iniciativa</h3>}
+      <div>{!visualNovo && <h3 className="font-medium"><TituloComAjuda id="metas.semanal.projetos">Ações e entregas por projeto ou iniciativa</TituloComAjuda></h3>}
         <p className="text-xs text-muted-foreground">{visualNovo ? "Opcional. Aparecem os projetos em que sua cadeira é a principal ou apoia, e as iniciativas dela. Cada ação é salva separadamente; as em andamento voltam no próximo ciclo até serem concluídas ou canceladas." : "Opcional. Cada ação é salva separadamente e não altera a completude. Itens em andamento voltam no próximo ciclo até serem concluídos ou cancelados."}</p></div>
       {podeVerTodos && <div className="flex items-center gap-2"><Checkbox id="acoes-ver-todos" checked={verTodos} onCheckedChange={(v) => setVerTodos(!!v)} /><Label htmlFor="acoes-ver-todos" className="text-xs">Ver projetos e iniciativas de todas as cadeiras</Label></div>}
     </div>
@@ -207,7 +208,7 @@ export function FonteSelect({ labelId, valor, rotulo, grupos, disabled, onChange
 }
 
 /** Lista somente leitura (dashboard por diretor e ficha do projeto). */
-export function AcoesEntregaLista({ filtro, cadeiras, titulo }: { filtro: { projeto_id?: string; cadeira_id?: string }; cadeiras?: { id: string; nome: string }[]; titulo: string }) {
+export function AcoesEntregaLista({ filtro, cadeiras, titulo, ajuda }: { filtro: { projeto_id?: string; cadeira_id?: string }; cadeiras?: { id: string; nome: string }[]; titulo: string; ajuda?: string }) {
   const { diretorio } = useBaseOrganizacional();
   const [itens, setItens] = useState<any[] | null>(null);
   useEffect(() => {
@@ -220,7 +221,7 @@ export function AcoesEntregaLista({ filtro, cadeiras, titulo }: { filtro: { proj
   const porCad = new Map<string, any[]>();
   for (const i of itens ?? []) porCad.set(i.cadeira_id, [...(porCad.get(i.cadeira_id) ?? []), i]);
   return <section className="space-y-2 rounded border p-4" aria-label={titulo}>
-    <h2 className="font-semibold">{titulo}</h2>
+    <h2 className="font-semibold">{ajuda ? <TituloComAjuda id={ajuda}>{titulo}</TituloComAjuda> : titulo}</h2>
     {itens === null && <p className="text-sm text-muted-foreground">Carregando…</p>}
     {itens?.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma ação registrada.</p>}
     {[...porCad.entries()].map(([cad, lista]) => <div key={cad} className="space-y-1">

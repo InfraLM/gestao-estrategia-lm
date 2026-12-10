@@ -11,6 +11,7 @@ import { FileText, Paperclip, Save, Download } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useProjetosGestao } from '@/hooks/useProjetosGestao';
+import { Explicacao } from '@/components/ajuda/Explicacao';
 
 const db = supabase as any;
 const MES: Record<string, string> = { "01": "Jan", "02": "Fev", "03": "Mar", "04": "Abr", "05": "Mai", "06": "Jun", "07": "Jul", "08": "Ago", "09": "Set", "10": "Out", "11": "Nov", "12": "Dez" };
@@ -179,7 +180,7 @@ export function StatusReportTab({ lista }: { lista: StatusProjeto[] }) {
     <div className="space-y-5">
       <Card className="p-5 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 className="font-semibold flex items-center gap-2"><FileText className="h-4 w-4 text-primary" /> Último status report · {compLabel(ult.competencia)}</h3>
+          <h3 className="font-semibold flex items-center gap-2"><FileText className="h-4 w-4 text-primary" /> Último status report · {compLabel(ult.competencia)} <Explicacao id="pmo.projeto.status-report-ultimo" /></h3>
           <span className="text-xs text-muted-foreground">Enviado por {ult.enviado_por_nome ?? "—"}</span>
         </div>
         <div className="grid sm:grid-cols-3 gap-3 text-sm">
@@ -194,7 +195,7 @@ export function StatusReportTab({ lista }: { lista: StatusProjeto[] }) {
         </div>
       </Card>
       <Card className="p-5 shadow-card">
-        <h3 className="font-semibold mb-3">Histórico mensal</h3>
+        <h3 className="font-semibold mb-3 inline-flex items-center gap-1.5">Histórico mensal<Explicacao id="pmo.projeto.status-report-historico" /></h3>
         <div className="divide-y">
           {lista.map((r) => (
             <div key={r.id} className="py-2 flex flex-wrap items-center gap-3 text-sm">

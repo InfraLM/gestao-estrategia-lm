@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { CircleDot, AlertCircle, ShieldAlert, Download, LineChart, Clock, CheckCircle2, Map as MapIcon, Rocket, Timer, CalendarClock, Loader2, PieChart as PieIcon, BarChart3 } from "lucide-react";
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { toast } from "sonner";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   exportStatusReportPdf,
@@ -398,7 +399,7 @@ export default function StatusReportProcessos() {
             <LineChart className="h-6 w-6 text-primary" /> Status Report de Processos
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
-            Período: <span className="font-medium text-foreground">{periodo} · {janela.label}</span>
+            Período: <span className="font-medium text-foreground">{periodo} · {janela.label}</span><Explicacao id="processos.status-report-processos.periodo" />
             <span className="text-muted-foreground/80"> ({fmtBRFull(janela.start)} a {fmtBRFull(janela.end)})</span>
             <span className="mx-2">·</span>
             Gerado em <span className="font-medium text-foreground">{new Date().toLocaleDateString("pt-BR")}</span>
@@ -438,15 +439,15 @@ export default function StatusReportProcessos() {
       {/* Semáforo */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="border-l-4 border-l-emerald-500"><CardContent className="p-5 flex items-center justify-between">
-          <div><div className="flex items-center gap-2 text-emerald-700"><CircleDot className="h-4 w-4" /><span className="font-semibold">On-Track</span></div><p className="text-xs text-muted-foreground mt-1">Mapeamento sem desvios</p></div>
+          <div><div className="flex items-center gap-2 text-emerald-700"><CircleDot className="h-4 w-4" /><span className="font-semibold">On-Track</span><Explicacao id="processos.status-report-processos.farol-on-track" /></div><p className="text-xs text-muted-foreground mt-1">Mapeamento sem desvios</p></div>
           <div className="text-3xl font-semibold tabular-nums text-emerald-700">{counts.verde}</div>
         </CardContent></Card>
         <Card className="border-l-4 border-l-amber-500"><CardContent className="p-5 flex items-center justify-between">
-          <div><div className="flex items-center gap-2 text-amber-700"><AlertCircle className="h-4 w-4" /><span className="font-semibold">Alerta</span></div><p className="text-xs text-muted-foreground mt-1">Riscos altos ou maturidade baixa</p></div>
+          <div><div className="flex items-center gap-2 text-amber-700"><AlertCircle className="h-4 w-4" /><span className="font-semibold">Alerta</span><Explicacao id="processos.status-report-processos.farol-alerta" /></div><p className="text-xs text-muted-foreground mt-1">Riscos altos ou maturidade baixa</p></div>
           <div className="text-3xl font-semibold tabular-nums text-amber-700">{counts.amarelo}</div>
         </CardContent></Card>
         <Card className="border-l-4 border-l-red-500"><CardContent className="p-5 flex items-center justify-between">
-          <div><div className="flex items-center gap-2 text-red-700"><ShieldAlert className="h-4 w-4" /><span className="font-semibold">Off-Track</span></div><p className="text-xs text-muted-foreground mt-1">Paralisados ou riscos extremos</p></div>
+          <div><div className="flex items-center gap-2 text-red-700"><ShieldAlert className="h-4 w-4" /><span className="font-semibold">Off-Track</span><Explicacao id="processos.status-report-processos.farol-off-track" /></div><p className="text-xs text-muted-foreground mt-1">Paralisados ou riscos extremos</p></div>
           <div className="text-3xl font-semibold tabular-nums text-red-700">{counts.vermelho}</div>
         </CardContent></Card>
       </div>
@@ -527,7 +528,7 @@ export default function StatusReportProcessos() {
       <Card className="border-red-200">
         <CardHeader className="py-3">
           <CardTitle className="text-base flex items-center gap-2 text-red-700">
-            <ShieldAlert className="h-4 w-4" /> Riscos Críticos
+            <ShieldAlert className="h-4 w-4" /> Riscos Críticos <Explicacao id="processos.status-report-processos.riscos-criticos" />
             <Badge variant="outline" className="ml-2 text-xs">{riscosCriticos.length}</Badge>
           </CardTitle>
         </CardHeader>
@@ -542,7 +543,7 @@ export default function StatusReportProcessos() {
                   <TableHead className="min-w-[260px]">Risco</TableHead>
                   <TableHead className="w-[80px]">Imp.</TableHead>
                   <TableHead className="w-[80px]">Ocorr.</TableHead>
-                  <TableHead className="w-[80px]">Score</TableHead>
+                  <TableHead className="w-[80px]"><span className="inline-flex items-center gap-1">Score<Explicacao id="processos.status-report-processos.coluna-score" /></span></TableHead>
                   <TableHead className="w-[160px]">Responsável</TableHead>
                 </TableRow>
               </TableHeader>
@@ -567,7 +568,7 @@ export default function StatusReportProcessos() {
       <Card className="border-amber-200">
         <CardHeader className="py-3">
           <CardTitle className="text-base flex items-center gap-2 text-amber-700">
-            <Clock className="h-4 w-4" /> Atividades em Atraso <span className="text-[11px] font-normal text-muted-foreground">· prazos no período</span>
+            <Clock className="h-4 w-4" /> Atividades em Atraso <span className="text-[11px] font-normal text-muted-foreground">· prazos no período</span><Explicacao id="processos.status-report-processos.atrasos" />
             <Badge variant="outline" className="ml-2 text-xs">{atividadesAtraso.length}</Badge>
           </CardTitle>
         </CardHeader>
@@ -582,7 +583,7 @@ export default function StatusReportProcessos() {
                   <TableHead className="min-w-[280px]">Atividade / Ação</TableHead>
                   <TableHead className="w-[140px]">Responsável</TableHead>
                   <TableHead className="w-[120px]">Prazo</TableHead>
-                  <TableHead className="w-[100px]">Atraso</TableHead>
+                  <TableHead className="w-[100px]"><span className="inline-flex items-center gap-1">Atraso<Explicacao id="processos.status-report-processos.coluna-atraso" /></span></TableHead>
                   <TableHead className="w-[120px]">Origem</TableHead>
                 </TableRow>
               </TableHeader>
@@ -607,7 +608,7 @@ export default function StatusReportProcessos() {
       <Card className="border-cyan-200">
         <CardHeader className="py-3">
           <CardTitle className="text-base flex items-center gap-2 text-cyan-700">
-            <CheckCircle2 className="h-4 w-4" /> Processos Aguardando Validação
+            <CheckCircle2 className="h-4 w-4" /> Processos Aguardando Validação <Explicacao id="processos.status-report-processos.aguardando-validacao" />
             <Badge variant="outline" className="ml-2 text-xs">{aguardandoValidacao.length}</Badge>
           </CardTitle>
         </CardHeader>
@@ -643,7 +644,7 @@ export default function StatusReportProcessos() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>
           <CardHeader className="py-3">
-            <CardTitle className="text-base flex items-center gap-2"><MapIcon className="h-4 w-4 text-primary" /> Mapeamento mês a mês</CardTitle>
+            <CardTitle className="text-base flex items-center gap-2"><MapIcon className="h-4 w-4 text-primary" /> Mapeamento mês a mês<Explicacao id="processos.status-report-processos.mapeamento-mes" /></CardTitle>
             <p className="text-xs text-muted-foreground">Atividades de mapeamento concluídas por mês (últimos 6 meses).</p>
           </CardHeader>
           <CardContent>
@@ -653,7 +654,7 @@ export default function StatusReportProcessos() {
 
         <Card>
           <CardHeader className="py-3">
-            <CardTitle className="text-base flex items-center gap-2"><Rocket className="h-4 w-4 text-emerald-600" /> Implantação de Melhorias mês a mês</CardTitle>
+            <CardTitle className="text-base flex items-center gap-2"><Rocket className="h-4 w-4 text-emerald-600" /> Implantação de Melhorias mês a mês<Explicacao id="processos.status-report-processos.melhorias-mes" /></CardTitle>
             <p className="text-xs text-muted-foreground">Ações do plano de melhoria concluídas por mês (últimos 6 meses).</p>
           </CardHeader>
           <CardContent>
@@ -739,7 +740,7 @@ function IndicadoresGraficos({ counts, linhas, riscosCriticos, atividadesAtraso 
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <Card>
         <CardHeader className="py-3">
-          <CardTitle className="text-base flex items-center gap-2"><PieIcon className="h-4 w-4 text-primary" /> Distribuição de Farol</CardTitle>
+          <CardTitle className="text-base flex items-center gap-2"><PieIcon className="h-4 w-4 text-primary" /> Distribuição de Farol<Explicacao id="processos.status-report-processos.grafico-farol" /></CardTitle>
           <p className="text-xs text-muted-foreground">Semáforo dos processos filtrados ({total} total).</p>
         </CardHeader>
         <CardContent className="h-56">
@@ -761,7 +762,7 @@ function IndicadoresGraficos({ counts, linhas, riscosCriticos, atividadesAtraso 
 
       <Card>
         <CardHeader className="py-3">
-          <CardTitle className="text-base flex items-center gap-2"><BarChart3 className="h-4 w-4 text-primary" /> Processos por Status</CardTitle>
+          <CardTitle className="text-base flex items-center gap-2"><BarChart3 className="h-4 w-4 text-primary" /> Processos por Status<Explicacao id="processos.status-report-processos.grafico-status" /></CardTitle>
           <p className="text-xs text-muted-foreground">Distribuição por etapa do ciclo.</p>
         </CardHeader>
         <CardContent className="h-56">
@@ -783,7 +784,7 @@ function IndicadoresGraficos({ counts, linhas, riscosCriticos, atividadesAtraso 
 
       <Card>
         <CardHeader className="py-3">
-          <CardTitle className="text-base flex items-center gap-2"><BarChart3 className="h-4 w-4 text-indigo-600" /> Processos por Diretor</CardTitle>
+          <CardTitle className="text-base flex items-center gap-2"><BarChart3 className="h-4 w-4 text-indigo-600" /> Processos por Diretor<Explicacao id="processos.status-report-processos.grafico-diretor" /></CardTitle>
           <p className="text-xs text-muted-foreground">Top 8 diretores por volume.</p>
         </CardHeader>
         <CardContent className="h-56">
@@ -806,7 +807,7 @@ function IndicadoresGraficos({ counts, linhas, riscosCriticos, atividadesAtraso 
       {(riscosCriticos.length > 0 || atrasoPorOrigem.length > 0) && (
         <Card className="lg:col-span-3">
           <CardHeader className="py-3">
-            <CardTitle className="text-base flex items-center gap-2"><ShieldAlert className="h-4 w-4 text-rose-600" /> Riscos & Atrasos</CardTitle>
+            <CardTitle className="text-base flex items-center gap-2"><ShieldAlert className="h-4 w-4 text-rose-600" /> Riscos & Atrasos<Explicacao id="processos.status-report-processos.grafico-riscos-atrasos" /></CardTitle>
             <p className="text-xs text-muted-foreground">Riscos críticos por score e atrasos por origem.</p>
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -889,7 +890,7 @@ function MelhoriaIndicadores({ acoes, riscos }: { acoes: any[]; riscos: any[] })
     <Card className="border-indigo-200">
       <CardHeader className="py-3">
         <CardTitle className="text-base flex items-center gap-2 text-indigo-700">
-          <CalendarClock className="h-4 w-4" /> Status & Descolamento de Datas
+          <CalendarClock className="h-4 w-4" /> Status & Descolamento de Datas <Explicacao id="processos.status-report-processos.descolamento" />
         </CardTitle>
         <p className="text-xs text-muted-foreground">
           Consolidado de Melhoria Contínua, Plano de Ação e Matriz de Riscos: tempo no status atual e descolamento entre data prevista e conclusão (positivo = atraso, negativo = adiantado).
@@ -898,26 +899,26 @@ function MelhoriaIndicadores({ acoes, riscos }: { acoes: any[]; riscos: any[] })
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           <div className="rounded-lg border p-3">
-            <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Ações em aberto</div>
+            <div className="text-[11px] uppercase tracking-wider text-muted-foreground inline-flex items-center gap-1">Ações em aberto<Explicacao id="processos.status-report-processos.kpi-acoes-abertas" /></div>
             <div className="text-2xl font-semibold tabular-nums">{totalAbertas}</div>
           </div>
           <div className="rounded-lg border p-3">
-            <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Ações atrasadas</div>
+            <div className="text-[11px] uppercase tracking-wider text-muted-foreground inline-flex items-center gap-1">Ações atrasadas<Explicacao id="processos.status-report-processos.kpi-acoes-atrasadas" /></div>
             <div className="text-2xl font-semibold tabular-nums text-red-700">{atrasadasAcoes.length}</div>
             <div className="text-[10px] text-muted-foreground mt-0.5">Descol. médio: <span className="tabular-nums">+{mediaDescolAcoes}d</span></div>
           </div>
           <div className="rounded-lg border p-3">
-            <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Riscos em aberto</div>
+            <div className="text-[11px] uppercase tracking-wider text-muted-foreground inline-flex items-center gap-1">Riscos em aberto<Explicacao id="processos.status-report-processos.kpi-riscos-abertos" /></div>
             <div className="text-2xl font-semibold tabular-nums">{totalRiscosAbertos}</div>
             <div className="text-[10px] text-muted-foreground mt-0.5">Atrasados: <span className="tabular-nums text-red-700">{atrasadosRiscos.length}</span></div>
           </div>
           <div className="rounded-lg border p-3 border-rose-200 bg-rose-50/40">
-            <div className="text-[11px] uppercase tracking-wider text-rose-700 flex items-center gap-1"><ShieldAlert className="h-3 w-3" /> Riscos Extremos / Altos</div>
+            <div className="text-[11px] uppercase tracking-wider text-rose-700 flex items-center gap-1"><ShieldAlert className="h-3 w-3" /> Riscos Extremos / Altos<Explicacao id="processos.status-report-processos.kpi-riscos-extremos-altos" /></div>
             <div className="text-2xl font-semibold tabular-nums text-rose-700">{totalExtremos + totalAltos}</div>
             <div className="text-[10px] text-muted-foreground mt-0.5">Extremos: <span className="tabular-nums text-rose-700">{totalExtremos}</span> · Altos: <span className="tabular-nums text-orange-700">{totalAltos}</span></div>
           </div>
           <div className="rounded-lg border p-3">
-            <div className="text-[11px] uppercase tracking-wider text-muted-foreground flex items-center gap-1"><Timer className="h-3 w-3" /> Paradas ≥ 30d</div>
+            <div className="text-[11px] uppercase tracking-wider text-muted-foreground flex items-center gap-1"><Timer className="h-3 w-3" /> Paradas ≥ 30d<Explicacao id="processos.status-report-processos.kpi-paradas" /></div>
             <div className="text-2xl font-semibold tabular-nums text-amber-700">{paradasAcoes.length}</div>
             <div className="text-[10px] text-muted-foreground mt-0.5">Sem mudança de status</div>
           </div>
@@ -926,7 +927,7 @@ function MelhoriaIndicadores({ acoes, riscos }: { acoes: any[]; riscos: any[] })
         {riscosCriticosBPMO.length > 0 && (
           <div>
             <div className="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1">
-              <ShieldAlert className="h-3 w-3 text-rose-700" /> Riscos Extremos & Altos do BPMO (I × P ≥ 8)
+              <ShieldAlert className="h-3 w-3 text-rose-700" /> Riscos Extremos & Altos do BPMO (I × P ≥ 8) <Explicacao id="processos.status-report-processos.tabela-riscos-bpmo" />
             </div>
             <div className="rounded-lg border overflow-hidden">
               <Table>
@@ -935,7 +936,7 @@ function MelhoriaIndicadores({ acoes, riscos }: { acoes: any[]; riscos: any[] })
                     <TableHead>Processo · Risco</TableHead>
                     <TableHead className="w-[110px]">Natureza</TableHead>
                     <TableHead className="w-[140px]">Tipo</TableHead>
-                    <TableHead className="w-[140px]">Classificação</TableHead>
+                    <TableHead className="w-[140px]"><span className="inline-flex items-center gap-1">Classificação<Explicacao id="processos.status-report-processos.coluna-classificacao" /></span></TableHead>
                     <TableHead className="w-[120px]">Status</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -965,13 +966,13 @@ function MelhoriaIndicadores({ acoes, riscos }: { acoes: any[]; riscos: any[] })
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div>
-            <div className="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1"><Clock className="h-3 w-3" /> Top ações atrasadas</div>
+            <div className="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1"><Clock className="h-3 w-3" /> Top ações atrasadas<Explicacao id="processos.status-report-processos.tabela-acoes-atrasadas" /></div>
             <div className="rounded-lg border overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Ação</TableHead>
-                    <TableHead className="w-[120px]">Origem</TableHead>
+                    <TableHead className="w-[120px]"><span className="inline-flex items-center gap-1">Origem<Explicacao id="processos.status-report-processos.coluna-origem-acao" /></span></TableHead>
                     <TableHead className="w-[110px]">Status</TableHead>
                     <TableHead className="w-[80px]">Δ dias</TableHead>
                   </TableRow>
@@ -997,14 +998,14 @@ function MelhoriaIndicadores({ acoes, riscos }: { acoes: any[]; riscos: any[] })
           </div>
 
           <div>
-            <div className="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1"><Timer className="h-3 w-3" /> Ações paradas há mais tempo (sem mudar de status)</div>
+            <div className="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1"><Timer className="h-3 w-3" /> Ações paradas há mais tempo (sem mudar de status)<Explicacao id="processos.status-report-processos.tabela-acoes-paradas" /></div>
             <div className="rounded-lg border overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Ação</TableHead>
                     <TableHead className="w-[110px]">Status</TableHead>
-                    <TableHead className="w-[90px]">Há</TableHead>
+                    <TableHead className="w-[90px]"><span className="inline-flex items-center gap-1">Há<Explicacao id="processos.status-report-processos.coluna-ha" /></span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1029,7 +1030,7 @@ function MelhoriaIndicadores({ acoes, riscos }: { acoes: any[]; riscos: any[] })
 
         {atrasadosRiscos.length > 0 && (
           <div>
-            <div className="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1"><ShieldAlert className="h-3 w-3" /> Riscos com prazo de mitigação estourado</div>
+            <div className="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1"><ShieldAlert className="h-3 w-3" /> Riscos com prazo de mitigação estourado<Explicacao id="processos.status-report-processos.tabela-riscos-atrasados" /></div>
             <div className="rounded-lg border overflow-hidden">
               <Table>
                 <TableHeader>

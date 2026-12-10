@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,7 +28,7 @@ export function CartaoConformidade({ cadeira }: { cadeira: string }) {
   const r = c.de(cadeira);
   return (
     <Card className="p-4 flex flex-wrap items-center gap-4">
-      <div><p className="text-xs uppercase tracking-wide text-muted-foreground">Sua conformidade</p>
+      <div><p className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wide text-muted-foreground">Sua conformidade<Explicacao id="metas.semanal.conformidade" /></p>
         <p className="text-2xl font-bold tabular-nums">{pctC(r.acumulado.taxa)}</p>
         <p className="text-xs text-muted-foreground">{r.acumulado.conformes} de {r.acumulado.devidos} ciclos no prazo e completos</p></div>
       <div className="text-sm space-y-0.5"><p>Pontualidade: <b>{pctC(r.acumulado.pontualidade)}</b></p><p>Completude média: <b>{pctC(r.acumulado.completudeMedia)}</b></p></div>

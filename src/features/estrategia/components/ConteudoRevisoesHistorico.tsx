@@ -13,6 +13,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useRevisoes, useRevisaoItens } from '@/hooks/useConteudoRevisoes';
 import { DocumentoConteudo, RevisaoItem, RevisaoItemStatus, diffJson, podePublicar } from '@/lib/conteudoRevisoes';
 import { exportRevisionCsv } from '@/lib/exportCsv';
+import { Explicacao } from "@/components/ajuda/Explicacao";
 const db = supabase as any;
 const fmt = (v: string | null) => v ? new Date(v).toLocaleString('pt-BR') : '—';
 const statusNomes: Record<string,string> = { pendente:'Pendente', aprovado:'Aprovado', aprovado_ajuste:'Aprovado com ajuste', rejeitado:'Rejeitado',rascunho:'Rascunho',publicada:'Publicada',substituida:'Substituída' };
@@ -37,7 +38,7 @@ export default function ConteudoRevisoesHistorico({ documentoInicial }: { docume
  const decidir=async(item:RevisaoItem,acao:RevisaoItemStatus,final:any=null,motivo:string|null=null)=>{const {error}=await db.rpc('revisao_decidir_item',{_id:item.id,_status:acao,_valor_final:final,_motivo:motivo});if(error)throw error;};
  const salvarAjuste=()=>{if(!ajuste)return;let valor:any=null;if(ajuste.acao==='aprovado_ajuste'){try{valor=JSON.parse(texto);}catch{toast.error('JSON inválido; confira o conteúdo ajustado');return;}}else if(!texto.trim()){toast.error('Motivo da rejeição obrigatório');return;}executar(()=>decidir(ajuste.item,ajuste.acao,valor,ajuste.acao==='rejeitado'?texto:null),'Decisão registrada; publicação continua separada');};
  return <section className="space-y-4 border-t border-border pt-4">
-  <h3 className="font-semibold">Revisões</h3>
+  <h3 className="font-semibold inline-flex items-center gap-1.5">Revisões <Explicacao id="estrategia.historico.revisoes" /></h3>
   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
    <Filtro label="Documento" value={documento} onChange={v=>setParam('documento',v)} options={[["diagnostico","Diagnóstico"],["estrategia","Formulação da Estratégia"]]} />
    <Filtro label="Revisão" value={String(revisao?.numero??'nenhuma')} onChange={v=>setParam('rev',v)} options={revisoes.length?revisoes.map(r=>[String(r.numero),`Rev.${String(r.numero).padStart(2,'0')} · ${statusNomes[r.status]}`]):[['nenhuma','Nenhuma revisão']]} />
@@ -53,7 +54,7 @@ export default function ConteudoRevisoesHistorico({ documentoInicial }: { docume
     <div className="flex flex-wrap gap-2 items-center"><Link className="text-sm text-primary underline" to={`/${documento}?rev=${revisao.numero}`}>Abrir esta revisão na página</Link>
      <Button variant="outline" disabled={!itens.length} onClick={()=>exportRevisionCsv(`${documento}_rev${revisao.numero}`,itens.map(i=>({documento,revisao:revisao.numero,titulo:revisao.titulo,fonte:revisao.fonte,...i})))}><Download className="h-4 w-4 mr-2"/>Exportar revisão CSV</Button>
      {editar&&<><Button variant="outline" disabled={ocupado||!itens.some(i=>i.status==='pendente')} onClick={()=>setConfirmar('todos')}><Check className="h-4 w-4 mr-2"/>Aprovar todos os pendentes</Button><Button disabled={ocupado||!podePublicar(itens)} onClick={()=>setConfirmar('publicar')}><Upload className="h-4 w-4 mr-2"/>Publicar revisão</Button></>}
-     <span className="text-xs text-muted-foreground">{itens.filter(i=>i.status==='pendente').length} pendentes · {itens.length} itens</span>
+     <span className="text-xs text-muted-foreground inline-flex items-center gap-1.5">{itens.filter(i=>i.status==='pendente').length} pendentes · {itens.length} itens <Explicacao id="estrategia.historico.status-item" /></span>
     </div>
    </div>
    {query.isPending?<p>Carregando itens…</p>:!itens.length?<p className="text-sm text-muted-foreground">Snapshot integral preservado; nenhuma alteração nesta revisão.</p>:!visiveis.length?<p className="text-sm text-muted-foreground">Nenhum item nos filtros selecionados.</p>:Array.from(new Set(visiveis.map(i=>i.secao))).map(s=><div key={s} className="space-y-3"><h4 className="font-semibold text-sm">{s}</h4>{visiveis.filter(i=>i.secao===s).map(i=>{const diff=diffJson(i.valor_anterior,i.valor_proposto);return <article id={`revisao-item-${i.id}`} key={i.id} className="border border-border rounded-md p-4 space-y-3 scroll-mt-24">

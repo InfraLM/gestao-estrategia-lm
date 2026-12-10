@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { FormField } from '@/components/FormField';
 import { exclusiveAction } from '@/lib/exclusiveAction';
 import { supabase } from '@/integrations/supabase/client';
@@ -31,7 +32,7 @@ export default function EntregasExtras({ lista, onChange, disabled, legado, gove
   const salvar = (m: MotivoExtra) => runOnce.current(async () => { setOcupado(true); try { const { error } = await db.from('mt_extra_motivos').update({ nome: m.nome.trim(), ativo: m.ativo }).eq('id', m.id); if (error) throw error; toast.success('Motivo salvo.'); carregar(); } catch (e: any) { toast.error(e?.message ?? 'Não foi possível salvar'); } finally { setOcupado(false); } });
   const adicionar = () => runOnce.current(async () => { if (!novo.trim()) return; setOcupado(true); try { const { error } = await db.from('mt_extra_motivos').insert({ nome: novo.trim(), ordem: motivos.length + 1 }); if (error) throw error; setNovo(''); carregar(); } catch (e: any) { toast.error(e?.message ?? 'Não foi possível adicionar'); } finally { setOcupado(false); } });
   return <div className="space-y-3">
-    {!semTitulo && <h2 className="font-semibold">Entregas fora do planejado</h2>}
+    {!semTitulo && <h2 className="font-semibold"><TituloComAjuda id="metas.semanal.outras-entregas">Entregas fora do planejado</TituloComAjuda></h2>}
     {erro && <p className="text-destructive text-sm">{erro}<Button variant="link" onClick={carregar}>Tentar novamente</Button></p>}
     {lista.map((e, i) => {
       const atualizar = (x: Partial<EntregaExtra>) => onChange(lista.map((l, n) => n === i ? { ...l, ...x } : l));
@@ -58,5 +59,5 @@ export function ResumoExtras({ mes, cadeiras }: { mes: string; cadeiras: { id: s
     db.from('mt_checkins').select('cadeira_id,semana,tipo,status,conteudo').eq('tipo','checkout').eq('status','enviado').gte('semana',inicio.toISOString().slice(0,10)).lt('semana',fim.toISOString().slice(0,10)).then(({ data, error }: any) => { if (ativo) { setRows(data ?? []); setErro(error ? 'Não foi possível carregar o resumo.' : ''); setLoading(false); } }); return () => { ativo = false; };
   }, [mes]);
   const resumo = resumoExtras(rows, mes);
-  return <section className="space-y-3"><h2 className="font-semibold">Entregas fora do planejado · {mes.slice(5)}/{mes.slice(0,4)}</h2>{loading ? <p>Carregando…</p> : erro ? <p className="text-destructive">{erro}</p> : resumo.length ? <div className="overflow-x-auto"><table className="w-full text-sm text-left"><thead><tr className="border-b"><th className="py-2">Cadeira</th><th>Motivo</th><th>Entregas</th></tr></thead><tbody>{resumo.map((r,i) => <tr key={i} className="border-b"><td className="py-2 pr-3">{cadeiras.find(c => c.id === r.cadeira)?.nome ?? '—'}</td><td className="pr-3">{r.motivo}</td><td>{r.quantidade}</td></tr>)}</tbody></table></div> : <p className="text-sm text-muted-foreground">Nenhuma entrega estruturada enviada no mês.</p>}</section>;
+  return <section className="space-y-3"><h2 className="font-semibold"><TituloComAjuda id="metas.painel.extras-mes">Entregas fora do planejado · {mes.slice(5)}/{mes.slice(0,4)}</TituloComAjuda></h2>{loading ? <p>Carregando…</p> : erro ? <p className="text-destructive">{erro}</p> : resumo.length ? <div className="overflow-x-auto"><table className="w-full text-sm text-left"><thead><tr className="border-b"><th className="py-2">Cadeira</th><th>Motivo</th><th>Entregas</th></tr></thead><tbody>{resumo.map((r,i) => <tr key={i} className="border-b"><td className="py-2 pr-3">{cadeiras.find(c => c.id === r.cadeira)?.nome ?? '—'}</td><td className="pr-3">{r.motivo}</td><td>{r.quantidade}</td></tr>)}</tbody></table></div> : <p className="text-sm text-muted-foreground">Nenhuma entrega estruturada enviada no mês.</p>}</section>;
 }

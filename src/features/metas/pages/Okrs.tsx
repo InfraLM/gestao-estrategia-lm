@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,7 @@ export default function Okrs() {
         <BaseSubmissaoIA modulo="okrs" titulo="Atualizar OKRs e Cesta de Metas com IA" contexto={() => ({ okrs, diretores: data.diretores })} />
 
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs text-muted-foreground">Semestre:</span>
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">Semestre:<Explicacao id="metas.okrs.semestre" /></span>
           {[["todos", "Todos (lista consolidada)"], ["2026-2", "2026/2 · vigente"], ["2026-1", "2026/1 · histórico"]].map(([v, l]) => (
             <Button key={v} size="sm" variant={sem === v ? "default" : "outline"} onClick={() => setSem(v)}>{l}</Button>
           ))}
@@ -60,9 +61,9 @@ export default function Okrs() {
             {okrs.map((o) => (
               <Card key={o.codigo}>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm flex items-center gap-2"><Target className="h-4 w-4 text-primary" />{o.titulo}<Badge variant="outline" className="ml-auto text-[10px]">2026/2 · vigente</Badge></CardTitle>
+                  <CardTitle className="text-sm flex items-center gap-2"><Target className="h-4 w-4 text-primary" />{o.titulo}<Explicacao id="metas.okrs.okr" /><Badge variant="outline" className="ml-auto text-[10px]">2026/2 · vigente</Badge></CardTitle>
                   <div className="text-[11px] text-muted-foreground space-y-1 mt-1">
-                    <div className="flex items-center gap-2"><span>Primários:</span><ObjBadges cods={o.primarios} destaque={o.primarios} /></div>
+                    <div className="flex items-center gap-2"><span className="inline-flex items-center gap-1">Primários:<Explicacao id="metas.okrs.objetivos-bsc" /></span><ObjBadges cods={o.primarios} destaque={o.primarios} /></div>
                     {o.secundarios.length > 0 && <div className="flex items-center gap-2"><span>Secundários:</span><ObjBadges cods={o.secundarios} /></div>}
                     {o.leitura && <p className="italic">{o.leitura}</p>}
                   </div>
@@ -74,9 +75,10 @@ export default function Okrs() {
                     <div key={k.codigo} className={`text-xs p-2 rounded border border-border space-y-1 ${rem ? "opacity-60 border-dashed" : ""}`}>
                       <div className="flex items-start gap-2">
                         <Badge variant="outline" className="font-mono text-[10px] shrink-0">{k.codigo}</Badge>
+                        <Explicacao id="metas.okrs.kr" className="shrink-0" />
                         <span className={`flex-1 ${rem ? "line-through" : "font-medium"}`}>{k.titulo}</span>
                         <ObjBadges cods={k.objetivos} />
-                        <Badge variant={rem ? "outline" : k.status === "ADICIONADO" ? "default" : "secondary"} className="text-[10px] shrink-0">{k.status}</Badge>
+                        <Badge variant={rem ? "outline" : k.status === "ADICIONADO" ? "default" : "secondary"} className="text-[10px] shrink-0">{k.status}</Badge><Explicacao id="metas.okrs.kr-status" className="shrink-0" />
                         {k.__atualizado && <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/30">atualizado</Badge>}
                       </div>
                       <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-muted-foreground">
@@ -93,7 +95,7 @@ export default function Okrs() {
             ))}
           </>)}
           {sem !== "2026-2" && (<>
-            <p className="text-xs text-muted-foreground flex items-center gap-1.5"><History className="h-3.5 w-3.5" /> OKRs 2026/1 — mantidos como histórico (somente leitura).</p>
+            <p className="text-xs text-muted-foreground flex items-center gap-1.5"><History className="h-3.5 w-3.5" /> OKRs 2026/1 — mantidos como histórico (somente leitura).<Explicacao id="metas.okrs.historico" /></p>
               {hist?.okrs.map((o) => (
                 <Card key={o.id}>
                   <CardHeader className="pb-2">

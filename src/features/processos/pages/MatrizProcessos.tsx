@@ -12,6 +12,7 @@ import { Search, FileText, Users, ArrowRight, ArrowLeft, RotateCcw, Target, Work
 import { E2E_ZONES, zonesForProcesso, type E2EZone } from "@/features/processos/data/e2eZones";
 import CadeiaValor from "@/features/processos/pages/CadeiaValor";
 import GerenciarCadeia from "@/features/processos/pages/GerenciarCadeia";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import PessoaSelect from '@/components/estrutura/PessoaSelect';
 
 type Processo = {
@@ -219,16 +220,16 @@ export default function MatrizProcessos() {
         </CardContent></Card>
         {stats.byNivel.map(b => (
           <Card key={b.n}><CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">{b.n}</div>
+            <div className="text-xs text-muted-foreground inline-flex items-center gap-1">{b.n}<Explicacao id="processos.matriz-processos.kpi-nivel" /></div>
             <div className="text-2xl font-semibold mt-1">{b.c}</div>
           </CardContent></Card>
         ))}
         <Card><CardContent className="p-4">
-          <div className="text-xs text-muted-foreground">Vigentes</div>
+          <div className="text-xs text-muted-foreground inline-flex items-center gap-1">Vigentes<Explicacao id="processos.matriz-processos.kpi-vigentes" /></div>
           <div className="text-2xl font-semibold mt-1 text-emerald-600">{stats.vigentes}</div>
         </CardContent></Card>
         <Card><CardContent className="p-4">
-          <div className="text-xs text-muted-foreground">Maturidade média</div>
+          <div className="text-xs text-muted-foreground inline-flex items-center gap-1">Maturidade média<Explicacao id="processos.matriz-processos.kpi-maturidade" /></div>
           <div className="text-2xl font-semibold mt-1">{stats.matAvg}</div>
         </CardContent></Card>
       </div>
@@ -295,22 +296,22 @@ export default function MatrizProcessos() {
         <TabsContent value="lista">
           <Card>
             <CardHeader className="py-3">
-              <CardTitle className="text-base">Matriz de Processos · {filtered.length} processo(s) · edição inline</CardTitle>
+              <CardTitle className="text-base">Matriz de Processos · {filtered.length} processo(s) · edição inline <Explicacao id="processos.matriz-processos.lista" /></CardTitle>
             </CardHeader>
             <CardContent className="p-0 overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead className="min-w-[280px] freeze-col-1">Processo</TableHead>
-                    <TableHead className="w-[140px]">Nível</TableHead>
+                    <TableHead className="w-[140px]"><span className="inline-flex items-center gap-1">Nível<Explicacao id="processos.matriz-processos.coluna-nivel" /></span></TableHead>
                     <TableHead className="w-[120px]">Diretor</TableHead>
-                    <TableHead className="min-w-[160px]">Dono</TableHead>
-                    <TableHead className="w-[200px]">Status</TableHead>
-                    <TableHead className="w-[160px]">Maturidade</TableHead>
-                    <TableHead className="w-[140px]">KPI valor (%)</TableHead>
-                    <TableHead className="w-[130px]">Consultoria</TableHead>
+                    <TableHead className="min-w-[160px]"><span className="inline-flex items-center gap-1">Dono<Explicacao id="processos.matriz-processos.coluna-dono" /></span></TableHead>
+                    <TableHead className="w-[200px]"><span className="inline-flex items-center gap-1">Status<Explicacao id="processos.matriz-processos.coluna-status" /></span></TableHead>
+                    <TableHead className="w-[160px]"><span className="inline-flex items-center gap-1">Maturidade<Explicacao id="processos.matriz-processos.coluna-maturidade" /></span></TableHead>
+                    <TableHead className="w-[140px]"><span className="inline-flex items-center gap-1">KPI valor (%)<Explicacao id="processos.matriz-processos.coluna-kpi" /></span></TableHead>
+                    <TableHead className="w-[130px]"><span className="inline-flex items-center gap-1">Consultoria<Explicacao id="processos.matriz-processos.coluna-consultoria" /></span></TableHead>
                     <TableHead className="min-w-[180px]">Resp. Mapeamento</TableHead>
-                    <TableHead className="text-center w-[60px]">Rev.</TableHead>
+                    <TableHead className="text-center w-[60px]"><span className="inline-flex items-center gap-1">Rev.<Explicacao id="processos.matriz-processos.coluna-revisao" /></span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -413,7 +414,7 @@ export default function MatrizProcessos() {
                 <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                   {macros.map(([macro, g]) => (
                     <div key={macro} className="border border-border rounded-lg p-3 bg-surface-muted/40">
-                      <div className="font-semibold text-sm mb-2">Macroprocesso {macro}</div>
+                      <div className="font-semibold text-sm mb-2 inline-flex items-center gap-1">Macroprocesso {macro}<Explicacao id="processos.matriz-processos.macroprocesso" /></div>
                       <div className="space-y-1.5">
                         {Object.entries(g.subs).sort().map(([sub, items]) => (
                           <div key={sub}>
@@ -450,7 +451,7 @@ export default function MatrizProcessos() {
           <Card>
             <CardHeader className="py-3">
               <CardTitle className="text-base flex items-center gap-2">
-                <Target className="h-4 w-4 text-primary" /> Vínculo Estratégico · Processos × Objetivos BSC
+                <Target className="h-4 w-4 text-primary" /> Vínculo Estratégico · Processos × Objetivos BSC <Explicacao id="processos.matriz-processos.vinculo" />
               </CardTitle>
               <p className="text-xs text-muted-foreground">
                 Pontue 0 (sem vínculo), 1 (fraco), 2 (moderado) ou 3 (forte) o quanto cada processo contribui para cada objetivo. O impacto estratégico é calculado pela soma.
@@ -487,7 +488,7 @@ export default function MatrizProcessos() {
                                   <div className="text-[10px] font-normal text-muted-foreground leading-tight mt-0.5">{o.nome}</div>
                                 </TableHead>
                               ))}
-                              <TableHead className="text-center w-[100px]">Subtotal</TableHead>
+                              <TableHead className="text-center w-[100px]"><span className="inline-flex items-center gap-1">Subtotal<Explicacao id="processos.matriz-processos.vinculo-subtotal" /></span></TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -536,9 +537,9 @@ export default function MatrizProcessos() {
                         <TableRow>
                           <TableHead className="min-w-[280px]">Processo</TableHead>
                           <TableHead className="w-[120px]">Diretor</TableHead>
-                          <TableHead className="text-center w-[100px]">Total</TableHead>
-                          <TableHead className="w-[160px]">Impacto Estratégico</TableHead>
-                          <TableHead className="text-left">Distribuição por perspectiva</TableHead>
+                          <TableHead className="text-center w-[100px]"><span className="inline-flex items-center gap-1">Total<Explicacao id="processos.matriz-processos.vinculo-total" /></span></TableHead>
+                          <TableHead className="w-[160px]"><span className="inline-flex items-center gap-1">Impacto Estratégico<Explicacao id="processos.matriz-processos.vinculo-impacto" /></span></TableHead>
+                          <TableHead className="text-left"><span className="inline-flex items-center gap-1">Distribuição por perspectiva<Explicacao id="processos.matriz-processos.vinculo-distribuicao" /></span></TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -610,13 +611,13 @@ export default function MatrizProcessos() {
                     <div className="font-medium">{selected.diretor || "—"}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground flex items-center gap-1"><Users className="h-3 w-3" /> Dono do processo</div>
+                    <div className="text-xs text-muted-foreground flex items-center gap-1"><Users className="h-3 w-3" /> Dono do processo <Explicacao id="processos.matriz-processos.detalhe-dono" /></div>
                     <div className="font-medium">{selected.dono || "—"}</div>
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-sm font-semibold flex items-center gap-2 mb-2"><ArrowLeft className="h-4 w-4 text-blue-500" /> Processos fornecedores (input)</div>
+                  <div className="text-sm font-semibold flex items-center gap-2 mb-2"><ArrowLeft className="h-4 w-4 text-blue-500" /> Processos fornecedores (input) <Explicacao id="processos.matriz-processos.detalhe-fornecedores" /></div>
                   {selected.fornecedores.length ? (
                     <ul className="space-y-1 text-sm pl-2">
                       {selected.fornecedores.map((f, i) => <li key={i} className="text-muted-foreground">• {f}</li>)}
@@ -625,7 +626,7 @@ export default function MatrizProcessos() {
                 </div>
 
                 <div>
-                  <div className="text-sm font-semibold flex items-center gap-2 mb-2"><ArrowRight className="h-4 w-4 text-emerald-500" /> Processos clientes (output)</div>
+                  <div className="text-sm font-semibold flex items-center gap-2 mb-2"><ArrowRight className="h-4 w-4 text-emerald-500" /> Processos clientes (output) <Explicacao id="processos.matriz-processos.detalhe-clientes" /></div>
                   {selected.clientes.length ? (
                     <ul className="space-y-1 text-sm pl-2">
                       {selected.clientes.map((f, i) => <li key={i} className="text-muted-foreground">• {f}</li>)}
@@ -634,7 +635,7 @@ export default function MatrizProcessos() {
                 </div>
 
                 <div>
-                  <div className="text-sm font-semibold flex items-center gap-2 mb-2"><FileText className="h-4 w-4 text-amber-500" /> Documentos controlados</div>
+                  <div className="text-sm font-semibold flex items-center gap-2 mb-2"><FileText className="h-4 w-4 text-amber-500" /> Documentos controlados <Explicacao id="processos.matriz-processos.detalhe-documentos" /></div>
                   {selected.documentos.length ? (
                     <ul className="space-y-1 text-sm pl-2">
                       {selected.documentos.map((f, i) => <li key={i} className="text-muted-foreground">• {f}</li>)}
@@ -690,7 +691,7 @@ function E2EDashboard({ processos }: { processos: Processo[] }) {
         <CardHeader className="py-4">
           <CardTitle className="text-base flex items-center gap-2">
             <Workflow className="h-4 w-4 text-primary" />
-            Fluxo E2E · Zonas de Valor (Z1 → Z7) · Gates de Qualidade (G1 → G7)
+            Fluxo E2E · Zonas de Valor (Z1 → Z7) · Gates de Qualidade (G1 → G7) <Explicacao id="processos.matriz-processos.e2e" />
           </CardTitle>
           <p className="text-xs text-muted-foreground mt-1">
             Cadeia de valor cruzada com Customer Success, Porter e CBME. Cada zona controla onde o valor nasce, cresce, se concretiza ou pode degradar.
@@ -701,27 +702,27 @@ function E2EDashboard({ processos }: { processos: Processo[] }) {
       {/* KPIs gerais */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Card><CardContent className="p-4">
-          <div className="text-xs text-muted-foreground">Processos cobertos pelo E2E</div>
+          <div className="text-xs text-muted-foreground inline-flex items-center gap-1">Processos cobertos pelo E2E<Explicacao id="processos.matriz-processos.e2e-cobertos" /></div>
           <div className="text-2xl font-semibold mt-1">{procsE2E.size}<span className="text-sm text-muted-foreground"> / {totalProcs}</span></div>
           <div className="text-xs text-muted-foreground mt-0.5">{coberturaTotal}% da cadeia</div>
         </CardContent></Card>
         <Card><CardContent className="p-4">
-          <div className="text-xs text-muted-foreground">Saúde média (maturidade)</div>
+          <div className="text-xs text-muted-foreground inline-flex items-center gap-1">Saúde média (maturidade)<Explicacao id="processos.matriz-processos.e2e-saude" /></div>
           <div className="text-2xl font-semibold mt-1">{matSaude.toFixed(1)}<span className="text-sm text-muted-foreground"> / 5</span></div>
         </CardContent></Card>
         <Card><CardContent className="p-4">
-          <div className="text-xs text-muted-foreground">Processos críticos (≤2)</div>
+          <div className="text-xs text-muted-foreground inline-flex items-center gap-1">Processos críticos (≤2)<Explicacao id="processos.matriz-processos.e2e-criticos" /></div>
           <div className="text-2xl font-semibold mt-1 text-red-600">{totalCriticos}</div>
         </CardContent></Card>
         <Card><CardContent className="p-4">
-          <div className="text-xs text-muted-foreground">Zonas mapeadas</div>
+          <div className="text-xs text-muted-foreground inline-flex items-center gap-1">Zonas mapeadas<Explicacao id="processos.matriz-processos.e2e-zonas" /></div>
           <div className="text-2xl font-semibold mt-1">{E2E_ZONES.length}</div>
         </CardContent></Card>
       </div>
 
       {/* Fluxo Z1 → Z7 */}
       <Card>
-        <CardHeader className="py-3"><CardTitle className="text-sm">Fluxo de Valor — clique numa zona para detalhar</CardTitle></CardHeader>
+        <CardHeader className="py-3"><CardTitle className="text-sm flex items-center gap-1.5">Fluxo de Valor — clique numa zona para detalhar <Explicacao id="processos.matriz-processos.e2e-fluxo" /></CardTitle></CardHeader>
         <CardContent className="p-4 overflow-x-auto">
           <div className="flex items-stretch gap-2 min-w-[900px]">
             {stats.map((s, i) => (
@@ -764,7 +765,7 @@ function E2EDashboard({ processos }: { processos: Processo[] }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Tabela analítica */}
         <Card>
-          <CardHeader className="py-3"><CardTitle className="text-sm">Análise por Zona de Valor</CardTitle></CardHeader>
+          <CardHeader className="py-3"><CardTitle className="text-sm flex items-center gap-1.5">Análise por Zona de Valor <Explicacao id="processos.matriz-processos.e2e-analise" /></CardTitle></CardHeader>
           <CardContent className="p-0 overflow-x-auto">
             <Table>
               <TableHeader>
@@ -772,9 +773,9 @@ function E2EDashboard({ processos }: { processos: Processo[] }) {
                   <TableHead className="w-[60px]">Zona</TableHead>
                   <TableHead>Título</TableHead>
                   <TableHead className="text-center w-[60px]">Proc.</TableHead>
-                  <TableHead className="text-center w-[80px]">Maturidade</TableHead>
-                  <TableHead className="text-center w-[90px]">Cobertura</TableHead>
-                  <TableHead className="text-center w-[70px]">Críticos</TableHead>
+                  <TableHead className="text-center w-[80px]"><span className="inline-flex items-center gap-1">Maturidade<Explicacao id="processos.matriz-processos.e2e-maturidade-zona" /></span></TableHead>
+                  <TableHead className="text-center w-[90px]"><span className="inline-flex items-center gap-1">Cobertura<Explicacao id="processos.matriz-processos.e2e-cobertura-zona" /></span></TableHead>
+                  <TableHead className="text-center w-[70px]"><span className="inline-flex items-center gap-1">Críticos<Explicacao id="processos.matriz-processos.e2e-criticos-zona" /></span></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -821,20 +822,20 @@ function E2EDashboard({ processos }: { processos: Processo[] }) {
               <>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-lg border p-3 bg-red-500/5 border-red-500/20">
-                    <div className="text-xs font-semibold text-red-700 flex items-center gap-1.5 mb-1.5"><ShieldAlert className="h-3.5 w-3.5" /> Riscos de Degradação</div>
+                    <div className="text-xs font-semibold text-red-700 flex items-center gap-1.5 mb-1.5"><ShieldAlert className="h-3.5 w-3.5" /> Riscos de Degradação <Explicacao id="processos.matriz-processos.e2e-riscos" /></div>
                     <ul className="text-xs space-y-1 list-disc list-inside text-red-900/80">
                       {sel.z.riscos.map(r => <li key={r}>{r}</li>)}
                     </ul>
                   </div>
                   <div className="rounded-lg border p-3 bg-amber-500/5 border-amber-500/20">
-                    <div className="text-xs font-semibold text-amber-700 flex items-center gap-1.5 mb-1.5"><AlertTriangle className="h-3.5 w-3.5" /> Efeitos Esperados</div>
+                    <div className="text-xs font-semibold text-amber-700 flex items-center gap-1.5 mb-1.5"><AlertTriangle className="h-3.5 w-3.5" /> Efeitos Esperados <Explicacao id="processos.matriz-processos.e2e-efeitos" /></div>
                     <ul className="text-xs space-y-1 list-disc list-inside text-amber-900/80">
                       {sel.z.efeitos.map(e => <li key={e}>{e}</li>)}
                     </ul>
                   </div>
                 </div>
                 <div className="rounded-lg border p-3">
-                  <div className="text-xs font-semibold mb-1.5 flex items-center gap-1.5"><Target className="h-3.5 w-3.5 text-primary" /> Objetivos Estratégicos Responsáveis</div>
+                  <div className="text-xs font-semibold mb-1.5 flex items-center gap-1.5"><Target className="h-3.5 w-3.5 text-primary" /> Objetivos Estratégicos Responsáveis <Explicacao id="processos.matriz-processos.e2e-objetivos" /></div>
                   <div className="flex flex-wrap gap-1.5">
                     {sel.z.objetivos.map(o => <Badge key={o} variant="outline" className="bg-primary/10 text-primary border-primary/30">{o}</Badge>)}
                   </div>

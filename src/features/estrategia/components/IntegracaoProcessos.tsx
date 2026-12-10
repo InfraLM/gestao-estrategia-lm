@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { divergencias } from "@/features/estrategia/lib/processosImpacto";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 const db = supabase as any;
 const TIPO_DIV: Record<string, string> = { so_local: "Só na lista local", so_zeev: "Só no app de processos", nome: "Nome diferente", maturidade: "Maturidade diferente" };
@@ -57,7 +58,7 @@ export default function IntegracaoProcessos() {
   return (
     <div className="space-y-4">
       <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm">Integração com o app Gestão Processos</CardTitle></CardHeader>
+        <CardHeader className="pb-2"><CardTitle className="text-sm inline-flex items-center gap-1.5">Integração com o app Gestão Processos <Explicacao id="estrategia.integracao-processos.integracao" /></CardTitle></CardHeader>
         <CardContent className="space-y-2 text-sm">
           <p className="text-muted-foreground text-xs">Até o app de processos ter a exportação, o Impacto Estratégico usa a lista local de processos. Quando a sincronização trouxer dados, o espelho substitui a lista local e as divergências aparecem abaixo. KPIs e diretorias só valem depois de confirmados aqui.</p>
           <div className="flex flex-wrap items-center gap-3">
@@ -71,7 +72,7 @@ export default function IntegracaoProcessos() {
       </Card>
 
       <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm">Correspondência de KPIs ({d.corr.filter((c: any) => c.status === "confirmado").length}/{d.corr.length} confirmados)</CardTitle></CardHeader>
+        <CardHeader className="pb-2"><CardTitle className="text-sm inline-flex items-center gap-1.5">Correspondência de KPIs ({d.corr.filter((c: any) => c.status === "confirmado").length}/{d.corr.length} confirmados) <Explicacao id="estrategia.integracao-processos.correspondencia-kpis" /></CardTitle></CardHeader>
         <CardContent className="space-y-1.5">
           {!d.corr.length && <p className="text-xs text-muted-foreground">Aparece depois da primeira sincronização.</p>}
           {d.corr.map((c: any) => (
@@ -91,7 +92,7 @@ export default function IntegracaoProcessos() {
       </Card>
 
       <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm">Diretoria → cadeira</CardTitle></CardHeader>
+        <CardHeader className="pb-2"><CardTitle className="text-sm inline-flex items-center gap-1.5">Diretoria → cadeira <Explicacao id="estrategia.integracao-processos.diretoria-cadeira" /></CardTitle></CardHeader>
         <CardContent className="space-y-1.5">
           {!d.dirs.length && <p className="text-xs text-muted-foreground">Aparece depois da primeira sincronização.</p>}
           {d.dirs.map((x: any) => (
@@ -111,7 +112,7 @@ export default function IntegracaoProcessos() {
 
       {gov && d.esp.length > 0 && (
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm">Divergências lista local × app de processos ({divs.length})</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-sm inline-flex items-center gap-1.5">Divergências lista local × app de processos ({divs.length}) <Explicacao id="estrategia.integracao-processos.divergencias" /></CardTitle></CardHeader>
           <CardContent><ul className="divide-y text-xs">{divs.map((x, i) => (
             <li key={i} className="py-1.5 flex flex-wrap gap-2"><span className="font-medium">{x.codigo}</span><Badge variant="outline">{TIPO_DIV[x.tipo]}</Badge>
               <span className="text-muted-foreground">{x.local ? `Local: ${x.local}` : ""}{x.local && x.zeev ? " · " : ""}{x.zeev ? `App de processos: ${x.zeev}` : ""}</span></li>))}</ul></CardContent>

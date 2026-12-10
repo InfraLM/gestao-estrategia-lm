@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Check, X, FileText, Loader2, Clock, AlertCircle } from "lucide-react";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 type Submissao = {
   id: string; titulo: string; descricao: string | null; arquivo_nome: string;
@@ -84,7 +85,7 @@ export default function PropostasIABacklog() {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-primary" /> Propostas IA · Pendentes de Aprovação
+            <Sparkles className="h-4 w-4 text-primary" /> Propostas IA · Pendentes de Aprovação <Explicacao id="estrategia.propostas-ia.pendentes" />
             <Badge variant="outline" className="ml-2">{pendentes.length}</Badge>
           </CardTitle>
         </CardHeader>
@@ -104,7 +105,7 @@ export default function PropostasIABacklog() {
                   {pl.wave && <Badge variant="outline" className="text-[10px]">{pl.wave}</Badge>}
                   {pl.prioridade && <Badge variant="outline" className="text-[10px]">{pl.prioridade}</Badge>}
                   {p.confianca != null && (
-                    <span className="text-[11px] text-muted-foreground">Confiança {(p.confianca * 100).toFixed(0)}%</span>
+                    <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">Confiança {(p.confianca * 100).toFixed(0)}% <Explicacao id="estrategia.propostas-ia.confianca" /></span>
                   )}
                   <span className="ml-auto text-[11px] text-muted-foreground flex items-center gap-1">
                     <FileText className="h-3 w-3" /> {s?.titulo ?? "Submissão"}
@@ -138,7 +139,7 @@ export default function PropostasIABacklog() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <FileText className="h-4 w-4 text-primary" /> Submissões recentes
+              <FileText className="h-4 w-4 text-primary" /> Submissões recentes <Explicacao id="estrategia.propostas-ia.submissoes" />
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">

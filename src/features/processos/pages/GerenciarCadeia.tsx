@@ -20,6 +20,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const NIVEIS = ["Gerencial", "Finalístico", "Suporte", "Outros"];
 const STATUSES = ["MAPEAMENTO", "VALIDAÇÃO INTERNA", "APROVAÇÃO DIRETORIA", "REVISÃO CONCLUÍDA VIGENTE"];
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import { DiretoresMultiSelect } from "@/features/processos/components/DiretoresMultiSelect";
 
 const nivelColors: Record<string, string> = {
@@ -104,6 +105,7 @@ export default function GerenciarCadeia() {
           <div className="flex items-center gap-2 text-xs">
             <Switch checked={showInativos} onCheckedChange={setShowInativos} id="showInativos" />
             <Label htmlFor="showInativos" className="cursor-pointer">Mostrar inativos</Label>
+            <Explicacao id="processos.gerenciar-cadeia.inativos" />
           </div>
           <div className="flex justify-end">
             <Button size="sm" onClick={() => setCreating(true)} className="gap-1.5">
@@ -120,10 +122,10 @@ export default function GerenciarCadeia() {
               <TableRow>
                 <TableHead className="w-[120px]">Código</TableHead>
                 <TableHead className="min-w-[260px]">Nome</TableHead>
-                <TableHead className="w-[140px]">Nível</TableHead>
+                <TableHead className="w-[140px]"><span className="inline-flex items-center gap-1">Nível<Explicacao id="processos.gerenciar-cadeia.coluna-nivel" /></span></TableHead>
                 <TableHead className="min-w-[140px]">Área</TableHead>
-                <TableHead className="w-[200px]">Status</TableHead>
-                <TableHead className="w-[160px] text-right">Ações</TableHead>
+                <TableHead className="w-[200px]"><span className="inline-flex items-center gap-1">Status<Explicacao id="processos.gerenciar-cadeia.coluna-status" /></span></TableHead>
+                <TableHead className="w-[160px] text-right"><span className="inline-flex items-center gap-1">Ações<Explicacao id="processos.gerenciar-cadeia.coluna-acoes" /></span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

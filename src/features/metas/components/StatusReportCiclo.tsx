@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { exclusiveAction } from "@/lib/exclusiveAction";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,7 @@ export default function StatusReportCiclo({ cadeira, competencia, ciclo, podeEdi
 
   return (
     <section className={semTitulo ? "space-y-3 scroll-mt-40" : "py-5 border-b space-y-3 scroll-mt-40"} id="bloco-status-report" tabIndex={-1}>
-      {!semTitulo && <h2 className="font-semibold">5. Status report dos projetos · {compLabel(competencia)}</h2>}
+      {!semTitulo && <h2 className="font-semibold"><TituloComAjuda id="metas.semanal.status-report">5. Status report dos projetos · {compLabel(competencia)}</TituloComAjuda></h2>}
       <p className="text-xs text-muted-foreground">Último ciclo do mês: anexe o status report de cada projeto em aberto em que sua cadeira é a principal e aponte o farol. A falta de anexo fica como pendência, mas não impede o envio do ciclo.</p>
       {!projs.length && <p className="text-sm text-muted-foreground">Nenhum projeto em aberto com esta cadeira como principal. Se faltar algum, peça à Governança em "Responsáveis dos projetos".</p>}
       {projs.map((p) => <LinhaProjeto key={p.id + competencia} p={p} atual={regs[p.codigo]} competencia={competencia} ciclo={ciclo} cadeira={cadeira} podeEditar={podeEditar} userId={userId} userNome={userNome} onSalvo={load} />)}

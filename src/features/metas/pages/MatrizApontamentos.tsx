@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { doMapaArvore } from "@/lib/bscRev03";
 import { AlertTriangle, Flame } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -105,7 +106,8 @@ export default function MatrizApontamentos() {
             <Select value={v} onValueChange={f}><SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>{MESES_2S26.map((m) => <SelectItem key={m} value={m}>{NOME_MES[m.slice(5)]}/26</SelectItem>)}</SelectContent></Select></div>
         ))}
-        <div className="ml-auto flex flex-wrap gap-2 text-xs">
+        <div className="ml-auto flex flex-wrap items-center gap-2 text-xs">
+          <Explicacao id="metas.matriz.legenda" />
           {comFarol ? <>
             <span className={cn("rounded px-2 py-0.5", COR.on)}>Verde: na meta</span>
             <span className={cn("rounded px-2 py-0.5", COR_AMARELO)}>Amarelo: até {fmtPct(regras.geralPct)} da meta</span>
@@ -121,7 +123,7 @@ export default function MatrizApontamentos() {
       {!linhas.length && <p className="text-sm text-muted-foreground">Nenhum indicador para os filtros escolhidos.</p>}
       {grupos.map((g) => (
         <Card key={g} className="overflow-x-auto">
-          <h2 className="font-semibold p-3 pb-0">{GRUPO_LBL[g]}</h2>
+          <h2 className="font-semibold p-3 pb-0"><TituloComAjuda id="metas.matriz.leitura">{GRUPO_LBL[g]}</TituloComAjuda></h2>
           <table className="w-full text-xs mt-2">
             <thead className="bg-muted/50 text-muted-foreground"><tr>
               <th className="text-left p-2 min-w-[240px]">Indicador</th><th className="text-left p-2">Cadeira</th>

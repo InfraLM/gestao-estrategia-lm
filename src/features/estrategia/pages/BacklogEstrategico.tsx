@@ -24,6 +24,7 @@ import { useProjetosDB } from "@/hooks/useProjetosDB";
 import SubmissaoBacklogDialog from "@/features/estrategia/components/SubmissaoBacklogDialog";
 import PropostasIABacklog from "@/features/estrategia/components/PropostasIABacklog";
 import { exportToCSV } from "@/lib/exportCsv";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 // ===== Tipagem =====
 type Tipo = "Reforço de Fraqueza" | "Defesa Identificada" | "Potencializar Força" | "Explorar Oportunidade";
@@ -390,7 +391,7 @@ export default function BacklogEstrategico() {
                 <ListChecks className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <CardTitle>Backlog Estratégico · Plano de Ação Institucional</CardTitle>
+                <CardTitle className="inline-flex items-center gap-1.5">Backlog Estratégico · Plano de Ação Institucional <Explicacao id="estrategia.backlog.visao-geral" /></CardTitle>
                 <p className="text-sm text-muted-foreground mt-1">
                   Iniciativas derivadas do <strong>Diagnóstico</strong> e da <strong>Estratégia LM</strong>, classificadas por movimento estratégico e rastreadas pela origem decisória.
                 </p>
@@ -428,6 +429,7 @@ export default function BacklogEstrategico() {
                     <div className="flex items-center gap-2">
                       <Icon className="h-4 w-4" />
                       <span className="text-sm font-semibold">{tipo}</span>
+                      <Explicacao id="estrategia.backlog.tipo-movimento" />
                     </div>
                     <Badge variant="outline" className="text-xs">{counts[tipo]}</Badge>
                   </div>
@@ -443,7 +445,7 @@ export default function BacklogEstrategico() {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
-            <Building2 className="h-4 w-4 text-primary" /> Origem das Iniciativas · Rastreabilidade Decisória
+            <Building2 className="h-4 w-4 text-primary" /> Origem das Iniciativas · Rastreabilidade Decisória <Explicacao id="estrategia.backlog.origem" />
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -515,6 +517,7 @@ export default function BacklogEstrategico() {
           <TabsTrigger value="cards">Visão Cards</TabsTrigger>
           <TabsTrigger value="tabela">Visão Tabela</TabsTrigger>
         </TabsList>
+        <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">Como ler os cartões e a tabela <Explicacao id="estrategia.backlog.cartao" /></div>
 
         <TabsContent value="cards" className="space-y-3 mt-4">
           {(["W1", "W2", "W3"] as Wave[]).map(w => {
@@ -534,7 +537,7 @@ export default function BacklogEstrategico() {
               <div key={w} className="space-y-3">
                 <div className="sticky top-0 z-10 -mx-1 px-1 py-2 bg-background/95 backdrop-blur flex items-center gap-2">
                   <Badge variant="outline" className={`text-xs font-semibold ${waveTone[w]}`}>{w}</Badge>
-                  <span className="text-sm font-semibold">{waveLabel[w]}</span>
+                  <span className="text-sm font-semibold">{waveLabel[w]}</span><Explicacao id="estrategia.backlog.wave" />
                   <span className="text-xs text-muted-foreground">· {grupo.length} iniciativa(s)</span>
                   <div className="flex-1 h-px bg-border ml-2" />
                 </div>
@@ -585,7 +588,7 @@ export default function BacklogEstrategico() {
                   <div className="mt-3 rounded-md border border-dashed border-primary/30 bg-primary/5 p-3">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-1.5 text-[11px] font-semibold text-primary">
-                        <Link2 className="h-3.5 w-3.5" /> Iniciativas vinculadas
+                        <Link2 className="h-3.5 w-3.5" /> Iniciativas vinculadas <Explicacao id="estrategia.backlog.vinculos" />
                         <span className="text-muted-foreground font-normal">
                           (Portfólio · Melhorias Estratégicas · Melhoria Contínua)
                         </span>
@@ -671,12 +674,12 @@ export default function BacklogEstrategico() {
                     <TableHead className="freeze-col-2 left-[80px] min-w-[260px]">Iniciativa</TableHead>
                     <TableHead>Tipo</TableHead>
                     <TableHead>Origem</TableHead>
-                    <TableHead>Wave</TableHead>
+                    <TableHead><span className="inline-flex items-center gap-1">Wave <Explicacao id="estrategia.backlog.wave" /></span></TableHead>
                     <TableHead>Prioridade</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead><span className="inline-flex items-center gap-1">Status <Explicacao id="estrategia.backlog.status" /></span></TableHead>
                     <TableHead>Responsável</TableHead>
                     <TableHead>Vínculos</TableHead>
-                    <TableHead className="text-right">ICE</TableHead>
+                    <TableHead className="text-right"><span className="inline-flex items-center gap-1">ICE <Explicacao id="estrategia.backlog.ice" /></span></TableHead>
                     <TableHead className="w-12"></TableHead>
                   </TableRow>
                 </TableHeader>

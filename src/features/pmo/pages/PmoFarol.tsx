@@ -14,6 +14,7 @@ import { useMetasBase } from "@/hooks/useMetasBase";
 import { useProjetosGestao, abrirArquivoStatus, type ProjetoG, type StatusRep } from "@/hooks/useProjetosGestao";
 import { DECISOES, decisaoPendente, podeDecidir, temDesvio } from "@/lib/projetosGestao";
 import { compLabel } from "@/components/StatusReportProjeto";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 const db = supabase as any;
 const COR: Record<string, string> = { verde: "bg-success", amarelo: "bg-warning", vermelho: "bg-destructive" };
@@ -54,7 +55,7 @@ export default function PmoFarol() {
       </div>
       <Card className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-left text-xs"><tr><th className="p-2">Projeto</th><th className="p-2">Cadeira</th><th className="p-2">Escopo</th><th className="p-2">Custo</th><th className="p-2">Cronograma</th><th className="p-2">Último apontamento</th><th className="p-2">Anexo</th><th className="p-2">Decisão</th></tr></thead>
+          <thead className="bg-muted/50 text-left text-xs"><tr><th className="p-2">Projeto</th><th className="p-2">Cadeira</th><th className="p-2">Escopo</th><th className="p-2">Custo</th><th className="p-2"><span className="inline-flex items-center gap-1.5">Cronograma<Explicacao id="pmo.farol.luzes" /></span></th><th className="p-2">Último apontamento</th><th className="p-2">Anexo</th><th className="p-2"><span className="inline-flex items-center gap-1.5">Decisão<Explicacao id="pmo.farol.decisao" /></span></th></tr></thead>
           <tbody>{linhas.map(({ p, r, ds, pend }) => (
             <tr key={p.id} className="border-t align-top">
               <td className="p-2"><p className="font-medium">{p.codigo}</p><p className="text-xs text-muted-foreground max-w-xs">{p.nome} · {p.status}</p>{p.atualizacao_direta_em && <p className="text-xs text-warning">Status alterado por atualização direta em {new Date(p.atualizacao_direta_em).toLocaleDateString("pt-BR")} por {p.atualizacao_direta_nome ?? "Usuário"}.</p>}</td>

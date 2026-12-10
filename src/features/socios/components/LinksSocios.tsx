@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Copy, Download, Link2, Loader2, MessageSquare, RefreshCw, Ban } from "lucide-react";
 import { toast } from "sonner";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -50,7 +51,7 @@ export default function LinksSocios() {
   const semToken = q.data?.filter(l => !l.token).length ?? 0;
   return (
     <Card>
-      <CardHeader className="pb-3"><CardTitle className="text-base flex items-center gap-2"><Link2 className="h-4 w-4" />Links de acesso dos sócios</CardTitle></CardHeader>
+      <CardHeader className="pb-3"><CardTitle className="text-base flex items-center gap-2"><Link2 className="h-4 w-4" />Links de acesso dos sócios<Explicacao id="outros.socios-consolidado.links" /></CardTitle></CardHeader>
       <CardContent className="space-y-3">
         <p className="text-sm text-muted-foreground">Cada link é pessoal, abre direto o formulário do sócio, sem senha, sempre no endereço publicado do app. Gerar um novo link desativa o anterior.</p>
         <div className="flex flex-wrap items-end gap-2">

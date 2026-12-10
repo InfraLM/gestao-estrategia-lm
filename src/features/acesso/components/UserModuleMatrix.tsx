@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ACCESS_MODULES, AccessLevel, MODULOS_EDICAO_PROPRIA } from "@/lib/moduleAccess";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 
 export default function UserModuleMatrix({ userId, grants, isSuperAdmin, disabled, onSaved }: {
   userId: string; grants: Record<string, string>; isSuperAdmin: boolean; disabled: boolean; onSaved: () => void;
@@ -24,7 +25,7 @@ export default function UserModuleMatrix({ userId, grants, isSuperAdmin, disable
     finally { setSaving(null); }
   };
   return <div className="space-y-3">
-    <h3 className="font-semibold">Acesso por módulo</h3>
+    <h3 className="font-semibold"><TituloComAjuda id="outros.gestao-usuarios.matriz-modulos">Acesso por módulo</TituloComAjuda></h3>
     {isSuperAdmin && <p className="text-sm text-muted-foreground">O Admin Principal mantém acesso total.</p>}
     <div className="divide-y border rounded-md">
       {ACCESS_MODULES.map(m => <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
