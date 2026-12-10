@@ -5379,6 +5379,7 @@ export type Database = {
           display_name: string | null
           email: string | null
           id: string
+          tema: string
           updated_at: string
           user_id: string
         }
@@ -5391,6 +5392,7 @@ export type Database = {
           display_name?: string | null
           email?: string | null
           id?: string
+          tema?: string
           updated_at?: string
           user_id: string
         }
@@ -5402,6 +5404,7 @@ export type Database = {
           display_name?: string | null
           email?: string | null
           id?: string
+          tema?: string
           updated_at?: string
           user_id?: string
         }
@@ -7561,6 +7564,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      definir_meu_tema: { Args: { p_tema: string }; Returns: string }
       editor_modulo: {
         Args: { _modulo: string; _uid: string }
         Returns: boolean
