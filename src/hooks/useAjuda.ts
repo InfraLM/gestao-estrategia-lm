@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { useModuleAccess } from "@/hooks/useModuleAccess";
 
 /**
  * Versões editadas dos textos de ajuda (chaves `ajuda.*` em `conteudo_editavel`).
@@ -15,21 +14,35 @@ let permissao: Promise<boolean> | null = null;
 let permissaoUid: string | null = null;
 
 async function carregar() {
-  const { data } = await (supabase as any).from("conteudo_editavel").select("chave,valor").like("chave", "ajuda.%");
-  cache = Object.fromEntries(((data as { chave: string; valor: unknown }[]) ?? []).map((r) => [r.chave, r.valor]));
+  try {
+    const { data } = await (supabase as any).from("conteudo_editavel").select("chave,valor").like("chave", "ajuda.%");
+    cache = Object.fromEntries(((data as { chave: string; valor: unknown }[]) ?? []).map((r) => [r.chave, r.valor]));
+  } catch {
+    // Sem acesso ou sem rede: ficam os textos do código. O "?" nunca pode derrubar a tela.
+    cache = {};
+  }
   ouvintes.forEach((o) => o());
 }
 
-/** Quem edita os textos de ajuda: a Governança (e o Admin Principal). */
-async function podeEditar(): Promise<boolean> {
-  const { data, error } = await (supabase as any).rpc("revisao_permissoes");
-  if (error) return false;
-  return !!(data as { governanca?: boolean } | null)?.governanca;
+/**
+ * Quem edita os textos de ajuda: a Governança e o Admin Principal (super_admin).
+ * Consulta direta, sem o React Query: o "?" aparece em telas e testes que não têm o QueryClient.
+ */
+async function podeEditar(uid: string): Promise<boolean> {
+  try {
+    const [perm, papeis] = await Promise.all([
+      (supabase as any).rpc("revisao_permissoes"),
+      (supabase as any).from("user_roles").select("role").eq("user_id", uid),
+    ]);
+    if ((perm?.data as { governanca?: boolean } | null)?.governanca) return true;
+    return ((papeis?.data as { role: string }[] | null) ?? []).some((r) => r.role === "super_admin");
+  } catch {
+    return false;
+  }
 }
 
 export function useAjudaEditavel<T extends object>(chave: string, padrao: T) {
   const { user } = useAuth();
-  const access = useModuleAccess();
   const [, forcar] = useState(0);
   const [gov, setGov] = useState(false);
 
@@ -42,7 +55,7 @@ export function useAjudaEditavel<T extends object>(chave: string, padrao: T) {
 
   useEffect(() => {
     if (!user) { setGov(false); return; }
-    if (!permissao || permissaoUid !== user.id) { permissaoUid = user.id; permissao = podeEditar(); }
+    if (!permissao || permissaoUid !== user.id) { permissaoUid = user.id; permissao = podeEditar(user.id); }
     let vivo = true;
     void permissao.then((v) => { if (vivo) setGov(v); });
     return () => { vivo = false; };
@@ -63,5 +76,5 @@ export function useAjudaEditavel<T extends object>(chave: string, padrao: T) {
   /** Volta ao texto do código. Grava um objeto vazio (sem apagar a linha: o histórico de quem mexeu fica). */
   const restaurar = useCallback(() => salvar({} as T), [salvar]);
 
-  return { data, salvar, restaurar, editado: !!salvo && typeof salvo === "object" && Object.keys(salvo).length > 0, podeEditar: gov || access.isSuperAdmin };
+  return { data, salvar, restaurar, editado: !!salvo && typeof salvo === "object" && Object.keys(salvo).length > 0, podeEditar: gov };
 }

@@ -50,7 +50,7 @@ export default function DashboardPortfolioExtras() {
         <p className="text-[11px] text-muted-foreground mt-2">Projetos e iniciativas, contando propostos e validados.</p>
       </Card>
       <Card className="p-5 shadow-card">
-        <div className="flex items-center justify-between mb-3"><h3 className="font-semibold"><TituloComAjuda id="pmo.dashboard.atualizacoes-diretas">Atualizações diretas recentes</TituloComAjuda></h3><Link to="/pmo/atualizar-status" className="text-xs text-primary underline">Atualizar status</Link></div>
+        <div className="flex items-start justify-between gap-3 mb-3"><h3 className="font-semibold min-w-0"><TituloComAjuda id="pmo.dashboard.atualizacoes-diretas">Atualizações diretas recentes</TituloComAjuda></h3><Link to="/pmo/atualizar-status" className="shrink-0 whitespace-nowrap pt-0.5 text-xs text-primary underline">Atualizar status</Link></div>
         {audit.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma atualização direta registrada.</p> :
           <ul className="space-y-2 text-sm">{audit.map((a) => <li key={a.id} className="border-t pt-2"><p className="font-medium truncate">{nomeProj(a.projeto_id)}</p><p className="text-xs text-muted-foreground">Status: {a.anterior?.status ?? "—"} → {a.novo?.status ?? "—"} · {a.usuario_nome ?? "Usuário"} · {new Date(a.created_at).toLocaleDateString("pt-BR")}</p></li>)}</ul>}
       </Card>

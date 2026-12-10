@@ -85,12 +85,16 @@ export function Explicacao({ id, className }: { id: string; className?: string }
   );
 }
 
-/** Título com o "?" ao lado, para encaixar onde hoje há só texto. */
+/**
+ * Título com o "?" ao lado, para encaixar onde hoje há só texto.
+ * Em fluxo de texto (não flex): se o título quebrar linha, o "?" segue a última palavra
+ * em vez de ficar solto no meio da lateral do bloco.
+ */
 export function TituloComAjuda({ id, children, className }: { id: string; children: React.ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5", className)}>
+    <span className={className}>
       {children}
-      <Explicacao id={id} />
+      <Explicacao id={id} className="ml-1.5 -mt-0.5" />
     </span>
   );
 }
