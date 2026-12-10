@@ -23,6 +23,7 @@
   --neutral: 220 9% 62%;
   --neutral-soft: 220 10% 15%;
   --wave-1: 222 60% 62%;
+  --wave-3: 270 60% 66%;
   --sidebar-background: 0 0% 8%;
   --sidebar-foreground: 0 0% 82%;
   --sidebar-accent: 355 45% 16%;
@@ -635,3 +636,10 @@
 .dark :where(.border-stone-100, .border-stone-200, .border-stone-300, .divide-stone-100, .divide-stone-200) { border-color: hsl(var(--border)); }
 .dark :where(.text-black) { color: hsl(var(--foreground)); }
 .dark :where(.bg-white) { background-color: hsl(var(--card)); }
+
+/*
+ * 3) `text-warning-foreground` é quase preto: serve em cima do amarelo sólido
+ *    (bg-warning) e, no claro, também como texto comum. No escuro, fora do
+ *    amarelo sólido, ele vira o próprio âmbar para continuar legível.
+ */
+.dark :where(.text-warning-foreground:not(.bg-warning, .bg-warning *)) { color: hsl(var(--warning)); }
