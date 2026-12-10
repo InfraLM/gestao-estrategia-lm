@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -41,7 +42,7 @@ export default function CestaMetas() {
           </TabsList>
           <TabsContent value="2026-2" className="space-y-4 mt-4">
             <Card>
-              <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Scale className="h-4 w-4 text-primary" /> Regra da cesta</CardTitle></CardHeader>
+              <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Scale className="h-4 w-4 text-primary" /> Regra da cesta<Explicacao id="metas.cesta.regra" /></CardTitle></CardHeader>
               <CardContent className="space-y-3">
                 <div className="grid md:grid-cols-2 gap-3">
                   {(cesta.regra as typeof data.regra).map((r) => (
@@ -51,7 +52,7 @@ export default function CestaMetas() {
                     </div>
                   ))}
                 </div>
-                <div className="text-xs font-semibold">Peso de cada OKR no componente corporativo</div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold">Peso de cada OKR no componente corporativo<Explicacao id="metas.cesta.pesos-okr" /></div>
                 <Table>
                   <TableHeader>
                     <TableRow><TableHead>Diretor</TableHead><TableHead>Cadeira</TableHead><TableHead>OKR1</TableHead><TableHead>OKR2</TableHead><TableHead>OKR3</TableHead><TableHead>NSM</TableHead></TableRow>

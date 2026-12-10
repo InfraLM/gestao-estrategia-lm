@@ -10,6 +10,7 @@ import BaseSubmissaoIA from "@/components/BaseSubmissaoIA";
 import { useBaseOverrides } from "@/hooks/useBaseOverrides";
 import { useConteudo } from "@/hooks/useConteudo";
 import { EditarConteudo } from "@/components/EditarConteudo";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 type Kpi = { kpi: string; nivel: string; diretor: string; coDiretor: string; formula: string; situacaoAtual: string; meta2026: string; farol: string; responsavelImplantacao: string; statusImplantacao: string };
 type Obj = { codigo: string; nome: string; kpis: Kpi[] };
@@ -89,7 +90,7 @@ export default function BscArvoreKpis({ rev01 }: { rev01: BscRev01 }) {
       {maes.length ? (
         <section aria-label="Métricas-mãe" className="rounded-lg bg-card border border-border p-4 space-y-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <h3 className="text-sm font-semibold">Métricas-mãe (acima do BSC)</h3>
+            <h3 className="text-sm font-semibold inline-flex items-center gap-1.5">Métricas-mãe (acima do BSC) <Explicacao id="estrategia.bsc.metricas-mae" /></h3>
             <span className="text-xs text-muted-foreground">{objs.length} objetivos estratégicos</span>
           </div>
           <div className="grid gap-3 md:grid-cols-3">
@@ -107,17 +108,18 @@ export default function BscArvoreKpis({ rev01 }: { rev01: BscRev01 }) {
         <div className="rounded-lg bg-card border border-border p-4 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <span className="text-xs font-bold tracking-widest text-primary">BHAG</span>
-            <span className="font-semibold">1 milhão de vidas salvas até 2034</span>
+            <span className="font-semibold">1 milhão de vidas salvas até 2034</span><Explicacao id="estrategia.bsc.metricas-mae" />
           </div>
           <span className="text-xs text-muted-foreground">{objs.length} objetivos estratégicos</span>
         </div>
       )}
       <div className="flex items-center gap-2 flex-wrap text-xs text-muted-foreground">
         <Badge className="bg-primary text-primary-foreground">{db ? "Rev.03 · vigente" : "Rev.02"}</Badge>
+        <Explicacao id="estrategia.bsc.revisao" />
         <EditarConteudo chave="bsc.rev02" padrao={rev02 as Obj[]} titulo="Detalhes dos KPIs (fórmula, situação e metas da Rev.02)" />
         <span>BSC Rev.03 (proposta 22/10/2026) — apenas KPIs Estratégicos e Táticos; detalhes herdados da árvore Rev.02 quando o KPI foi mantido.</span>
       </div>
-      <p className="text-xs text-muted-foreground italic">Leitura de baixo para cima: pessoas, cultura e tecnologia habilitam os processos; processos entregam valor ao cliente; o cliente sustenta o resultado financeiro.</p>
+      <p className="text-xs text-muted-foreground italic"><Explicacao id="estrategia.bsc.arvore-kpis" className="mr-1" />Leitura de baixo para cima: pessoas, cultura e tecnologia habilitam os processos; processos entregam valor ao cliente; o cliente sustenta o resultado financeiro.</p>
 
       {PERSP.map((p) => {
         const grupo = objs.filter((o) => o.codigo.startsWith(p.prefixo));
@@ -128,6 +130,7 @@ export default function BscArvoreKpis({ rev01 }: { rev01: BscRev01 }) {
               <div className="flex items-center gap-2">
                 <p.icon className="h-5 w-5" />
                 <CardTitle className="text-lg">Perspectiva {p.nome}</CardTitle>
+                <Explicacao id="estrategia.bsc.perspectiva" />
               </div>
             </CardHeader>
             <CardContent className="grid md:grid-cols-2 gap-4">
@@ -136,6 +139,7 @@ export default function BscArvoreKpis({ rev01 }: { rev01: BscRev01 }) {
                   <div className="flex items-center gap-2 mb-3">
                     <Badge variant="outline" className="font-mono text-xs">{o.codigo}</Badge>
                     <h4 className="font-semibold text-sm">{o.nome}</h4>
+                    <Explicacao id="estrategia.bsc.objetivo" />
                   </div>
                   <div className="space-y-1.5">
                     {o.kpis.map((k) => <KpiLinha key={k.kpi} k={k} />)}
@@ -151,7 +155,7 @@ export default function BscArvoreKpis({ rev01 }: { rev01: BscRev01 }) {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-sm flex items-center gap-2"><History className="h-4 w-4" /> Histórico de revisões</CardTitle>
+            <CardTitle className="text-sm flex items-center gap-2"><History className="h-4 w-4" /> Histórico de revisões <Explicacao id="estrategia.bsc.historico-revisoes" /></CardTitle>
             <Button size="sm" variant="outline" onClick={() => setHist(!hist)}>{hist ? "Ocultar Rev.01" : "Ver Rev.01"}</Button>
           </div>
           <div className="text-xs text-muted-foreground space-y-0.5 mt-2">

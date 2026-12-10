@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { Explicacao, TituloComAjuda } from '@/components/ajuda/Explicacao';
 import { ArrowDown, ArrowUp, Archive, ArchiveRestore, Eye, History, Plus, Trash2, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -111,7 +112,7 @@ export default function ConfigEstruturado({ data, reload }: { data: Dados; reloa
   const publicadas = new Set(base.perguntas.flat().map(p => p.id));
   return <section className="space-y-4">
     <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border rounded-md bg-card p-3">
-      <h3 className="font-semibold mr-auto">Editor do formulário</h3>
+      <h3 className="font-semibold mr-auto"><TituloComAjuda id="outros.pre-offsite-config.editor">Editor do formulário</TituloComAjuda></h3>
       <span className="text-xs text-muted-foreground" role="status">{sujo ? 'Alterações não salvas' : rascunhoEm ? `Rascunho salvo ${new Date(rascunhoEm).toLocaleString('pt-BR')}` : 'Sem rascunho · igual à versão publicada'}</span>
       <Button size="sm" variant="outline" disabled={busy} onClick={salvarRascunho}>Salvar rascunho</Button>
       <Button size="sm" variant="outline" disabled={busy || (!rascunhoEm && !sujo)} onClick={previa}><Eye className="h-4 w-4 mr-1" />Pré-visualizar</Button>
@@ -148,7 +149,7 @@ export default function ConfigEstruturado({ data, reload }: { data: Dados; reloa
         {s.t === 'campos4A' && <div className="space-y-3"><h3 className="font-semibold">Campos de cada projeto da 4A</h3><p className="text-sm text-muted-foreground">Valem para todos os projetos da lista. As respostas ficam guardadas por projeto e pelo nome do campo.</p><EditorCampos campos={draft.campos4A?.length ? draft.campos4A : CAMPOS_4A} onChange={v => mudar(c => ({ ...c, campos4A: v }))} ctx={ctxDe(4, '4A')} escopo="campos" renomear={renomear} remover={remover} /></div>}
         {s.t === 'camposRiscos' && <div className="space-y-3"><h3 className="font-semibold">Campos de cada grande escolha (5.riscos)</h3><EditorCampos campos={draft.camposRiscos?.length ? draft.camposRiscos : CAMPOS_RISCOS} onChange={v => mudar(c => ({ ...c, camposRiscos: v }))} ctx={ctxDe(5, '5.riscos')} escopo="campos" renomear={renomear} remover={remover} /></div>}
         {s.t === 'caixas' && <EditorCaixas caixas={draft.caixas ?? {}} set={v => mudar(c => ({ ...c, caixas: v }))} />}
-        {s.t === 'historico' && <div className="space-y-3"><h3 className="font-semibold">Versões publicadas</h3><p className="text-sm text-muted-foreground">“Restaurar como rascunho” carrega a versão no editor sem publicar. Perguntas e itens criados depois ficam arquivados, sem perder respostas.</p>
+        {s.t === 'historico' && <div className="space-y-3"><h3 className="font-semibold"><TituloComAjuda id="outros.pre-offsite-config.versoes">Versões publicadas</TituloComAjuda></h3><p className="text-sm text-muted-foreground">“Restaurar como rascunho” carrega a versão no editor sem publicar. Perguntas e itens criados depois ficam arquivados, sem perder respostas.</p>
           {(versoes ?? []).map(v => <div key={v.id} className="flex flex-wrap items-center gap-2 border rounded-md p-3 text-sm"><span className="font-medium">{new Date(v.criado_em).toLocaleString('pt-BR')}</span><Badge variant="outline">{v.acao === 'publicacao_config' ? 'Publicação pelo editor' : 'Gravação'}</Badge><span className="text-muted-foreground">{v.depois?.conteudo?.versao}{v.depois?.conteudo?.revisao_config ? ` r${v.depois.conteudo.revisao_config}` : ''}</span><Button size="sm" variant="outline" className="ml-auto" onClick={() => restaurar(v)}>Restaurar como rascunho</Button></div>)}
           {versoes?.length === 0 && <p className="text-sm">Nenhuma versão registrada.</p>}</div>}
       </div>

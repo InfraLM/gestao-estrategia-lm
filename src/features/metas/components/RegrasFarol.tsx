@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
@@ -71,11 +72,11 @@ export default function RegrasFarol() {
 
       <Card className="p-4 space-y-3">
         <div>
-          <h2 className="font-semibold">Como o farol funciona</h2>
+          <h2 className="font-semibold"><TituloComAjuda id="metas.farol.como-funciona">Como o farol funciona</TituloComAjuda></h2>
           <p className="text-sm text-muted-foreground">Verde: na meta. <span className={`rounded px-1 ${COR_AMARELO}`}>Amarelo</span>: abaixo da meta, mas perto dela (dentro da faixa abaixo). Vermelho: fora da faixa, ou fora da meta sem número para medir (meta declarada pelo diretor ou entrega).</p>
         </div>
         <div className="space-y-2">
-          <h3 className="text-sm font-semibold">1. Faixa do amarelo para todos os indicadores</h3>
+          <h3 className="text-sm font-semibold"><TituloComAjuda id="metas.farol.faixa-geral">1. Faixa do amarelo para todos os indicadores</TituloComAjuda></h3>
           <div className="flex flex-wrap items-end gap-3">
             <div className="w-32 space-y-1"><Label htmlFor="farol-geral">Até (% da meta)</Label><Input id="farol-geral" inputMode="decimal" value={geral} onChange={(e) => setGeral(e.target.value)} disabled={!regras.ativas || busy} /></div>
             <div className="min-w-[220px] flex-1 space-y-1"><Label htmlFor="farol-geral-motivo">Motivo da mudança (opcional)</Label><Input id="farol-geral-motivo" value={motivoGeral} maxLength={1000} onChange={(e) => setMotivoGeral(e.target.value)} disabled={!regras.ativas || busy} /></div>
@@ -88,7 +89,7 @@ export default function RegrasFarol() {
 
       <Card className="p-4 space-y-3">
         <div>
-          <h3 className="text-sm font-semibold">2. Exceções por indicador</h3>
+          <h3 className="text-sm font-semibold"><TituloComAjuda id="metas.farol.excecoes">2. Exceções por indicador</TituloComAjuda></h3>
           <p className="text-xs text-muted-foreground">Para um indicador que precisa de uma faixa diferente da geral. Se o indicador tiver uma tolerância cadastrada na unidade da meta (em Cadastros), ela continua valendo no lugar desta.</p>
         </div>
         {excecoes.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma exceção: todos os indicadores usam a faixa geral ({fmtPct(regras.geralPct)}).</p> : (
@@ -121,7 +122,7 @@ export default function RegrasFarol() {
       </Card>
 
       <Card className="p-4 space-y-2">
-        <h3 className="text-sm font-semibold">3. Histórico de mudanças</h3>
+        <h3 className="text-sm font-semibold"><TituloComAjuda id="metas.farol.historico">3. Histórico de mudanças</TituloComAjuda></h3>
         {!regras.ativas ? <p className="text-sm text-muted-foreground">Aparece aqui depois que as regras forem ativadas.</p>
           : historico.isLoading ? <p className="text-sm text-muted-foreground">Carregando…</p>
           : (historico.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma mudança ainda. A regra em uso é a padrão de 5%.</p>

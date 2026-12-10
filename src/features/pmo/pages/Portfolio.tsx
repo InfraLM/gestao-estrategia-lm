@@ -42,6 +42,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useBaseOrganizacional } from '@/hooks/useBaseOrganizacional';
 import { useModuleAccess } from '@/hooks/useModuleAccess';
 import PessoaSelect from '@/components/estrutura/PessoaSelect';
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 const statusCols: Projeto["status"][] = ["Backlog", "A Iniciar", "Em Andamento", "Validação", "Encerramento", "Concluído"];
 
@@ -86,7 +87,12 @@ export default function Portfolio() {
   const toggleGroup = (k: string) => setCollapsed(c => ({ ...c, [k]: !c[k] }));
 
   const columns = ["ID","Projeto","Diretor","Classif.","Categoria","Wave","Objetivos","KRs","Status BC","Período","Budget","Status","ICE",""] as const;
-  const defaultWidths = [70, 240, 180, 160, 200, 80, 160, 140, 140, 130, 120, 130, 110, 100];
+  const defaultWidths = [70, 240, 180, 160, 200, 100, 160, 140, 140, 130, 120, 130, 110, 100];
+  const ajudaColuna: Record<string, string> = {
+    "Classif.": "pmo.portfolio.classificacao", Categoria: "pmo.portfolio.categoria", Wave: "pmo.portfolio.wave",
+    Objetivos: "pmo.portfolio.objetivos", KRs: "pmo.portfolio.krs", "Status BC": "pmo.portfolio.status-bc",
+    "Período": "pmo.portfolio.periodo", Budget: "pmo.portfolio.budget", Status: "pmo.portfolio.status", ICE: "pmo.portfolio.ice",
+  };
   const [colWidths, setColWidths] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem("portfolio.colWidths");
@@ -300,6 +306,7 @@ export default function Portfolio() {
                   {columns.map((h, i) => (
                     <th key={h || `c${i}`} className="text-left px-4 py-3 font-semibold whitespace-nowrap relative truncate select-none">
                       {h}
+                      {ajudaColuna[h] && <Explicacao id={ajudaColuna[h]} className="ml-1 align-middle" />}
                       {i < columns.length - 1 && (
                         <span
                           onMouseDown={(e) => startResize(i, e)}

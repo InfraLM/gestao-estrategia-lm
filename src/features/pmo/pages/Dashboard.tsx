@@ -19,6 +19,7 @@ import {
 import { cn } from "@/lib/utils";
 import AderenciaOkrs from "@/features/pmo/components/AderenciaOkrs";
 import DashboardPortfolioExtras from "@/features/pmo/components/DashboardPortfolioExtras";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 
 const fmtBRL = (n: number) => `R$ ${(n / 1_000_000).toFixed(2)}M`;
 
@@ -400,6 +401,7 @@ export default function Dashboard() {
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground font-semibold">
             <Filter className="h-3.5 w-3.5" /> Classificação
+            <Explicacao id="pmo.dashboard.filtro-classificacao" />
           </div>
           <button
             onClick={() => setFilterClasses([])}
@@ -450,7 +452,7 @@ export default function Dashboard() {
         <DialogContent className="max-w-6xl">
           <DialogHeader>
             <DialogTitle>
-              Projetos do portfólio
+              <TituloComAjuda id="pmo.dashboard.lista-projetos">Projetos do portfólio</TituloComAjuda>
               <span className="ml-2 text-sm font-normal text-muted-foreground">
                 {isAll ? "Todas as classificações" : filterClasses.join(", ")} · {bTotal} resultado(s){bLoading && " · carregando…"}
               </span>
@@ -580,6 +582,7 @@ export default function Dashboard() {
             <div>
               <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
                 Total no Portfólio {!isAll && <span className="text-primary normal-case">· filtrado</span>}
+                <Explicacao id="pmo.dashboard.total-portfolio" className="ml-1" />
               </div>
               <div className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">{totalFiltered}</div>
               {!isAll && <div className="text-xs text-muted-foreground mt-0.5">de {totaisPortfolio.total} no portfólio</div>}
@@ -607,7 +610,7 @@ export default function Dashboard() {
         <Card className="p-5 shadow-card hover:shadow-elevated transition-shadow">
           <div className="flex items-start justify-between mb-3">
             <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Em Andamento</div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Em Andamento <Explicacao id="pmo.dashboard.em-andamento" className="ml-1" /></div>
               <div className="mt-2 text-3xl font-semibold tracking-tight tabular-nums text-success">{ativosFiltered}</div>
             </div>
             <TrendingUp className="h-5 w-5 text-success" />
@@ -623,7 +626,7 @@ export default function Dashboard() {
         <Card className="p-5 shadow-card hover:shadow-elevated transition-shadow">
           <div className="flex items-start justify-between mb-3">
             <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Budget Levantado</div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Budget Levantado <Explicacao id="pmo.dashboard.budget-levantado" className="ml-1" /></div>
               <div className="mt-2 text-3xl font-semibold tracking-tight">{fmtBRL(totaisPortfolio.budgetTotal)}</div>
             </div>
             <BarChart3 className="h-5 w-5 text-foreground" />
@@ -647,7 +650,7 @@ export default function Dashboard() {
         <Card className="p-5 shadow-card hover:shadow-elevated transition-shadow">
           <div className="flex items-start justify-between">
             <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">BC Aprovado</div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">BC Aprovado <Explicacao id="pmo.dashboard.bc-aprovado" className="ml-1" /></div>
               <div className="mt-2 text-3xl font-semibold tracking-tight text-info">{totaisPortfolio.bcAprovadoPct}%</div>
             </div>
             <ShieldCheck className="h-5 w-5 text-info" />
@@ -674,7 +677,7 @@ export default function Dashboard() {
               <Calendar className="h-5 w-5" />
             </div>
             <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Visão 2026</div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Visão 2026 <Explicacao id="pmo.dashboard.visao-2026" className="ml-1" /></div>
               <div className="flex items-baseline gap-2">
                 <div className="text-3xl font-semibold tabular-nums">{total2026}</div>
                 <div className="text-xs text-muted-foreground">projetos previstos</div>
@@ -714,7 +717,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <Card className="p-5 shadow-card">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold">Status por Classificação</h3>
+            <h3 className="font-semibold"><TituloComAjuda id="pmo.dashboard.status-por-classificacao">Status por Classificação</TituloComAjuda></h3>
             <span className="text-xs text-muted-foreground">Quantidade</span>
           </div>
           <ResponsiveContainer width="100%" height={280}>
@@ -764,7 +767,7 @@ export default function Dashboard() {
 
         <Card className="p-5 shadow-card">
           <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
-            <h3 className="font-semibold">Distribuição de Waves por Semestre</h3>
+            <h3 className="font-semibold"><TituloComAjuda id="pmo.dashboard.waves-por-semestre">Distribuição de Waves por Semestre</TituloComAjuda></h3>
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" size="sm" className="h-8 gap-1">
@@ -913,7 +916,7 @@ export default function Dashboard() {
         {/* NOVO: Distribuição por Classificação (donut) */}
         <Card className="p-5 shadow-card">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold">Distribuição por Classificação</h3>
+            <h3 className="font-semibold"><TituloComAjuda id="pmo.dashboard.distribuicao-classificacao">Distribuição por Classificação</TituloComAjuda></h3>
             <span className="text-xs text-muted-foreground">Total: {totalFiltered}</span>
           </div>
           <div className="flex items-center gap-4">
@@ -956,7 +959,7 @@ export default function Dashboard() {
 
         <Card className="p-5 shadow-card">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold">Maturidade de Business Case</h3>
+            <h3 className="font-semibold"><TituloComAjuda id="pmo.dashboard.maturidade-bc">Maturidade de Business Case</TituloComAjuda></h3>
             <span className="text-xs text-muted-foreground">% do recorte</span>
           </div>
           <div className="flex items-center gap-4">
@@ -997,7 +1000,7 @@ export default function Dashboard() {
         <Card className="p-5 shadow-card xl:col-span-2">
           <div className="flex items-start justify-between mb-4 gap-3 flex-wrap">
             <div>
-              <h3 className="font-semibold">Status do BC × Andamento do Projeto</h3>
+              <h3 className="font-semibold"><TituloComAjuda id="pmo.dashboard.bc-x-andamento">Status do BC × Andamento do Projeto</TituloComAjuda></h3>
               <p className="text-xs text-muted-foreground mt-0.5">Cruzamento de maturidade do Business Case com a execução. Destaque para projetos já iniciados sem BC finalizado.</p>
             </div>
             <div className={cn(
@@ -1119,7 +1122,7 @@ export default function Dashboard() {
         <Card className="p-5 shadow-card xl:col-span-2">
           <div className="flex items-start justify-between mb-4 gap-3 flex-wrap">
             <div>
-              <h3 className="font-semibold">Quadrante ICE — Impacto × Complexidade</h3>
+              <h3 className="font-semibold"><TituloComAjuda id="pmo.dashboard.quadrante-ice">Quadrante ICE — Impacto × Complexidade</TituloComAjuda></h3>
               <p className="text-xs text-muted-foreground mt-0.5">Projetos no quadrante <span className="font-semibold text-success">Quick Win</span> (alto impacto · baixa complexidade) devem ser priorizados.</p>
             </div>
             <div className="flex flex-wrap gap-2 text-xs">
@@ -1207,7 +1210,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <Card className="p-5 shadow-card">
           <div className="flex items-center justify-between mb-1">
-            <h3 className="font-semibold">Custos Projetados vs. Realizados</h3>
+            <h3 className="font-semibold"><TituloComAjuda id="pmo.dashboard.custos-projetados-realizados">Custos Projetados vs. Realizados</TituloComAjuda></h3>
           </div>
           <div className="flex gap-6 mb-4 text-xs">
             <div><span className="text-muted-foreground">Planejado</span> <span className="font-semibold text-foreground ml-1">R$ 1.666.005</span></div>
@@ -1233,7 +1236,7 @@ export default function Dashboard() {
 
         <Card className="p-5 shadow-card">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold">ROI Projetado por Wave</h3>
+            <h3 className="font-semibold"><TituloComAjuda id="pmo.dashboard.roi-por-wave">ROI Projetado por Wave</TituloComAjuda></h3>
             <span className="text-xs text-muted-foreground">R$ Milhões · 2026 → 2030</span>
           </div>
           <ResponsiveContainer width="100%" height={280}>

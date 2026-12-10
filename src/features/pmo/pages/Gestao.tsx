@@ -12,6 +12,7 @@ import { SubmissaoProjetoDialog } from "@/features/pmo/components/SubmissaoProje
 import { Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { exportToCSV } from "@/lib/exportCsv";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 export default function Gestao() {
   const [q, setQ] = useState("");
@@ -84,7 +85,7 @@ export default function Gestao() {
         <Card {...kpiProps(null)}>
           <div className="flex items-start justify-between">
             <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Projetos iniciados</div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Projetos iniciados <Explicacao id="pmo.gestao.projetos-iniciados" className="ml-1" /></div>
               <div className="mt-2 text-3xl font-semibold tabular-nums">{iniciados.length}</div>
             </div>
             <FolderKanban className="h-5 w-5 text-foreground" />
@@ -93,7 +94,7 @@ export default function Gestao() {
         <Card {...kpiProps("On-Track")}>
           <div className="flex items-start justify-between">
             <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">On-Track</div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">On-Track <Explicacao id="pmo.gestao.on-track" className="ml-1" /></div>
               <div className="mt-2 text-3xl font-semibold tabular-nums text-success">{onTrack}</div>
             </div>
             <TrendingUp className="h-5 w-5 text-success" />
@@ -102,7 +103,7 @@ export default function Gestao() {
         <Card {...kpiProps("Alerta")}>
           <div className="flex items-start justify-between">
             <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Alerta</div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Alerta <Explicacao id="pmo.gestao.alerta" className="ml-1" /></div>
               <div className="mt-2 text-3xl font-semibold tabular-nums text-warning-foreground">{alerta}</div>
             </div>
             <Clock className="h-5 w-5 text-warning-foreground" />
@@ -111,7 +112,7 @@ export default function Gestao() {
         <Card {...kpiProps("Off-Track")}>
           <div className="flex items-start justify-between">
             <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Off-Track</div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Off-Track <Explicacao id="pmo.gestao.off-track" className="ml-1" /></div>
               <div className="mt-2 text-3xl font-semibold tabular-nums text-destructive">{offTrack}</div>
             </div>
             <AlertTriangle className="h-5 w-5 text-destructive" />
@@ -154,7 +155,7 @@ export default function Gestao() {
 
                 <div className="mb-4">
                   <div className="flex items-center justify-between text-xs mb-1.5">
-                    <span className="text-muted-foreground">Execução financeira</span>
+                    <span className="inline-flex items-center gap-1.5 text-muted-foreground">Execução financeira<Explicacao id="pmo.gestao.execucao-financeira" /></span>
                     <span className="tabular-nums font-medium">{exec.toFixed(0)}%</span>
                   </div>
                   <div className="h-2 rounded-full bg-muted overflow-hidden">

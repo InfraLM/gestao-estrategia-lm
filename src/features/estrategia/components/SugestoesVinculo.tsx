@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Check, X, Sparkles, RefreshCw, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 const db = supabase;
 type Alvo = { id: string; tipo: string; codigo: string; nome: string; perspectiva: string; origem: string };
@@ -85,14 +86,14 @@ export default function SugestoesVinculo() {
   const candidatas = resumo?.candidatos.slice(0, resumo.limite) ?? [];
   return <div className="space-y-4">
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><h2 className="text-lg font-semibold">Sugestões de vínculo</h2><p className="text-sm text-muted-foreground">Governança e CEO · Lovable AI · {resumo?.semestre ?? '—'}</p></div>
+      <div><h2 className="text-lg font-semibold inline-flex items-center gap-1.5">Sugestões de vínculo <Explicacao id="estrategia.sugestoes.visao-geral" /></h2><p className="text-sm text-muted-foreground">Governança e CEO · Lovable AI · {resumo?.semestre ?? '—'}</p></div>
       <Button variant="outline" size="sm" onClick={() => void carregar()} disabled={ocupado}><RefreshCw className="mr-2 h-4 w-4" />Atualizar</Button>
     </div>
     {erro && <p role="alert" className="text-sm text-destructive">{erro}</p>}
     {!resumo && !erro && <p className="text-sm text-muted-foreground">Carregando fila…</p>}
     {resumo && <>
       <div className="flex flex-wrap items-center gap-3 border-y py-3">
-        <Badge variant="outline">{novos.length} sem sugestão</Badge>
+        <Explicacao id="estrategia.sugestoes.fila" className="-mr-1" /><Badge variant="outline">{novos.length} sem sugestão</Badge>
         <Badge variant="outline">{sugestoes.filter(s => s.status === 'pendente').length} pendentes</Badge>
         <span className="text-sm text-muted-foreground">Próxima geração: {candidatas.length} itens · limite {resumo.limite} · lotes de {resumo.lote}</span>
         <label className="flex items-center gap-2 text-sm"><Checkbox checked={novamente} onCheckedChange={v => setNovamente(v === true)} disabled={ocupado} />Gerar de novo (inclui rejeitadas)</label>
@@ -117,7 +118,7 @@ export default function SugestoesVinculo() {
         return <article key={s.id} className="flex items-start gap-3 py-4">
           {s.status === 'pendente' && <Checkbox className="mt-1" aria-label={`Selecionar ${f?.codigo ?? s.id} para ${a?.codigo ?? s.ref_id}`} checked={selecionadas.includes(s.id)} onCheckedChange={() => toggle(s.id)} disabled={ocupado} />}
           <div className="min-w-0 flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{s.origem_tipo === 'acao' ? 'Ata' : 'Decisão'}</Badge><Badge variant="secondary">Confiança {confiancas[s.confianca]}</Badge><span className="text-xs text-muted-foreground">{f?.comite}</span><Badge variant="outline">{s.status}</Badge></div>
+            <div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{s.origem_tipo === 'acao' ? 'Ata' : 'Decisão'}</Badge><Badge variant="secondary">Confiança {confiancas[s.confianca]}</Badge><Explicacao id="estrategia.sugestoes.confianca" className="-ml-1" /><span className="text-xs text-muted-foreground">{f?.comite}</span><Badge variant="outline">{s.status}</Badge></div>
             <p className="break-words text-sm font-medium">{f ? `${f.codigo} · ${f.titulo}` : 'Fonte já vinculada'}</p>
             <p className="break-words text-sm text-primary">→ {a ? `${a.codigo} · ${a.nome}` : 'Item não vigente'} {a && <span className="text-muted-foreground">· {a.perspectiva}</span>}</p>
             <p className="text-sm">{s.justificativa}</p><blockquote className="border-l-2 border-primary pl-3 text-sm text-muted-foreground">“{s.trecho}”</blockquote>

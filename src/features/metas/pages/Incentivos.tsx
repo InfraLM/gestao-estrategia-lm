@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -56,7 +57,7 @@ export default function Incentivos() {
   const texto = (t: string | null) => <EstruturaTexto texto={t} acessoSocios={false} />;
   return <div className="min-w-0 space-y-6">
     <p className="border-l-4 border-primary bg-muted px-4 py-3 text-sm">Esta tela mostra regras, métricas, pesos e gatilhos. Valores de remuneração não são registrados no app.</p>
-    <h2 className="text-lg font-semibold">Sistemas de incentivo</h2>
+    <h2 className="text-lg font-semibold"><TituloComAjuda id="metas.incentivos.sistema">Sistemas de incentivo</TituloComAjuda></h2>
     {query.isPending ? <p role="status" className="flex items-center gap-2 py-12"><Loader2 className="h-5 w-5 animate-spin" />Carregando sistemas…</p>
       : query.isError ? <div role="alert"><p className="text-destructive">Não foi possível carregar os sistemas.</p><Button variant="outline" onClick={() => query.refetch()}>Tentar novamente</Button></div>
       : !cadeira ? <p className="py-12 text-center text-muted-foreground">Nenhum sistema de incentivo encontrado</p>
@@ -65,11 +66,11 @@ export default function Incentivos() {
         {metas.isPending ? <p role="status">Carregando metas…</p> : metas.isError ? <div role="alert"><p className="text-destructive">Não foi possível carregar as metas.</p><Button variant="outline" onClick={() => metas.refetch()}>Tentar novamente</Button></div> : sistemas.map(s => {
           const vivo = sistemaMetasAoVivo(s.nome);
           return <article key={s.id} className="min-w-0 rounded-lg border bg-card p-4 sm:p-6">
-            <header className="space-y-3 border-b pb-4"><h3 className="break-words text-lg font-semibold">{texto(s.nome)}</h3><p className="text-sm text-muted-foreground">{s.periodo || "Período a definir"}</p><div className="text-sm"><span className="font-semibold">Gatilho: </span>{texto(s.gatilho)}</div><div className="whitespace-pre-wrap break-words text-sm"><span className="font-semibold">Regra: </span>{texto(s.regra_resumo)}</div></header>
+            <header className="space-y-3 border-b pb-4"><h3 className="break-words text-lg font-semibold">{texto(s.nome)}</h3><p className="text-sm text-muted-foreground">{s.periodo || "Período a definir"}</p><div className="text-sm"><span className="inline-flex items-center gap-1 font-semibold">Gatilho:<Explicacao id="metas.incentivos.gatilho" /></span>{" "}{texto(s.gatilho)}</div><div className="whitespace-pre-wrap break-words text-sm"><span className="font-semibold">Regra: </span>{texto(s.regra_resumo)}</div></header>
             {Object.entries(BLOCOS_METAS).map(([origem, titulo]) => {
               const indicadores = metas.data?.indicadores.filter(i => agruparOrigemMeta(i.origem) === origem) ?? [];
               const proprias = metas.data?.proprias.filter(m => m.sistema_id === s.id && agruparOrigemMeta(m.origem) === origem) ?? [];
-              return <section key={origem} className="min-w-0 pt-5"><h4 className="mb-3 font-semibold">{titulo}</h4><Table><TableHeader><TableRow>{(vivo ? ["Código", "Nome", "Peso", "Meta", "Sentido"] : ["Referência", "Descrição", "Peso", "Meta", "Período"]).map(t => <TableHead key={t}>{t}</TableHead>)}</TableRow></TableHeader><TableBody>
+              return <section key={origem} className="min-w-0 pt-5"><h4 className="mb-3 font-semibold"><TituloComAjuda id="metas.incentivos.blocos">{titulo}</TituloComAjuda></h4><Table><TableHeader><TableRow>{(vivo ? ["Código", "Nome", "Peso", "Meta", "Sentido"] : ["Referência", "Descrição", "Peso", "Meta", "Período"]).map(t => <TableHead key={t}>{t}</TableHead>)}</TableRow></TableHeader><TableBody>
                 {vivo ? indicadores.map(i => <TableRow key={i.id}><TableCell className="whitespace-nowrap">{i.codigo}</TableCell><TableCell className="min-w-[200px]">{i.nome}</TableCell><TableCell>{i.peso}</TableCell><TableCell className="min-w-[160px]">{formatarMeta(i)}</TableCell><TableCell>{i.sentido}</TableCell></TableRow>) : proprias.map(m => <TableRow key={m.id}><TableCell>{texto(m.referencia_codigo)}</TableCell><TableCell className="min-w-[200px]">{texto(m.descricao)}</TableCell><TableCell>{m.peso ?? "a definir"}</TableCell><TableCell className="min-w-[160px]">{formatarMeta(m)}</TableCell><TableCell>{m.periodo || "—"}</TableCell></TableRow>)}
                 {(vivo ? !indicadores.length : !proprias.length) && <TableRow><TableCell colSpan={5} className="py-6 text-center text-muted-foreground">Nenhuma meta neste bloco</TableCell></TableRow>}
               </TableBody></Table></section>;

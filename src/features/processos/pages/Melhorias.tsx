@@ -1,6 +1,7 @@
 import { useConteudo } from "@/hooks/useConteudo";
 import PessoaSelect from '@/components/estrutura/PessoaSelect';
 import { EditarConteudo } from "@/components/EditarConteudo";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
@@ -156,6 +157,21 @@ const COLS = [
   { key: "acoes", label: "", w: 60 },
 ] as const;
 
+const COL_AJUDA: Record<string, string> = {
+  origem: "processos.melhorias.coluna-origem",
+  classificacao: "processos.melhorias.coluna-classificacao",
+  okr: "processos.melhorias.coluna-okr",
+  vinculo: "processos.melhorias.coluna-bsc",
+  status: "processos.melhorias.coluna-status",
+};
+
+const KPI_AJUDA: Record<string, string> = {
+  "Total de melhorias": "processos.melhorias.kpi-total",
+  "Melhoria Contínua": "processos.melhorias.kpi-continua",
+  "Com Impacto (EPP)": "processos.melhorias.kpi-epp",
+  "Concluídas": "processos.melhorias.kpi-concluidas",
+};
+
 const ORIGEM_COLORS: Record<Origem, string> = {
   "OKR": "bg-primary/10 text-primary border-primary/30",
   "Área": "bg-slate-100 text-slate-700 border-slate-200",
@@ -290,7 +306,7 @@ export default function Melhorias() {
               ["Concluídas", concluidas, "text-emerald-700", () => { setClassifFilter("Todas"); setStatusFilter("Concluído"); }, statusFilter === "Concluído"],
             ] as [string, number, string, () => void, boolean][]).map(([l, v, c, fn, on]) => (
               <Card key={l} role="button" tabIndex={0} onClick={fn} onKeyDown={(e) => e.key === "Enter" && fn()} className={`p-5 shadow-card cursor-pointer hover:shadow-elevated transition-shadow ${on ? "ring-2 ring-primary" : ""}`}>
-                <div className="text-xs uppercase tracking-wider text-muted-foreground">{l}</div>
+                <div className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-muted-foreground">{l}<Explicacao id={KPI_AJUDA[l]} /></div>
                 <div className={`mt-2 text-3xl font-semibold tabular-nums ${c}`}>{v}</div>
               </Card>
             ))}
@@ -336,6 +352,7 @@ export default function Melhorias() {
                       <h3 className="font-semibold text-lg flex items-center gap-2">
                         <ClipboardList className="h-5 w-5 text-amber-700" />
                         Iniciativas sem área definida
+                        <Explicacao id="processos.melhorias.sem-area" />
                         <Badge variant="outline" className="border-amber-400 bg-amber-100 text-amber-900">{semArea.length}</Badge>
                       </h3>
                       <p className="text-sm text-muted-foreground mt-1">
@@ -551,7 +568,7 @@ export default function Melhorias() {
                     <tr className="bg-muted/40 border-b">
                       {COLS.map((c, i) => (
                         <th key={c.key} className="relative text-left text-xs font-medium text-muted-foreground px-3 py-2 select-none">
-                          {c.label}
+                          <span className="inline-flex items-center gap-1">{c.label}{COL_AJUDA[c.key] && <Explicacao id={COL_AJUDA[c.key]} />}</span>
                           {i < COLS.length - 1 && (
                             <span
                               onMouseDown={(e) => startResize(i, e)}
@@ -759,7 +776,7 @@ export default function Melhorias() {
           <MatrizAmplitude />
 
           <Card className="p-6 shadow-card">
-            <h3 className="font-semibold text-lg mb-4 flex items-center gap-2"><Users className="h-5 w-5 text-primary" /> Papéis e Responsabilidades</h3>
+            <h3 className="font-semibold text-lg mb-4 flex items-center gap-2"><Users className="h-5 w-5 text-primary" /> Papéis e Responsabilidades <Explicacao id="processos.melhorias.papeis" /></h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="p-4 border rounded-lg bg-blue-50">
                 <div className="font-semibold text-blue-900">Gestores de Área</div>
@@ -780,7 +797,7 @@ export default function Melhorias() {
         {/* Rituais */}
         <TabsContent value="rituais" className="space-y-6 mt-6">
           <Card className="p-6 shadow-card">
-            <h3 className="font-semibold text-lg flex items-center gap-2"><Calendar className="h-5 w-5 text-primary" /> Quinzenal · Operacional</h3>
+            <h3 className="font-semibold text-lg flex items-center gap-2"><Calendar className="h-5 w-5 text-primary" /> Quinzenal · Operacional <Explicacao id="processos.melhorias.ritual-quinzenal" /></h3>
             <p className="text-xs text-muted-foreground mb-4">PMO + Escritório de Processos + Gestores</p>
             <table className="w-full text-sm">
               <thead>
@@ -815,7 +832,7 @@ export default function Melhorias() {
           </Card>
 
           <Card className="p-6 shadow-card">
-            <h3 className="font-semibold text-lg flex items-center gap-2"><Calendar className="h-5 w-5 text-primary" /> Mensal · Estratégico</h3>
+            <h3 className="font-semibold text-lg flex items-center gap-2"><Calendar className="h-5 w-5 text-primary" /> Mensal · Estratégico <Explicacao id="processos.melhorias.ritual-mensal" /></h3>
             <p className="text-xs text-muted-foreground mb-4">Diretores + PMO + Escritório de Processos</p>
             <ul className="text-sm space-y-1.5">
               <li>✔ Consolidar impacto em objetivos, KRs e indicadores</li>
@@ -851,7 +868,7 @@ function MatrizClassificacao() {
   const { data } = useConteudo("melh.classificacao", CLASSIF_DEF);
   return (
     <Card className="p-6 shadow-card">
-      <h3 className="font-semibold text-lg mb-2 flex items-center gap-2"><GitBranch className="h-5 w-5 text-primary" /> Classificação das Iniciativas <span className="ml-auto"><EditarConteudo chave="melh.classificacao" padrao={CLASSIF_DEF} titulo="Classificação das Iniciativas" /></span></h3>
+      <h3 className="font-semibold text-lg mb-2 flex items-center gap-2"><GitBranch className="h-5 w-5 text-primary" /> Classificação das Iniciativas <Explicacao id="processos.melhorias.classificacao" /> <span className="ml-auto"><EditarConteudo chave="melh.classificacao" padrao={CLASSIF_DEF} titulo="Classificação das Iniciativas" /></span></h3>
       <p className="text-sm text-muted-foreground mb-5">Cada iniciativa é classificada em uma de três categorias, determinando o nível de governança.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm border-collapse">
@@ -879,7 +896,7 @@ function MatrizAmplitude() {
   const { data } = useConteudo("melh.amplitude", AMPLITUDE_DEF);
   return (
     <Card className="p-6 shadow-card">
-      <h3 className="font-semibold text-lg mb-2 flex items-center gap-2"><ClipboardList className="h-5 w-5 text-primary" /> Tabela de Amplitude <span className="ml-auto"><EditarConteudo chave="melh.amplitude" padrao={AMPLITUDE_DEF} titulo="Tabela de Amplitude" /></span></h3>
+      <h3 className="font-semibold text-lg mb-2 flex items-center gap-2"><ClipboardList className="h-5 w-5 text-primary" /> Tabela de Amplitude <Explicacao id="processos.melhorias.amplitude" /> <span className="ml-auto"><EditarConteudo chave="melh.amplitude" padrao={AMPLITUDE_DEF} titulo="Tabela de Amplitude" /></span></h3>
       <p className="text-sm text-muted-foreground mb-4">
         Qualquer resposta <strong>SIM</strong> classifica automaticamente a iniciativa como <strong>Melhoria com Impacto em Processos (EPP)</strong>.
       </p>

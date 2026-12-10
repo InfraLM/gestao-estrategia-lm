@@ -5,6 +5,7 @@ import { lerFichaEstrategica, parametrosFicha } from "@/lib/linksEstrategicos";
 import { ArrowLeft, ArrowRight, Loader2, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,7 +61,7 @@ export default function SociosInsights() {
   const indice = filtrados.findIndex(i => i.codigo === codigo);
   const mudar = (campo: keyof FiltrosInsights, valor: string) => setFiltros(f => ({ ...f, [campo]: valor }));
   return <div className="min-w-0 space-y-6">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Insights Sócios</h2><span role="status" className="text-sm text-muted-foreground">{filtrados.length} desejos</span></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold"><TituloComAjuda id="outros.socios-insights.desejos">Insights Sócios</TituloComAjuda></h2><span role="status" className="text-sm text-muted-foreground">{filtrados.length} desejos</span></div>
     {ficha.indisponivel && <p role="status" className="text-sm text-muted-foreground">Desejo não encontrado ou sem acesso</p>}
     <div className="space-y-4 border-b pb-6">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -74,7 +75,7 @@ export default function SociosInsights() {
     </div>
     {query.isPending ? <div className="flex items-center justify-center gap-2 py-16" role="status"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />Carregando desejos…</div>
       : query.isError ? <div className="space-y-3 py-12 text-center" role="alert"><p className="text-destructive">Não foi possível carregar os desejos.</p><Button variant="outline" onClick={() => query.refetch()}>Tentar novamente</Button></div>
-      : <Table><TableHeader><TableRow>{["Código", "Desejo", "Origem", "Dono proposto", "Prazo / custo", "Status"].map(coluna => <TableHead key={coluna} className="whitespace-nowrap">{coluna}</TableHead>)}</TableRow></TableHeader><TableBody>
+      : <Table><TableHeader><TableRow>{["Código", "Desejo", "Origem", "Dono proposto", "Prazo / custo", "Status"].map(coluna => <TableHead key={coluna} className="whitespace-nowrap">{coluna === "Status" ? <TituloComAjuda id="outros.socios-insights.status">{coluna}</TituloComAjuda> : coluna}</TableHead>)}</TableRow></TableHeader><TableBody>
         {!filtrados.length ? <TableRow><TableCell colSpan={6} className="h-40 text-center text-muted-foreground">Nenhum desejo encontrado para os filtros</TableCell></TableRow>
           : filtrados.map(insight => <TableRow key={insight.id} className="cursor-pointer" onClick={() => setCodigo(insight.codigo)}>
             <TableCell className="whitespace-nowrap"><Button variant="link" className="h-auto p-0 font-semibold" aria-label={`Abrir desejo ${insight.codigo}`} onClick={e => { e.stopPropagation(); setCodigo(insight.codigo); }}>{insight.codigo || "—"}</Button></TableCell>

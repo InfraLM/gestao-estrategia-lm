@@ -1,13 +1,14 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { calcularEixos, posicionamento, type Eixos, type Respostas } from "@/features/socios/lib/sociosTradeoff";
 import { consensoEixo, identidadesSocios, respostasDoEixo } from "@/features/socios/lib/sociosEixos";
 
-const eixos: { key: keyof Eixos; esquerda: string; direita: string }[] = [
-  { key: "core", esquerda: "Foco no core", direita: "Abrir Motor 2" },
-  { key: "caixa", esquerda: "Preservar caixa", direita: "Acelerar" },
-  { key: "retorno", esquerda: "Reinvestir", direita: "Retorno aos sócios" },
+const eixos: { key: keyof Eixos; esquerda: string; direita: string; ajuda: string }[] = [
+  { key: "core", esquerda: "Foco no core", direita: "Abrir Motor 2", ajuda: "outros.socios-consolidado.eixo-core" },
+  { key: "caixa", esquerda: "Preservar caixa", direita: "Acelerar", ajuda: "outros.socios-consolidado.eixo-caixa" },
+  { key: "retorno", esquerda: "Reinvestir", direita: "Retorno aos sócios", ajuda: "outros.socios-consolidado.eixo-retorno" },
 ];
 const cores = ["socios-cor-0", "socios-cor-1", "socios-cor-2", "socios-cor-3", "socios-cor-4", "socios-cor-5", "socios-cor-6", "socios-cor-7"];
 
@@ -18,7 +19,7 @@ export default function EixosConsolidado({ respondentes }: { respondentes: { id:
     return { ...p, respostas, valores, pos: posicionamento(respostas, valores)?.titulo };
   });
   return <section aria-label="Eixos · os sócios na mesma régua" className="space-y-4 bg-background text-foreground">
-    <h2 className="text-base font-semibold">Eixos · os sócios na mesma régua</h2>
+    <h2 className="text-base font-semibold"><TituloComAjuda id="outros.socios-consolidado.eixos">Eixos · os sócios na mesma régua</TituloComAjuda></h2>
     <div aria-label="Legenda dos respondentes" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
       {pessoas.map(p => <span key={p.id} className="flex items-center gap-2"><span className={`socios-identidade ${cores[p.cor]} grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-bold`}>{p.sigla}</span>{p.nome}</span>)}
     </div>
@@ -26,7 +27,7 @@ export default function EixosConsolidado({ respondentes }: { respondentes: { id:
       {eixos.map(eixo => {
         const consenso = consensoEixo(pessoas.map(p => p.valores[eixo.key]));
         return <Card key={eixo.key} aria-label={`${eixo.esquerda} ↔ ${eixo.direita}`}>
-          <CardHeader className="pb-3"><CardTitle className="text-base">{eixo.esquerda} ↔ {eixo.direita}</CardTitle></CardHeader>
+          <CardHeader className="pb-3"><CardTitle className="text-base"><TituloComAjuda id={eixo.ajuda}>{eixo.esquerda} ↔ {eixo.direita}</TituloComAjuda></CardTitle></CardHeader>
           <CardContent>
             <div className="socios-raias">
               <div className="socios-extremos text-xs font-medium"><span>{eixo.esquerda} ←</span><span className="text-right">→ {eixo.direita}</span></div>
@@ -54,7 +55,7 @@ export default function EixosConsolidado({ respondentes }: { respondentes: { id:
               <div className="socios-escala flex justify-between px-4 text-[10px] text-muted-foreground"><span>0</span><span>50</span><span>100</span></div>
             </div>
             <div className="mt-4 border-t pt-3">
-              <div className="mb-2 text-xs font-medium text-muted-foreground">Faixa de consenso</div>
+              <div className="mb-2 flex items-center gap-1 text-xs font-medium text-muted-foreground">Faixa de consenso<Explicacao id="outros.socios-consolidado.faixa-consenso" /></div>
               <div className="relative mx-4 h-2 rounded-full bg-muted" aria-hidden="true">{consenso && <span className="absolute h-2 min-w-0.5 rounded-full bg-primary" style={{ left: `${consenso.min}%`, width: `${consenso.amplitude}%` }} />}</div>
               <p className="mt-2 text-sm">{!consenso ? "Sem dados suficientes para comparar" : consenso.participantes < 2 ? "Apenas um respondente com dados · comparação indisponível" : `Amplitude ${consenso.amplitude} pts: divergência ${consenso.divergencia}`}</p>
             </div>

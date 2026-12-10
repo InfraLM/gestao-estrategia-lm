@@ -13,10 +13,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import { normalizarNome } from '@/lib/baseOrganizacional';
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 
 const SITUACOES = [
-  { v: "mapeado", l: "Mapeado" }, { v: "sem_cadeira", l: "Sem cadeira" },
-  { v: "coletivo", l: "Coletivo" }, { v: "ignorar", l: "Ignorar" },
+  { v: "mapeado", l: "Mapeado", ajuda: "outros.governanca-integracao.situacao-mapeado" }, { v: "sem_cadeira", l: "Sem cadeira", ajuda: "outros.governanca-integracao.situacao-sem-cadeira" },
+  { v: "coletivo", l: "Coletivo", ajuda: "outros.governanca-integracao.situacao-coletivo" }, { v: "ignorar", l: "Ignorar", ajuda: "outros.governanca-integracao.situacao-ignorar" },
 ] as const;
 type Mapa = { id: string; nome_origem: string; nome_normalizado: string; situacao: string; observacao: string | null; cadeiras: string[] };
 const db = supabase as any;
@@ -92,7 +93,7 @@ export default function GovernancaIntegracao() {
     <div className="space-y-6">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0">
-          <CardTitle>Sincronização com a Governança</CardTitle>
+          <CardTitle><TituloComAjuda id="outros.governanca-integracao.sincronizacao">Sincronização com a Governança</TituloComAjuda></CardTitle>
           <Button onClick={sincronizar} disabled={sincronizando} className="rounded-full">
             {sincronizando ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Sincronizar agora
           </Button>
@@ -112,13 +113,13 @@ export default function GovernancaIntegracao() {
       </Card>
 
       <div className="grid gap-3 sm:grid-cols-5">
-        {SITUACOES.map((s) => <Card key={s.v}><CardContent className="p-4"><div className="text-xs text-muted-foreground">Ações · {s.l}</div><div className="text-2xl font-semibold">{contadores[s.v]}</div></CardContent></Card>)}
-        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Ações sem responsável</div><div className="text-2xl font-semibold">{dados.data?.semNome ?? 0}</div></CardContent></Card>
+        {SITUACOES.map((s) => <Card key={s.v}><CardContent className="p-4"><div className="flex items-center gap-1 text-xs text-muted-foreground">Ações · {s.l}<Explicacao id={s.ajuda} /></div><div className="text-2xl font-semibold">{contadores[s.v]}</div></CardContent></Card>)}
+        <Card><CardContent className="p-4"><div className="flex items-center gap-1 text-xs text-muted-foreground">Ações sem responsável<Explicacao id="outros.governanca-integracao.sem-responsavel" /></div><div className="text-2xl font-semibold">{dados.data?.semNome ?? 0}</div></CardContent></Card>
       </div>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0">
-          <CardTitle>De-para de responsáveis</CardTitle>
+          <CardTitle><TituloComAjuda id="outros.governanca-integracao.de-para">De-para de responsáveis</TituloComAjuda></CardTitle>
           <Select value={filtro} onValueChange={setFiltro}>
             <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="todos">Todas as situações</SelectItem>{SITUACOES.map((s) => <SelectItem key={s.v} value={s.v}>{s.l}</SelectItem>)}</SelectContent>

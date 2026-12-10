@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -90,9 +91,10 @@ export default function CestaMatrizEditavel({ extras }: { extras: (diretor: stri
         return (
           <Card key={c.id}>
             <CardHeader className="pb-2 flex-row items-center justify-between space-y-0 gap-2">
-              <CardTitle className="text-sm flex items-center gap-2"><Users className="h-4 w-4 text-primary" />{c.diretor_nome ?? "—"} <span className="text-muted-foreground font-normal">· {c.nome}</span></CardTitle>
+              <CardTitle className="text-sm flex items-center gap-2"><Users className="h-4 w-4 text-primary" />{c.diretor_nome ?? "—"} <span className="text-muted-foreground font-normal">· {c.nome}</span><Explicacao id="metas.cesta.diretor" /></CardTitle>
               <div className="flex items-center gap-2">
                 <Badge variant={Math.round(soma) === 100 ? "outline" : "destructive"} className="text-[10px]">pesos somam {Math.round(soma * 10) / 10}%</Badge>
+                <Explicacao id="metas.cesta.soma-pesos" />
                 {isGov && <Button size="sm" variant="outline" onClick={() => adicionar(c.id, prefixo)}><Plus className="h-3 w-3 mr-1" /> Indicador</Button>}
               </div>
             </CardHeader>
@@ -100,8 +102,8 @@ export default function CestaMatrizEditavel({ extras }: { extras: (diretor: stri
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Indicador</TableHead><TableHead className="w-48">Meta 2026/2 (texto)</TableHead>
-                    <TableHead className="w-32">Meta numérica</TableHead><TableHead className="w-24">Peso %</TableHead><TableHead className="w-28">Vínculos</TableHead><TableHead className="w-10" />
+                    <TableHead>Indicador</TableHead><TableHead className="w-48"><TituloComAjuda id="metas.cesta.meta-texto">Meta 2026/2 (texto)</TituloComAjuda></TableHead>
+                    <TableHead className="w-32"><TituloComAjuda id="metas.cesta.meta-numerica">Meta numérica</TituloComAjuda></TableHead><TableHead className="w-24"><TituloComAjuda id="metas.cesta.peso">Peso %</TituloComAjuda></TableHead><TableHead className="w-28"><TituloComAjuda id="metas.cesta.vinculos">Vínculos</TituloComAjuda></TableHead><TableHead className="w-10" />
                   </TableRow>
                 </TableHeader>
                 <TableBody>

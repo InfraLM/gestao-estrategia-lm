@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Search, Workflow, Target, ImageOff, Upload, Save, Image as ImageIcon } from "lucide-react";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import { useToast } from "@/hooks/use-toast";
 
 const NIVEIS = ["Gerencial", "Finalístico", "Suporte", "Outros"];
@@ -19,6 +20,13 @@ const MATURIDADES = [
   { v: 1, label: "1 · Inicial" }, { v: 2, label: "2 · Repetível" },
   { v: 3, label: "3 · Definido" }, { v: 4, label: "4 · Gerenciado" }, { v: 5, label: "5 · Otimizado" },
 ];
+
+const NIVEL_AJUDA: Record<string, string> = {
+  "Gerencial": "processos.cadeia-valor.nivel-gerencial",
+  "Finalístico": "processos.cadeia-valor.nivel-finalistico",
+  "Suporte": "processos.cadeia-valor.nivel-suporte",
+  "Outros": "processos.cadeia-valor.nivel-outros",
+};
 
 const nivelColors: Record<string, string> = {
   "Gerencial": "bg-violet-500/15 text-violet-700 border-violet-500/30",
@@ -91,6 +99,7 @@ export default function CadeiaValor() {
               <CardTitle className="text-base flex items-center gap-2">
                 <Badge variant="outline" className={nivelColors[nv]}>{nv}</Badge>
                 <span className="text-muted-foreground text-sm font-normal">{items.length} processos</span>
+                <Explicacao id={NIVEL_AJUDA[nv]} />
               </CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -244,7 +253,7 @@ function DetalheCadeia({
               ? <Input value={edit.area || ""} onChange={e => setEdit({ ...edit, area: e.target.value })} />
               : <span>{edit.area || "—"}</span>}
           </Field>
-          <Field label="Nível">
+          <Field label="Nível" ajuda="processos.cadeia-valor.campo-nivel">
             {isAdmin ? (
               <Select value={edit.nivel || ""} onValueChange={v => setEdit({ ...edit, nivel: v })}>
                 <SelectTrigger className="h-9"><SelectValue placeholder="—" /></SelectTrigger>
@@ -252,7 +261,7 @@ function DetalheCadeia({
               </Select>
             ) : <span>{edit.nivel || "—"}</span>}
           </Field>
-          <Field label="Status">
+          <Field label="Status" ajuda="processos.cadeia-valor.campo-status">
             {isAdmin ? (
               <Select value={edit.status || ""} onValueChange={v => setEdit({ ...edit, status: v })}>
                 <SelectTrigger className="h-9"><SelectValue placeholder="—" /></SelectTrigger>
@@ -260,7 +269,7 @@ function DetalheCadeia({
               </Select>
             ) : <span>{edit.status || "—"}</span>}
           </Field>
-          <Field label="Maturidade">
+          <Field label="Maturidade" ajuda="processos.cadeia-valor.campo-maturidade">
             {isAdmin ? (
               <Select value={edit.maturidade ? String(edit.maturidade) : ""} onValueChange={v => setEdit({ ...edit, maturidade: Number(v) })}>
                 <SelectTrigger className="h-9"><SelectValue placeholder="—" /></SelectTrigger>
@@ -268,7 +277,7 @@ function DetalheCadeia({
               </Select>
             ) : <span>{edit.maturidade ?? "—"}</span>}
           </Field>
-          <Field label="Dono do processo">
+          <Field label="Dono do processo" ajuda="processos.cadeia-valor.campo-dono">
             {isAdmin
               ? <Input value={edit.dono || ""} onChange={e => setEdit({ ...edit, dono: e.target.value })} />
               : <span>{edit.dono || "—"}</span>}
@@ -283,11 +292,11 @@ function DetalheCadeia({
         <Card className="border-primary/30 bg-primary/5">
           <CardHeader className="py-3">
             <CardTitle className="text-sm flex items-center gap-2">
-              <Target className="h-4 w-4 text-primary" /> Entrega de Valor
+              <Target className="h-4 w-4 text-primary" /> Entrega de Valor <Explicacao id="processos.cadeia-valor.entrega-de-valor" />
             </CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm pt-0">
-            <Field label="Métrica / KPI">
+            <Field label="Métrica / KPI" ajuda="processos.cadeia-valor.campo-kpi">
               {isAdmin
                 ? <Input value={edit.kpiNome || ""} onChange={e => setEdit({ ...edit, kpiNome: e.target.value })} placeholder="Ex.: SLA atendimento" />
                 : <span>{edit.kpiNome || "—"}</span>}
@@ -297,12 +306,12 @@ function DetalheCadeia({
                 ? <Input value={edit.kpiUnidade || ""} onChange={e => setEdit({ ...edit, kpiUnidade: e.target.value })} placeholder="% / h / un" />
                 : <span>{edit.kpiUnidade || "—"}</span>}
             </Field>
-            <Field label="Meta">
+            <Field label="Meta" ajuda="processos.cadeia-valor.campo-meta">
               {isAdmin
                 ? <Input type="number" value={edit.kpiMeta ?? ""} onChange={e => setEdit({ ...edit, kpiMeta: e.target.value === "" ? undefined : Number(e.target.value) })} />
                 : <span>{edit.kpiMeta ?? "—"}</span>}
             </Field>
-            <Field label="Valor atual">
+            <Field label="Valor atual" ajuda="processos.cadeia-valor.campo-valor-atual">
               {isAdmin
                 ? <Input type="number" value={edit.kpiValor ?? ""} onChange={e => setEdit({ ...edit, kpiValor: e.target.value === "" ? undefined : Number(e.target.value) })} />
                 : <span>{edit.kpiValor ?? "—"}</span>}
@@ -322,10 +331,10 @@ function DetalheCadeia({
   );
 }
 
-function Field({ label, children }: { label: string; children: any }) {
+function Field({ label, ajuda, children }: { label: string; ajuda?: string; children: any }) {
   return (
     <div className="space-y-1">
-      <Label className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</Label>
+      <Label className="text-[11px] uppercase tracking-wide text-muted-foreground inline-flex items-center gap-1">{label}{ajuda && <Explicacao id={ajuda} />}</Label>
       <div>{children}</div>
     </div>
   );

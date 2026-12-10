@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Bell } from "lucide-react";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { contadorDoSino, linkDoPedido, respostaLegivel } from "../lib/pedidos";
 import type { UsePedidosDecisao } from "../hooks/usePedidosDecisao";
@@ -28,7 +29,7 @@ export default function SinoPedidos({ pedidos, uid, ehGov }: Pick<UsePedidosDeci
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 max-w-[calc(100vw-1.5rem)] p-0">
-        <div className="px-4 py-3 border-b border-border text-sm font-semibold">Avisos</div>
+        <div className="flex items-center gap-1.5 px-4 py-3 border-b border-border text-sm font-semibold">Avisos<Explicacao id="outros.pedidos.sino" /></div>
         {total === 0 ? (
           <p className="px-4 py-6 text-sm text-muted-foreground">Nada pendente por aqui.</p>
         ) : (

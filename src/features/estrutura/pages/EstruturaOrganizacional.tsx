@@ -23,6 +23,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useFitFinderAccess } from "@/hooks/useFitFinderAccess";
 import BaseOrganizacional from '@/features/estrutura/components/BaseOrganizacional';
 import { useBaseOrganizacional } from '@/hooks/useBaseOrganizacional';
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 
 const BLOCOS: { titulo: string; campo: keyof Cadeira }[] = [
   { titulo: "Missão", campo: "missao" }, { titulo: "É o D de", campo: "e_o_d_de" },
@@ -70,7 +71,7 @@ export default function EstruturaOrganizacional() {
         {cadeiras.length > 0 && <section aria-label="Árvore organizacional" className="min-w-0 border-b pb-6"><ArvoreCadeiras nos={arvore} nomesMetas={nomesMetas} abrir={setId} /></section>}
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_240px]">
           <div className="relative self-end"><Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input aria-label="Buscar cadeiras" placeholder="Buscar cadeiras" value={busca} onChange={e => setBusca(e.target.value)} className="pl-9" /></div>
-          <div className="min-w-0 space-y-1.5"><Label>Nível</Label><Select value={nivel} onValueChange={setNivel}><SelectTrigger aria-label="Nível"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todos</SelectItem>{Object.entries(NIVEIS).map(([valor, rotulo]) => <SelectItem key={valor} value={valor}>{rotulo}</SelectItem>)}</SelectContent></Select></div>
+          <div className="min-w-0 space-y-1.5"><Label className="inline-flex items-center gap-1.5">Nível<Explicacao id="outros.estrutura.nivel" /></Label><Select value={nivel} onValueChange={setNivel}><SelectTrigger aria-label="Nível"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todos</SelectItem>{Object.entries(NIVEIS).map(([valor, rotulo]) => <SelectItem key={valor} value={valor}>{rotulo}</SelectItem>)}</SelectContent></Select></div>
         </div>
         <Table><TableHeader><TableRow>{["Cadeira", "Nível", "Cadeira superior", "Ocupante", "Missão", "Entregas", "Ativo"].map(c => <TableHead key={c} className="whitespace-nowrap">{c}</TableHead>)}</TableRow></TableHeader><TableBody>
           {!filtradas.length ? <TableRow><TableCell colSpan={7} className="h-40 text-center text-muted-foreground">Nenhuma cadeira encontrada para os filtros</TableCell></TableRow> : filtradas.map(c => <TableRow key={c.id} onClick={() => setId(c.id)} className="cursor-pointer">
@@ -82,7 +83,7 @@ export default function EstruturaOrganizacional() {
       </>}
     </TabsContent></Tabs>
     <Sheet open={!!atual} onOpenChange={aberto => { if (!aberto) setId(null); }}><SheetContent className="h-full w-full overflow-y-auto sm:max-w-2xl">
-      {atual && <><SheetHeader className="space-y-3 border-b pb-6 pr-5 text-left"><Badge variant="secondary" className="w-fit">{rotuloNivel(atual.nivel)}</Badge><SheetTitle className="break-words">{texto(atual.nome)}</SheetTitle><SheetDescription className="whitespace-pre-wrap break-words">{texto(atual.ocupante_nome)}</SheetDescription>
+      {atual && <><SheetHeader className="space-y-3 border-b pb-6 pr-5 text-left"><div className="flex items-center gap-1.5"><Badge variant="secondary" className="w-fit">{rotuloNivel(atual.nivel)}</Badge><Explicacao id="outros.estrutura.ficha" /></div><SheetTitle className="break-words">{texto(atual.nome)}</SheetTitle><SheetDescription className="whitespace-pre-wrap break-words">{texto(atual.ocupante_nome)}</SheetDescription>
         <div className="space-y-2 text-sm"><p><span className="text-muted-foreground">Cadeira superior: </span>{texto(atual.cadeira_pai_id ? porId.get(atual.cadeira_pai_id)?.nome ?? null : null)}</p><p><span className="text-muted-foreground">Cadeira do sistema de metas: </span>{texto(atual.mt_cadeira_id ? nomesMetas.get(atual.mt_cadeira_id) ?? null : null)}</p></div>
        </SheetHeader>{canEdit && <Button className="mt-4" onClick={() => { setEditando(atual); setId(null); }}><Pencil className="mr-2 h-4 w-4" />Editar ficha</Button>}<div className="divide-y">{BLOCOS.map(({ titulo, campo }) => <section key={campo} className="py-5"><h3 className="mb-2 text-sm font-semibold text-muted-foreground">{titulo}</h3><div className="whitespace-pre-wrap break-words text-sm leading-relaxed">{texto(typeof atual[campo] === "string" ? atual[campo] as string : null)}</div>{campo === "processos" && <p className="mt-3 text-xs text-muted-foreground">Numeração do Registro do Ian; pode divergir da matriz de processos do app</p>}</section>)}</div></>}
     </SheetContent></Sheet>

@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 const fmtNumero = (v: number | null, unidade: string | null) => v == null ? "—" : `${v.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}${unidade ? ` ${unidade}` : ""}`;
 const fmtMes = (c: string) => `${c.slice(5, 7)}/${c.slice(0, 4)}`;
@@ -80,10 +81,10 @@ export function BlocoFarol({ lista, unidades, onChange, podeEditar, carregando, 
  * Título numerado (ex.: "2.1") e a pergunta numa frase, no topo de cada bloco do formulário em passos.
  * Fica numa faixa colorida (fundo suave + barra à esquerda) para separar a pergunta da resposta (pedido da Naira, 03/12/2026).
  */
-export function CabecalhoPergunta({ numero, titulo, pergunta, id }: { numero: string; titulo: string; pergunta?: string; id?: string }) {
+export function CabecalhoPergunta({ numero, titulo, pergunta, id, ajuda }: { numero: string; titulo: string; pergunta?: string; id?: string; ajuda?: string }) {
   return (
     <div data-faixa-pergunta className="space-y-0.5 rounded-md border-l-4 border-primary bg-primary-soft px-3 py-2">
-      <h2 id={id} className="text-base font-semibold"><span className="mr-2 tabular-nums text-primary">{numero}</span>{titulo}</h2>
+      <h2 id={id} className="text-base font-semibold"><span className="mr-2 tabular-nums text-primary">{numero}</span>{titulo}{ajuda && <Explicacao id={ajuda} className="ml-1.5" />}</h2>
       {pergunta && <p className="text-sm text-muted-foreground">{pergunta}</p>}
     </div>
   );
@@ -93,14 +94,14 @@ export function CabecalhoPergunta({ numero, titulo, pergunta, id }: { numero: st
  * Bloco de pergunta do formulário em passos (pedido da Naira, 02/12/2026, P1): título numerado, pergunta e a área de
  * resposta com fundo próprio. Com ativo = false devolve só o conteúdo, para o formulário antigo ficar igual.
  */
-export function BlocoPergunta({ ativo = true, numero, titulo, pergunta, children, className }: {
-  ativo?: boolean; numero: string; titulo: string; pergunta?: string; children: ReactNode; className?: string;
+export function BlocoPergunta({ ativo = true, numero, titulo, pergunta, children, className, ajuda }: {
+  ativo?: boolean; numero: string; titulo: string; pergunta?: string; children: ReactNode; className?: string; ajuda?: string;
 }) {
   const id = useId();
   if (!ativo) return <>{children}</>;
   return (
     <div role="group" aria-labelledby={id} className={cn("space-y-2 py-3", className)}>
-      <CabecalhoPergunta id={id} numero={numero} titulo={titulo} pergunta={pergunta} />
+      <CabecalhoPergunta id={id} numero={numero} titulo={titulo} pergunta={pergunta} ajuda={ajuda} />
       <div className="min-w-0 space-y-3 rounded-lg border bg-muted/30 p-4">{children}</div>
     </div>
   );

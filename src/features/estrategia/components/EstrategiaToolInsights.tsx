@@ -10,6 +10,7 @@ import { BookOpen, ChevronDown, ChevronUp, FileText, Image as ImageIcon, Mic, Pa
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 type Insight = {
   id: string;
@@ -138,6 +139,8 @@ export default function EstrategiaToolInsights({ ferramenta, descricao, referenc
             </Button>
           </CollapsibleTrigger>
         </Collapsible>
+
+        <Explicacao id="estrategia.formulacao.insights-ferramenta" />
 
         <Dialog open={openDialog} onOpenChange={setOpenDialog}>
           <DialogTrigger asChild>

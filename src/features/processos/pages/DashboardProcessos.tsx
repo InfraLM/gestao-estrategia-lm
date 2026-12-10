@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { E2E_ZONES, zonesForProcesso } from "@/features/processos/data/e2eZones";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import { ArrowRight, Network, Workflow, AlertTriangle, ShieldCheck, Bot, Activity, Users, Layers, Target } from "lucide-react";
 
 type Processo = {
@@ -134,32 +135,32 @@ export default function DashboardProcessos() {
 
       {/* KPIs principais */}
       <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Total de processos</div><div className="text-2xl font-semibold mt-1">{stats.total}</div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-xs text-emerald-700">Vigentes</div><div className="text-2xl font-semibold mt-1 text-emerald-700">{stats.vigentes}</div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-xs text-amber-700">Em mapeamento</div><div className="text-2xl font-semibold mt-1 text-amber-700">{stats.emMapeamento}</div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-xs text-blue-700">Backlog</div><div className="text-2xl font-semibold mt-1 text-blue-700">{stats.backlog}</div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Maturidade média</div><div className="text-2xl font-semibold mt-1">{stats.matAvg.toFixed(1)}<span className="text-sm text-muted-foreground">/5</span></div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Cobertura vigente</div><div className="text-2xl font-semibold mt-1">{stats.cobertura}%</div><Progress value={stats.cobertura} className="h-1.5 mt-2" /></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground"><span className="inline-flex items-center gap-1">Total de processos<Explicacao id="processos.dashboard-processos.kpi-total" /></span></div><div className="text-2xl font-semibold mt-1">{stats.total}</div></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-xs text-emerald-700"><span className="inline-flex items-center gap-1">Vigentes<Explicacao id="processos.dashboard-processos.kpi-vigentes" /></span></div><div className="text-2xl font-semibold mt-1 text-emerald-700">{stats.vigentes}</div></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-xs text-amber-700"><span className="inline-flex items-center gap-1">Em mapeamento<Explicacao id="processos.dashboard-processos.kpi-mapeamento" /></span></div><div className="text-2xl font-semibold mt-1 text-amber-700">{stats.emMapeamento}</div></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-xs text-blue-700"><span className="inline-flex items-center gap-1">Backlog<Explicacao id="processos.dashboard-processos.kpi-backlog" /></span></div><div className="text-2xl font-semibold mt-1 text-blue-700">{stats.backlog}</div></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground"><span className="inline-flex items-center gap-1">Maturidade média<Explicacao id="processos.dashboard-processos.kpi-maturidade" /></span></div><div className="text-2xl font-semibold mt-1">{stats.matAvg.toFixed(1)}<span className="text-sm text-muted-foreground">/5</span></div></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground"><span className="inline-flex items-center gap-1">Cobertura vigente<Explicacao id="processos.dashboard-processos.kpi-cobertura" /></span></div><div className="text-2xl font-semibold mt-1">{stats.cobertura}%</div><Progress value={stats.cobertura} className="h-1.5 mt-2" /></CardContent></Card>
       </div>
 
       {/* Gestão consolidada */}
       <Card>
-        <CardHeader className="py-3"><CardTitle className="text-base flex items-center gap-2"><Layers className="h-4 w-4" /> Gestão de Processos · Consolidado</CardTitle></CardHeader>
+        <CardHeader className="py-3"><CardTitle className="text-base flex items-center gap-2"><Layers className="h-4 w-4" /> Gestão de Processos · Consolidado<Explicacao id="processos.dashboard-processos.gestao-consolidado" /></CardTitle></CardHeader>
         <CardContent className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
-          <div className="p-3 rounded-md border bg-muted/30"><div className="text-[11px] text-muted-foreground uppercase">Em gestão</div><div className="text-xl font-semibold tabular-nums">{gestaoStats.processosComDados}</div></div>
-          <div className="p-3 rounded-md border"><div className="text-[11px] text-muted-foreground uppercase">Problemas</div><div className="text-xl font-semibold tabular-nums text-orange-700">{gestaoStats.problemas}</div></div>
-          <div className="p-3 rounded-md border"><div className="text-[11px] text-muted-foreground uppercase">Riscos</div><div className="text-xl font-semibold tabular-nums text-red-700">{gestaoStats.riscos}</div></div>
-          <div className="p-3 rounded-md border"><div className="text-[11px] text-muted-foreground uppercase">Atividades</div><div className="text-xl font-semibold tabular-nums">{gestaoStats.atividades}</div></div>
-          <div className="p-3 rounded-md border"><div className="text-[11px] text-muted-foreground uppercase">AS-IS / TO-BE</div><div className="text-xl font-semibold tabular-nums">{gestaoStats.asIs}<span className="text-sm text-muted-foreground"> / {gestaoStats.toBe}</span></div></div>
-          <div className="p-3 rounded-md border"><div className="text-[11px] text-muted-foreground uppercase">Planos de ação</div><div className="text-xl font-semibold tabular-nums text-primary">{gestaoStats.planos}</div></div>
-          <div className="p-3 rounded-md border bg-red-50/40"><div className="text-[11px] text-red-700 uppercase">Riscos altos+extremos</div><div className="text-xl font-semibold tabular-nums text-red-700">{gestaoStats.riscosExtremos + gestaoStats.riscosAltos}</div></div>
+          <div className="p-3 rounded-md border bg-muted/30"><div className="text-[11px] text-muted-foreground uppercase"><span className="inline-flex items-center gap-1">Em gestão<Explicacao id="processos.dashboard-processos.gestao-em-gestao" /></span></div><div className="text-xl font-semibold tabular-nums">{gestaoStats.processosComDados}</div></div>
+          <div className="p-3 rounded-md border"><div className="text-[11px] text-muted-foreground uppercase"><span className="inline-flex items-center gap-1">Problemas<Explicacao id="processos.dashboard-processos.gestao-problemas" /></span></div><div className="text-xl font-semibold tabular-nums text-orange-700">{gestaoStats.problemas}</div></div>
+          <div className="p-3 rounded-md border"><div className="text-[11px] text-muted-foreground uppercase"><span className="inline-flex items-center gap-1">Riscos<Explicacao id="processos.dashboard-processos.gestao-riscos" /></span></div><div className="text-xl font-semibold tabular-nums text-red-700">{gestaoStats.riscos}</div></div>
+          <div className="p-3 rounded-md border"><div className="text-[11px] text-muted-foreground uppercase"><span className="inline-flex items-center gap-1">Atividades<Explicacao id="processos.dashboard-processos.gestao-atividades" /></span></div><div className="text-xl font-semibold tabular-nums">{gestaoStats.atividades}</div></div>
+          <div className="p-3 rounded-md border"><div className="text-[11px] text-muted-foreground uppercase"><span className="inline-flex items-center gap-1">AS-IS / TO-BE<Explicacao id="processos.dashboard-processos.gestao-asis-tobe" /></span></div><div className="text-xl font-semibold tabular-nums">{gestaoStats.asIs}<span className="text-sm text-muted-foreground"> / {gestaoStats.toBe}</span></div></div>
+          <div className="p-3 rounded-md border"><div className="text-[11px] text-muted-foreground uppercase"><span className="inline-flex items-center gap-1">Planos de ação<Explicacao id="processos.dashboard-processos.gestao-planos" /></span></div><div className="text-xl font-semibold tabular-nums text-primary">{gestaoStats.planos}</div></div>
+          <div className="p-3 rounded-md border bg-red-50/40"><div className="text-[11px] text-red-700 uppercase"><span className="inline-flex items-center gap-1">Riscos altos+extremos<Explicacao id="processos.dashboard-processos.gestao-riscos-altos" /></span></div><div className="text-xl font-semibold tabular-nums text-red-700">{gestaoStats.riscosExtremos + gestaoStats.riscosAltos}</div></div>
         </CardContent>
       </Card>
 
       {/* Atividades · TAV / TNAV / TNAVN */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>
-          <CardHeader className="py-3"><CardTitle className="text-base flex items-center gap-2"><Bot className="h-4 w-4" /> Atividades · Agregação de Valor</CardTitle></CardHeader>
+          <CardHeader className="py-3"><CardTitle className="text-base flex items-center gap-2"><Bot className="h-4 w-4" /> Atividades · Agregação de Valor<Explicacao id="processos.dashboard-processos.agregacao-valor" /></CardTitle></CardHeader>
           <CardContent className="space-y-3">
             {(() => {
               const total = (gestaoStats.tav + gestaoStats.tnav + gestaoStats.tnavn) || 1;
@@ -187,7 +188,7 @@ export default function DashboardProcessos() {
         </Card>
 
         <Card>
-          <CardHeader className="py-3"><CardTitle className="text-base flex items-center gap-2"><Bot className="h-4 w-4" /> Potencial de Automação & IA</CardTitle></CardHeader>
+          <CardHeader className="py-3"><CardTitle className="text-base flex items-center gap-2"><Bot className="h-4 w-4" /> Potencial de Automação & IA<Explicacao id="processos.dashboard-processos.automacao-ia" /></CardTitle></CardHeader>
           <CardContent className="grid grid-cols-2 gap-4">
             <div className="p-4 rounded-lg border bg-emerald-50/40">
               <div className="text-xs uppercase text-emerald-700">Atividades com Alto Potencial de Automação</div>
@@ -205,7 +206,7 @@ export default function DashboardProcessos() {
 
       {/* Cobertura E2E */}
       <Card>
-        <CardHeader className="py-3"><CardTitle className="text-base flex items-center gap-2"><Target className="h-4 w-4" /> Cobertura por Zona E2E</CardTitle></CardHeader>
+        <CardHeader className="py-3"><CardTitle className="text-base flex items-center gap-2"><Target className="h-4 w-4" /> Cobertura por Zona E2E<Explicacao id="processos.dashboard-processos.cobertura-e2e" /></CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
           {e2eCobertura.map(z => (
             <div key={z.zona.id} className="p-3 rounded-md border">
@@ -231,7 +232,7 @@ export default function DashboardProcessos() {
       {/* Por diretor + Top vínculo estratégico */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>
-          <CardHeader className="py-3"><CardTitle className="text-base flex items-center gap-2"><Users className="h-4 w-4" /> Maturidade por Diretor</CardTitle></CardHeader>
+          <CardHeader className="py-3"><CardTitle className="text-base flex items-center gap-2"><Users className="h-4 w-4" /> Maturidade por Diretor<Explicacao id="processos.dashboard-processos.maturidade-diretor" /></CardTitle></CardHeader>
           <CardContent className="space-y-2">
             {Object.entries(stats.byDiretor)
               .sort((a, b) => b[1].total - a[1].total)
@@ -256,7 +257,7 @@ export default function DashboardProcessos() {
         </Card>
 
         <Card>
-          <CardHeader className="py-3"><CardTitle className="text-base flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Top Processos por Vínculo Estratégico</CardTitle></CardHeader>
+          <CardHeader className="py-3"><CardTitle className="text-base flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Top Processos por Vínculo Estratégico<Explicacao id="processos.dashboard-processos.top-vinculo" /></CardTitle></CardHeader>
           <CardContent className="space-y-2">
             {topVinculo.length === 0 && <div className="text-sm text-muted-foreground">Nenhum vínculo estratégico cadastrado.</div>}
             {topVinculo.map(({ p, soma }) => (
@@ -276,7 +277,7 @@ export default function DashboardProcessos() {
       {/* Alertas */}
       {(stats.paralisados > 0 || gestaoStats.riscosExtremos > 0) && (
         <Card className="border-red-200 bg-red-50/40">
-          <CardHeader className="py-3"><CardTitle className="text-base flex items-center gap-2 text-red-700"><AlertTriangle className="h-4 w-4" /> Atenção</CardTitle></CardHeader>
+          <CardHeader className="py-3"><CardTitle className="text-base flex items-center gap-2 text-red-700"><AlertTriangle className="h-4 w-4" /> Atenção<Explicacao id="processos.dashboard-processos.atencao" /></CardTitle></CardHeader>
           <CardContent className="text-sm space-y-1">
             {stats.paralisados > 0 && <div>• <strong>{stats.paralisados}</strong> processo(s) paralisado(s) — revisar prioridade.</div>}
             {gestaoStats.riscosExtremos > 0 && <div>• <strong>{gestaoStats.riscosExtremos}</strong> risco(s) classificado(s) como Extremo (impacto × ocorrência ≥ 15).</div>}

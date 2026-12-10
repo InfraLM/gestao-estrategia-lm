@@ -23,6 +23,7 @@ import IntegracaoOrcamento from '@/features/estrategia/components/IntegracaoOrca
 import { useImpactoFinanceiro } from '@/hooks/useImpactoFinanceiro';
 import { ResumoFinanceiroObjetivo } from '@/components/FinanceiroObjetivo';
 import { useKpisObjetivo } from '@/features/estrategia/hooks/useKpisObjetivo';
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 /** Impacto Estratégico: objetivos com drill-down, visão por vínculo e cadastro de iniciativas. */
 export default function ImpactoEstrategico() {
@@ -149,7 +150,7 @@ function ImpactoObjetivos() {
     <TooltipProvider>
       <div className="space-y-4">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight">Impacto Estratégico</h2>
+          <h2 className="text-lg font-semibold tracking-tight inline-flex items-center gap-1.5">Impacto Estratégico <Explicacao id="estrategia.impacto.visao-geral" /></h2>
           <p className="text-sm text-muted-foreground">
             Consolidação tangível (avanços, financeiro, maturidade de processos e exposição a riscos) por objetivo do BSC, alimentada em tempo real pelas bases de projetos, processos, melhorias, governança e riscos.
           </p>
@@ -168,11 +169,11 @@ function ImpactoObjetivos() {
           {/* CONSOLIDADO */}
           <TabsContent value="consolidado" className="space-y-4">
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-              <KpiCard icon={FolderKanban} label="Iniciativas" value={consolidado.totalProjs} sub={`${consolidado.emAndamento} ativas · ${consolidado.concluidos} concluídas`} />
-              <KpiCard icon={Activity} label="Avanço médio" value={`${consolidado.avancoMedio}%`} sub="ponderado por status" progress={consolidado.avancoMedio} />
-              <KpiCard icon={Target} label="KPIs de BSC" value={kpis.itens.length} sub={`${kpis.itens.filter((i:any)=>!i.meta2030).length} sem meta 2030`} />
-              <KpiCard icon={Workflow} label="Maturidade processos" value={consolidado.maturidadeMedia.toFixed(1)} sub={`${processos.length} processos mapeados`} />
-              <KpiCard icon={AlertTriangle} label="Riscos críticos" value={consolidado.riscosCriticos} tone="warning" />
+              <KpiCard icon={FolderKanban} label="Iniciativas" ajuda="estrategia.impacto.iniciativas" value={consolidado.totalProjs} sub={`${consolidado.emAndamento} ativas · ${consolidado.concluidos} concluídas`} />
+              <KpiCard icon={Activity} label="Avanço médio" ajuda="estrategia.impacto.avanco-medio" value={`${consolidado.avancoMedio}%`} sub="ponderado por status" progress={consolidado.avancoMedio} />
+              <KpiCard icon={Target} label="KPIs de BSC" ajuda="estrategia.impacto.kpis-bsc" value={kpis.itens.length} sub={`${kpis.itens.filter((i:any)=>!i.meta2030).length} sem meta 2030`} />
+              <KpiCard icon={Workflow} label="Maturidade processos" ajuda="estrategia.impacto.maturidade" value={consolidado.maturidadeMedia.toFixed(1)} sub={`${processos.length} processos mapeados`} />
+              <KpiCard icon={AlertTriangle} label="Riscos críticos" ajuda="estrategia.impacto.riscos-criticos" value={consolidado.riscosCriticos} tone="warning" />
             </div>
 
             {perspectivas.map(persp => {
@@ -185,6 +186,7 @@ function ImpactoObjetivos() {
                       <CardTitle className="text-sm flex items-center gap-2">
                         <Target className="h-4 w-4 text-primary" />
                         Perspectiva {persp}
+                        <Explicacao id="estrategia.impacto.perspectiva" />
                       </CardTitle>
                       <Badge variant="outline" className={PERSPECTIVA_COLOR[persp]}>
                         {grupo.length} objetivos
@@ -193,7 +195,7 @@ function ImpactoObjetivos() {
                   </CardHeader>
                   <CardContent className="space-y-2">
                     {grupo.map(o => (
-                      <div key={o.id} className="border-b pb-3"><ObjetivoRow o={o} onClick={() => { setAba(o.id); window.scrollTo({ top: 0, behavior: "smooth" }); }} /><ResumoFinanceiroObjetivo codigo={o.id} dados={financeiro} /><div className="text-xs mt-2 text-muted-foreground">{(() => { const c=kpis.contar(kpis.porObjetivo(o.id).map((i:any)=>i.aval));return `${c.on} on · ${c.off} off · ${c.pendente} pendentes · ${c.acomp} em acompanhamento`; })()}</div></div>
+                      <div key={o.id} className="border-b pb-3"><ObjetivoRow o={o} onClick={() => { setAba(o.id); window.scrollTo({ top: 0, behavior: "smooth" }); }} /><ResumoFinanceiroObjetivo codigo={o.id} dados={financeiro} /><div className="text-xs mt-2 text-muted-foreground flex items-center gap-1.5"><Explicacao id="estrategia.impacto.avaliacao-kpis" />{(() => { const c=kpis.contar(kpis.porObjetivo(o.id).map((i:any)=>i.aval));return `${c.on} on · ${c.off} off · ${c.pendente} pendentes · ${c.acomp} em acompanhamento`; })()}</div></div>
                     ))}
                   </CardContent>
                 </Card>
@@ -218,16 +220,16 @@ function ImpactoObjetivos() {
                   </div>
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  <KpiCard icon={FolderKanban} label="Iniciativas vinculadas" value={o.total} sub={`${o.emAndamento} em curso · ${o.concluidos} concluídas`} />
-                  <KpiCard icon={Activity} label="Avanço médio" value={`${o.avancoMedio}%`} progress={o.avancoMedio} sub={o.offTrack ? `${o.offTrack} off-track` : "Sem desvios críticos"} tone={o.offTrack ? "warning" : undefined} />
-                  <KpiCard icon={Target} label="KPIs estratégicos / táticos" value={kpis.porObjetivo(o.id).length} sub={`${kpis.porObjetivo(o.id).filter((i:any)=>!i.meta2030).length} sem meta 2030`} />
-                  <KpiCard icon={Workflow} label="Processos suportando" value={o.procsLigados.length} sub={o.procsLigados.length ? `Maturidade média ${o.maturidadeMedia.toFixed(1)}` : "Sem processo vinculado"} />
+                  <KpiCard icon={FolderKanban} label="Iniciativas vinculadas" ajuda="estrategia.impacto.iniciativas-vinculadas" value={o.total} sub={`${o.emAndamento} em curso · ${o.concluidos} concluídas`} />
+                  <KpiCard icon={Activity} label="Avanço médio" ajuda="estrategia.impacto.avanco-medio" value={`${o.avancoMedio}%`} progress={o.avancoMedio} sub={o.offTrack ? `${o.offTrack} off-track` : "Sem desvios críticos"} tone={o.offTrack ? "warning" : undefined} />
+                  <KpiCard icon={Target} label="KPIs estratégicos / táticos" ajuda="estrategia.impacto.kpis-estrategicos-taticos" value={kpis.porObjetivo(o.id).length} sub={`${kpis.porObjetivo(o.id).filter((i:any)=>!i.meta2030).length} sem meta 2030`} />
+                  <KpiCard icon={Workflow} label="Processos suportando" ajuda="estrategia.impacto.processos-suportando" value={o.procsLigados.length} sub={o.procsLigados.length ? `Maturidade média ${o.maturidadeMedia.toFixed(1)}` : "Sem processo vinculado"} />
                 </CardContent>
               </Card>
 
               <div className="grid md:grid-cols-3 gap-3">
                 <Card>
-                  <CardHeader className="pb-2"><CardTitle className="text-xs flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5" /> Mix por classificação</CardTitle></CardHeader>
+                  <CardHeader className="pb-2"><CardTitle className="text-xs flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5" /> Mix por classificação <Explicacao id="estrategia.impacto.mix-classificacao" /></CardTitle></CardHeader>
                   <CardContent className="space-y-2 text-xs">
                     <Row label="Institucional" value={o.institucional} />
                     <Row label="Melhoria Contínua / EPP" value={o.melhoriaContinua} />
@@ -235,7 +237,7 @@ function ImpactoObjetivos() {
                   </CardContent>
                 </Card>
                 <Card>
-                  <CardHeader className="pb-2"><CardTitle className="text-xs flex items-center gap-1.5"><Shield className="h-3.5 w-3.5" /> Saúde da execução</CardTitle></CardHeader>
+                  <CardHeader className="pb-2"><CardTitle className="text-xs flex items-center gap-1.5"><Shield className="h-3.5 w-3.5" /> Saúde da execução <Explicacao id="estrategia.impacto.saude-execucao" /></CardTitle></CardHeader>
                   <CardContent className="space-y-2 text-xs">
                     <Row label="On-Track" value={o.projsLigados.filter(p => p.saude === "On-Track").length} tone="success" />
                     <Row label="Alerta" value={o.projsLigados.filter(p => p.saude === "Alerta").length} tone="warning" />
@@ -243,7 +245,7 @@ function ImpactoObjetivos() {
                   </CardContent>
                 </Card>
                 <Card>
-                  <CardHeader className="pb-2"><CardTitle className="text-xs flex items-center gap-1.5"><TrendingUp className="h-3.5 w-3.5" /> Distribuição por wave</CardTitle></CardHeader>
+                  <CardHeader className="pb-2"><CardTitle className="text-xs flex items-center gap-1.5"><TrendingUp className="h-3.5 w-3.5" /> Distribuição por wave <Explicacao id="estrategia.impacto.distribuicao-wave" /></CardTitle></CardHeader>
                   <CardContent className="space-y-2 text-xs">
                     <Row label="W1 · Estrutura mínima" value={o.projsLigados.filter(p => p.wave === "W1").length} />
                     <Row label="W2 · Escala com controle" value={o.projsLigados.filter(p => p.wave === "W2").length} />
@@ -254,7 +256,7 @@ function ImpactoObjetivos() {
 
               {o.procsLigados.length > 0 && (
                 <Card>
-                  <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Workflow className="h-4 w-4 text-primary" /> Processos que sustentam este objetivo</CardTitle></CardHeader>
+                  <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Workflow className="h-4 w-4 text-primary" /> Processos que sustentam este objetivo <Explicacao id="estrategia.impacto.processos-sustentam" /></CardTitle></CardHeader>
                   <CardContent>
                     <div className="grid gap-1.5">
                       {o.procsLigados
@@ -282,7 +284,7 @@ function ImpactoObjetivos() {
 
               <Card>
                 <CardHeader className="pb-2 flex-row items-center justify-between gap-2 space-y-0">
-                  <CardTitle className="text-sm flex items-center gap-2"><FolderKanban className="h-4 w-4 text-primary" /> Iniciativas, planos de ação, projetos e parcerias vinculados ({o.total})</CardTitle>
+                  <CardTitle className="text-sm flex items-center gap-2"><FolderKanban className="h-4 w-4 text-primary" /> Iniciativas, planos de ação, projetos e parcerias vinculados ({o.total}) <Explicacao id="estrategia.impacto.iniciativas-lista" /></CardTitle>
                   <Button size="sm" variant="outline" onClick={() => navigate(`/portfolio?objetivo=${encodeURIComponent(o.id)}`)}>
                     Ver no Portfólio Estratégico <ArrowUpRight className="h-3.5 w-3.5 ml-1" />
                   </Button>
@@ -325,13 +327,13 @@ function ImpactoObjetivos() {
   );
 }
 
-function KpiCard({ icon: Icon, label, value, sub, progress, tone }: { icon: any; label: string; value: any; sub?: string; progress?: number; tone?: "warning" | "success" }) {
+function KpiCard({ icon: Icon, label, value, sub, progress, tone, ajuda }: { icon: any; label: string; value: any; sub?: string; progress?: number; tone?: "warning" | "success"; ajuda?: string }) {
   const toneCls = tone === "warning" ? "text-warning-foreground" : tone === "success" ? "text-success" : "text-foreground";
   return (
     <Card>
       <CardContent className="p-3 space-y-1.5">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] text-muted-foreground uppercase tracking-wide">{label}</span>
+          <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground uppercase tracking-wide">{label}{ajuda && <Explicacao id={ajuda} />}</span>
           <Icon className="h-3.5 w-3.5 text-muted-foreground" />
         </div>
         <div className={`text-xl font-semibold ${toneCls}`}>{value}</div>

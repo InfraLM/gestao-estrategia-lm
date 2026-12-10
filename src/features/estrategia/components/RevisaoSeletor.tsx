@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { useRevisaoContexto, useRevisoes } from '@/hooks/useConteudoRevisoes';
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 const fmt = (data: string | null) => data ? new Date(data).toLocaleDateString('pt-BR') : '—';
 export default function RevisaoSeletor() {
@@ -11,7 +12,7 @@ export default function RevisaoSeletor() {
   if (!ctx) return null;
   const { revisao } = ctx;
   return <section className="space-y-2 border-b border-border pb-4">
-    <div className="flex flex-wrap items-center gap-3"><Label htmlFor="revisao-seletor">Revisão</Label>
+    <div className="flex flex-wrap items-center gap-3"><Label htmlFor="revisao-seletor">Revisão</Label><Explicacao id="estrategia.revisao.seletor" className="-ml-1.5" />
       <Select value={sp.get('rev') ?? 'vigente'} onValueChange={v => { const n = new URLSearchParams(sp); if (v === 'vigente') n.delete('rev'); else n.set('rev', v); setSp(n); }}>
         <SelectTrigger id="revisao-seletor" className="w-full sm:w-96"><SelectValue /></SelectTrigger><SelectContent>
           <SelectItem value="vigente">Vigente — {revisoes.find(r => r.status === 'publicada') ? `Rev.${String(revisoes.find(r => r.status === 'publicada')?.numero).padStart(2, '0')} (${fmt(revisoes.find(r => r.status === 'publicada')?.publicado_em ?? null)})` : 'carregando…'}</SelectItem>

@@ -17,6 +17,7 @@ import OkrsSemestrais from "@/features/estrategia/components/OkrsSemestrais";
 import PainelResultados from "@/features/estrategia/components/PainelResultados";
 import { useMetasBase } from "@/hooks/useMetasBase";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 
 const FERRAMENTAS = {
   ICP: {
@@ -182,7 +183,7 @@ function EstrategiaConteudo() {
             <Sparkles className="h-5 w-5" />
             <Badge variant="secondary" className="bg-primary-foreground/20 text-primary-foreground border-0">Estratégia LM · Formulação + Planejamento</Badge>
           </div>
-          <h2 className="text-3xl font-bold tracking-tight mb-3">{tese.titulo}</h2>
+          <h2 className="text-3xl font-bold tracking-tight mb-3 inline-flex items-center gap-2">{tese.titulo} <Explicacao id="estrategia.formulacao.tese" className="text-primary-foreground/80 hover:text-primary-foreground" /></h2>
           <EditarConteudo chave="estr.tese" padrao={tese_DEF} titulo="Tese" />
           <p className="text-primary-foreground/90 max-w-4xl leading-relaxed">
             {tese.texto}
@@ -198,6 +199,7 @@ function EstrategiaConteudo() {
               <div className="flex items-center gap-1.5 shrink-0">
                 <Shield className="h-4 w-4 text-primary" />
                 <span className="text-xs font-semibold">Pilares que sustentam a tese</span>
+                <Explicacao id="estrategia.formulacao.pilares" />
                 <Badge variant="destructive" className="text-[9px] px-1.5 py-0 h-4">Não-negociáveis</Badge>
               </div>
               <div className="flex items-center gap-1 flex-wrap">
@@ -230,7 +232,7 @@ function EstrategiaConteudo() {
 
 
       {/* AMBICAO CARDS */}
-      <div className="flex justify-end"><EditarConteudo chave="estr.ambicao" padrao={ambicao_DEF} titulo="Ambição" /></div>
+      <div className="flex items-center justify-end gap-2"><span className="text-xs font-semibold text-muted-foreground inline-flex items-center gap-1.5">Ambição <Explicacao id="estrategia.formulacao.ambicao" /></span><EditarConteudo chave="estr.ambicao" padrao={ambicao_DEF} titulo="Ambição" /></div>
       <div className="grid md:grid-cols-3 gap-4">
         {ambicao.map((c, idx) => (
           <Card key={c.title} className="border-l-4 border-l-primary">
@@ -263,7 +265,7 @@ function EstrategiaConteudo() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <Users className="h-5 w-5 text-primary" />
-                <CardTitle>ICP — Perfil de Cliente Ideal</CardTitle><span className="ml-auto"><EditarConteudo chave="estr.icp" padrao={icp_DEF} titulo="ICP" /></span>
+                <CardTitle>ICP — Perfil de Cliente Ideal</CardTitle><Explicacao id="estrategia.formulacao.icp" /><span className="ml-auto"><EditarConteudo chave="estr.icp" padrao={icp_DEF} titulo="ICP" /></span>
               </div>
             </CardHeader>
             <CardContent className="grid md:grid-cols-3 gap-4">
@@ -304,7 +306,7 @@ function EstrategiaConteudo() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <Target className="h-5 w-5 text-primary" />
-                <CardTitle>Play to Win</CardTitle><span className="ml-auto"><EditarConteudo chave="estr.playtowin" padrao={playToWin_DEF} titulo="Play to Win" /></span>
+                <CardTitle>Play to Win</CardTitle><Explicacao id="estrategia.formulacao.play-to-win" /><span className="ml-auto"><EditarConteudo chave="estr.playtowin" padrao={playToWin_DEF} titulo="Play to Win" /></span>
               </div>
             </CardHeader>
             <CardContent className="grid md:grid-cols-2 gap-4">
@@ -327,7 +329,7 @@ function EstrategiaConteudo() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <Rocket className="h-5 w-5 text-primary" />
-                <CardTitle>Matriz Ansoff — Avenidas de Crescimento</CardTitle><span className="ml-auto"><EditarConteudo chave="estr.ansoff" padrao={ansoff_DEF} titulo="Ansoff" /></span>
+                <CardTitle>Matriz Ansoff — Avenidas de Crescimento</CardTitle><Explicacao id="estrategia.formulacao.ansoff" /><span className="ml-auto"><EditarConteudo chave="estr.ansoff" padrao={ansoff_DEF} titulo="Ansoff" /></span>
               </div>
             </CardHeader>
             <CardContent className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -353,7 +355,7 @@ function EstrategiaConteudo() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <Layers className="h-5 w-5 text-primary" />
-                <CardTitle>Oceano Azul — Matriz ERRC</CardTitle><span className="ml-auto"><EditarConteudo chave="estr.errc" padrao={errc_DEF} titulo="Oceano Azul ERRC" /></span>
+                <CardTitle>Oceano Azul — Matriz ERRC</CardTitle><Explicacao id="estrategia.formulacao.errc" /><span className="ml-auto"><EditarConteudo chave="estr.errc" padrao={errc_DEF} titulo="Oceano Azul ERRC" /></span>
               </div>
             </CardHeader>
             <CardContent className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -376,7 +378,7 @@ function EstrategiaConteudo() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <Shield className="h-5 w-5 text-primary" />
-                <CardTitle>VRIN Projetado · Geração de Moat</CardTitle><span className="ml-auto"><EditarConteudo chave="estr.vrin" padrao={vrin_DEF} titulo="VRIN" /></span>
+                <CardTitle>VRIN Projetado · Geração de Moat</CardTitle><Explicacao id="estrategia.formulacao.vrin" /><span className="ml-auto"><EditarConteudo chave="estr.vrin" padrao={vrin_DEF} titulo="VRIN" /></span>
               </div>
             </CardHeader>
             <CardContent>
@@ -390,7 +392,7 @@ function EstrategiaConteudo() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <Grid2x2 className="h-5 w-5 text-primary" />
-                <CardTitle>Matriz SWOT</CardTitle><span className="ml-auto"><EditarConteudo chave="estr.swot" padrao={swot_DEF} titulo="SWOT" /></span>
+                <CardTitle>Matriz SWOT</CardTitle><Explicacao id="estrategia.formulacao.swot" /><span className="ml-auto"><EditarConteudo chave="estr.swot" padrao={swot_DEF} titulo="SWOT" /></span>
               </div>
               <p className="text-sm text-muted-foreground mt-1">
                 Diagnóstico interno (Forças/Fraquezas) e externo (Oportunidades/Ameaças) consolidado a partir de PESTEL, 5 Forças e RBV. Base para gerar as hipóteses estratégicas.
@@ -422,7 +424,7 @@ function EstrategiaConteudo() {
                 <div className="flex items-start gap-2">
                   <Lightbulb className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                   <div>
-                    <h3 className="font-semibold text-base">Hipóteses Estratégicas · Cruzamentos TOWS <span className="ml-auto"><EditarConteudo chave="estr.hipoteses" padrao={hipoteses_DEF} titulo="Hipóteses TOWS" /></span></h3>
+                    <h3 className="font-semibold text-base">Hipóteses Estratégicas · Cruzamentos TOWS <Explicacao id="estrategia.formulacao.hipoteses-tows" className="align-text-bottom" /> <span className="ml-auto"><EditarConteudo chave="estr.hipoteses" padrao={hipoteses_DEF} titulo="Hipóteses TOWS" /></span></h3>
                     <p className="text-sm text-muted-foreground mt-0.5">
                       Combinação das variáveis da SWOT em 4 cenários (FO · FA · WO · WT). As hipóteses validadas alimentam OKRs, business cases e o backlog estratégico.
                     </p>
@@ -461,7 +463,7 @@ function EstrategiaConteudo() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-5 w-5 text-primary" />
-                <CardTitle>Balanced Scorecard (BSC)</CardTitle>
+                <CardTitle>Balanced Scorecard (BSC)</CardTitle><Explicacao id="estrategia.planejamento.bsc" />
               </div>
               <p className="text-sm text-muted-foreground mt-1">O que precisa acontecer para a estratégia virar realidade?</p>
             </CardHeader>
@@ -478,7 +480,7 @@ function EstrategiaConteudo() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <Building2 className="h-5 w-5 text-primary" />
-                <CardTitle>Waves de Priorização</CardTitle><EditarConteudo chave="estr.waves" padrao={waves_DEF} titulo="Waves de Priorização" />
+                <CardTitle>Waves de Priorização</CardTitle><Explicacao id="estrategia.planejamento.waves" /><EditarConteudo chave="estr.waves" padrao={waves_DEF} titulo="Waves de Priorização" />
               </div>
             </CardHeader>
             <CardContent className="space-y-4">

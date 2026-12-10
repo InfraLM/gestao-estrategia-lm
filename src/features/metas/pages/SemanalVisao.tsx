@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -57,10 +58,10 @@ export default function SemanalVisao() {
   return (
     <div className="space-y-4">
       <AvisoTransparencia ativo={t.ativo} />
-      {b.isGovernanca && <Card className="p-3"><InterruptorTransparencia t={t} /><p className="text-xs text-muted-foreground mt-1">Desligado: os diretores veem só o status do ciclo das outras cadeiras. Ligado: veem também o conteúdo (sem contatos de fora e sem anexos).</p></Card>}
+      {b.isGovernanca && <Card className="p-3"><div className="flex items-center gap-1.5"><InterruptorTransparencia t={t} /><Explicacao id="metas.visao.transparencia" /></div><p className="text-xs text-muted-foreground mt-1">Desligado: os diretores veem só o status do ciclo das outras cadeiras. Ligado: veem também o conteúdo (sem contatos de fora e sem anexos).</p></Card>}
       <Card className="p-4 sm:p-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">Rotina semanal dos diretores</p>
+          <p className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wide text-muted-foreground">Rotina semanal dos diretores<Explicacao id="metas.visao.resumo" /></p>
           <h1 className="text-2xl font-bold">{periodoSemana(sem)}</h1>
           <p className="text-sm text-muted-foreground">Ciclos enviados {totCiclo}/{cads.length} · prazo {prazoCiclo(sem).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })} · {kpisFora.length} KPI(s) em atenção ou fora do trilho</p>
         </div>
@@ -84,7 +85,7 @@ export default function SemanalVisao() {
           return (
             <Card key={c.id} className="p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div><h2 className="font-semibold">{c.nome}</h2><p className="text-xs text-muted-foreground">{c.diretor_nome ?? "Sem diretor"}</p></div>
+                <div><h2 className="inline-flex items-center gap-1.5 font-semibold">{c.nome}<Explicacao id="metas.visao.cartao-cadeira" /></h2><p className="text-xs text-muted-foreground">{c.diretor_nome ?? "Sem diretor"}</p></div>
                 <div className="flex gap-2 items-center text-xs">{conf.carregado && conf.regs.some((r) => r.cadeira_id === c.id) || b.isGovernanca ? <span>Conformidade <b>{pctC(conf.de(c.id).acumulado.taxa)}</b></span> : null}Ciclo <Selo c={c.id} /></div>
               </div>
               {(ci?.soStatus || co?.soStatus) && <p className="text-xs text-muted-foreground">Conteúdo desta cadeira visível só com a transparência entre diretores ligada.</p>}

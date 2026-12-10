@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -237,12 +238,12 @@ export default function MetasLancamento() {
               <Badge variant="outline" className="uppercase text-[10px]">{i.origem}</Badge>
               <Badge variant="secondary" className="text-[10px]">{TIPO_LBL[tipo]}</Badge>
               <Badge variant="outline" className="text-[10px]">{i.sentido === "maior" ? "↑ maior é melhor" : "↓ menor é melhor"}</Badge>
-              {kids.length > 0 && <Badge className="text-[10px]">Composto · {i.regra_consolidacao === "pior" ? "pior resultado" : "média ponderada"}</Badge>}
+              {kids.length > 0 && <><Badge className="text-[10px]">Composto · {i.regra_consolidacao === "pior" ? "pior resultado" : "média ponderada"}</Badge><Explicacao id="metas.lancar.composto" /></>}
             </div>
             <p className="font-medium mt-1">{i.nome}{i.unidade ? <span className="text-muted-foreground font-normal"> ({i.unidade})</span> : null}</p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-muted-foreground">Avaliação{av.fonte === "declarado" ? " (declarada)" : ""}</p>
+            <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">Avaliação{av.fonte === "declarado" ? " (declarada)" : ""}<Explicacao id="metas.lancar.avaliacao" /></p>
             <Badge variant={av.aval === "off" ? "destructive" : av.aval === "on" ? "default" : "outline"}>{AVALIACAO_LBL[av.aval]}</Badge>
             {tipo === "valor_mensal" && kids.length === 0 && c.mes != null && <p className="text-xs text-muted-foreground tabular-nums">atingimento {pct(c.mes)}</p>}
           </div>
@@ -251,10 +252,10 @@ export default function MetasLancamento() {
         {kids.length === 0 && (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
-              <div className="rounded bg-muted/50 p-2"><p className="text-xs text-muted-foreground">{tipo === "valor_mensal" ? "Meta mensal" : tipo === "entrega" ? "Prazo da entrega" : "Meta de referência do mês"}</p><p className="font-medium tabular-nums">{tipo === "entrega" ? (i.prazo_entrega ? new Date(i.prazo_entrega + "T12:00:00").toLocaleDateString("pt-BR") : "Sem prazo") : fmtNum(m?.meta_mes)}</p></div>
-              <div className="rounded bg-muted/50 p-2"><p className="text-xs text-muted-foreground">Meta acumulada</p><p className="font-medium tabular-nums">{fmtNum(m?.meta_acumulada)}</p></div>
+              <div className="rounded bg-muted/50 p-2"><p className="inline-flex items-center gap-1 text-xs text-muted-foreground">{tipo === "valor_mensal" ? "Meta mensal" : tipo === "entrega" ? "Prazo da entrega" : "Meta de referência do mês"}<Explicacao id="metas.lancar.meta-mensal" /></p><p className="font-medium tabular-nums">{tipo === "entrega" ? (i.prazo_entrega ? new Date(i.prazo_entrega + "T12:00:00").toLocaleDateString("pt-BR") : "Sem prazo") : fmtNum(m?.meta_mes)}</p></div>
+              <div className="rounded bg-muted/50 p-2"><p className="inline-flex items-center gap-1 text-xs text-muted-foreground">Meta acumulada<Explicacao id="metas.lancar.meta-acumulada" /></p><p className="font-medium tabular-nums">{fmtNum(m?.meta_acumulada)}</p></div>
               <div className="rounded bg-muted/50 p-2"><p className="text-xs text-muted-foreground">Meta semestral/anual</p><p className="font-medium tabular-nums">{i.meta_semestre != null ? fmtNum(i.meta_semestre) : i.meta_texto || "—"}</p></div>
-              <div className="rounded bg-muted/50 p-2"><p className="text-xs text-muted-foreground">Situação atual</p><p className="font-medium tabular-nums">{ultimo ? (ultimo.l!.sem_medicao ? "Sem medição" : fmtNum(ultimo.l!.valor)) + ` (${MES_CURTO[ultimo.mm.slice(5)]})` : "—"}</p></div>
+              <div className="rounded bg-muted/50 p-2"><p className="inline-flex items-center gap-1 text-xs text-muted-foreground">Situação atual<Explicacao id="metas.lancar.situacao-atual" /></p><p className="font-medium tabular-nums">{ultimo ? (ultimo.l!.sem_medicao ? "Sem medição" : fmtNum(ultimo.l!.valor)) + ` (${MES_CURTO[ultimo.mm.slice(5)]})` : "—"}</p></div>
             </div>
             {anteriores.length > 0 && (
               <div className="flex flex-wrap gap-1 text-xs">
@@ -266,7 +267,7 @@ export default function MetasLancamento() {
             )}
             <div className="grid sm:grid-cols-[200px_1fr] gap-3">
               {tipo === "entrega" ? <div className="space-y-2">
-                <Label htmlFor={`status-entrega-${i.id}`}>Status de entrega · obrigatório ao enviar</Label>
+                <div className="flex items-center gap-1.5"><Label htmlFor={`status-entrega-${i.id}`}>Status de entrega · obrigatório ao enviar</Label><Explicacao id="metas.lancar.status-entrega" /></div>
                 <Select value={d.status_entrega || ""} disabled={!podeEditar} onValueChange={(v) => set({ status_entrega: v as StatusEntrega })}><SelectTrigger id={`status-entrega-${i.id}`} aria-describedby={erros[i.id] ? `erro-${i.id}` : undefined} aria-invalid={!!erros[i.id]}><SelectValue placeholder="Escolha" /></SelectTrigger>
                   <SelectContent>{(Object.keys(STATUS_ENTREGA_LBL) as StatusEntrega[]).map((x) => <SelectItem key={x} value={x}>{STATUS_ENTREGA_LBL[x]}</SelectItem>)}</SelectContent></Select>
                 <Label htmlFor={`av-${i.id}`}>% de avanço (opcional)</Label>
@@ -275,14 +276,14 @@ export default function MetasLancamento() {
                 <Input id={`ev-${i.id}`} maxLength={400} disabled={!podeEditar} value={d.evidencia} onChange={(e) => set({ evidencia: e.target.value })} />
               </div> : <div className="space-y-2">
                 {tipo === "valor_periodo" && <>
-                  <Label>Declaração do diretor no mês</Label>
+                  <div className="flex items-center gap-1.5"><Label>Declaração do diretor no mês</Label><Explicacao id="metas.lancar.declaracao" /></div>
                   <div className="flex gap-2">
                     <Button type="button" size="sm" variant={d.declaracao === "on" ? "default" : "outline"} disabled={!podeEditar} onClick={() => set({ declaracao: d.declaracao === "on" ? null : "on" })}>On track</Button>
                     <Button type="button" size="sm" variant={d.declaracao === "off" ? "destructive" : "outline"} disabled={!podeEditar} onClick={() => set({ declaracao: d.declaracao === "off" ? null : "off" })}>Off track</Button>
                   </div>
                   {d.declaracao === "off" && <><Label htmlFor={`j-${i.id}`}>Justificativa (obrigatória)</Label><Textarea id={`j-${i.id}`} aria-required="true" aria-invalid={!!erros[i.id]} aria-describedby={erros[i.id] ? `erro-${i.id}` : undefined} rows={2} disabled={!podeEditar} value={d.justificativa} onChange={(e) => set({ justificativa: e.target.value })} /></>}
                 </>}
-                <Label htmlFor={`v-${i.id}`}>{tipo === "valor_mensal" ? "Valor apontado — realizado do mês" : "Valor apontado — situação atual (opcional)"}</Label>
+                <div className="flex items-center gap-1.5"><Label htmlFor={`v-${i.id}`}>{tipo === "valor_mensal" ? "Valor apontado — realizado do mês" : "Valor apontado — situação atual (opcional)"}</Label><Explicacao id="metas.lancar.valor-apontado" /></div>
                 <Input id={`v-${i.id}`} aria-describedby={erros[i.id] ? `erro-${i.id}` : undefined} aria-invalid={!!erros[i.id]} inputMode="decimal" placeholder="Ex.: 1.234,56" disabled={!podeEditar || d.sem}
                   value={d.sem ? "" : d.valor} onChange={(e) => set({ valor: e.target.value })} />
                 <div className="flex items-center gap-2">
@@ -309,7 +310,7 @@ export default function MetasLancamento() {
   const Secao = ({ t, n, children }: { t: string; n: number; children: React.ReactNode }) => (
     <details open className="group rounded-lg border bg-card">
       <summary className="flex cursor-pointer items-center justify-between p-4 font-semibold list-none">
-        <span>{t} <span className="text-muted-foreground font-normal">({n})</span></span>
+        <span className="inline-flex items-center gap-1.5">{t} <span className="text-muted-foreground font-normal">({n})</span>{t.startsWith("5.") && <Explicacao id="metas.lancar.iniciativas" />}</span>
         <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
       </summary>
       <div className="space-y-3 px-4 pb-4">{n === 0 ? <p className="text-sm text-muted-foreground">Nenhum item nesta seção.</p> : children}</div>
@@ -322,7 +323,7 @@ export default function MetasLancamento() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs uppercase tracking-wide text-muted-foreground">Competência</p>
-            <h1 className="text-2xl font-bold">Lançamento de Metas – {tituloComp(comp)}</h1>
+            <h1 className="text-2xl font-bold"><TituloComAjuda id="metas.lancar.competencia">Lançamento de Metas – {tituloComp(comp)}</TituloComAjuda></h1>
             <div className="flex flex-wrap gap-2 mt-2">
               <Badge variant={fechado ? "destructive" : "default"}>{fechado ? "Fechado" : compRow?.estado === "reaberto" ? "Reaberto" : "Aberto"}</Badge>
               {rev > 0 && <Badge variant="outline">Rev. {rev}</Badge>}

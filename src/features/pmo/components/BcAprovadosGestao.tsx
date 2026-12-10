@@ -12,6 +12,7 @@ import { CheckCircle2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Projeto } from "@/data/mockData";
+import { TituloComAjuda } from "@/components/ajuda/Explicacao";
 
 const db = supabase as any;
 type BC = { id: string; titulo: string; proponente: string | null; area: string | null; problema: string | null; hipotese: string | null; ai_resumo: string | null; created_at: string; projeto_codigo: string | null };
@@ -59,7 +60,7 @@ export function BcAprovadosGestao({ projetos, onCriado }: { projetos: Projeto[];
     <Card className="p-5 shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h3 className="font-semibold flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-success" /> Business cases aprovados · {disponiveis.length} disponíveis</h3>
+          <h3 className="font-semibold flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-success" /> <TituloComAjuda id="pmo.gestao.bc-aprovados">Business cases aprovados · {disponiveis.length} disponíveis</TituloComAjuda></h3>
           <p className="text-xs text-muted-foreground">Só business cases com parecer “Saudável — Seguir para PMO” podem virar projeto. <Link to="/pmo/business-case" className="underline text-primary">Ver Business Case</Link></p>
         </div>
       </div>

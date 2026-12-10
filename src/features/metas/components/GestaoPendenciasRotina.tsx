@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Explicacao } from "@/components/ajuda/Explicacao";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -93,7 +94,7 @@ function Painel({ titulo, ajuda, contexto, itens, carregando, erro, sugestoes, c
 
   return <section className="space-y-3 rounded border p-4" aria-label={contexto === "aguardando" ? "Aguardando avaliação" : "Pendências antigas"}>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex items-center gap-2"><h2 className="font-semibold">{titulo}</h2><Badge variant="secondary">{itens.length}</Badge></div>
+      <div className="flex items-center gap-2"><h2 className="font-semibold">{titulo}</h2><Explicacao id="metas.dashboard.pendencias-gestao" /><Badge variant="secondary">{itens.length}</Badge></div>
       <Button size="sm" variant="outline" disabled={gerando || !itens.length} onClick={gerar}>{gerando ? "Gerando sugestões…" : "Gerar sugestões da IA"}</Button>
     </div>
     <p className="text-xs text-muted-foreground">{ajuda} As sugestões da IA nunca são aplicadas sozinhas.</p>
