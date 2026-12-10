@@ -946,6 +946,13 @@
       "when": 1796918194600,
       "tag": "0134_profiles_tema",
       "breakpoints": true
+    },
+    {
+      "idx": 135,
+      "version": "7",
+      "when": 1796932137267,
+      "tag": "0135_conteudo_ajuda_acesso",
+      "breakpoints": true
     }
   ]
 }
