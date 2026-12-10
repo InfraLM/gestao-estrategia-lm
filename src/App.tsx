@@ -47,6 +47,9 @@ import NotFound from "./pages/NotFound.tsx";
 import GovernancaIntegracao from "@/features/governanca/pages/GovernancaIntegracao";
 import PedidosDecisao from "@/features/pedidosDecisao/pages/PedidosDecisao";
 import { AuthProvider } from "@/hooks/useAuth";
+import { ThemeProvider } from "next-themes";
+import { SincronizarTemaDaConta } from "@/hooks/useTemaDaConta";
+import { CHAVE_TEMA_LOCAL } from "@/lib/tema";
 import ModuleAccessGate from "./components/ModuleAccessGate";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
 import { destinoInicio } from "@/lib/moduleAccess";
@@ -60,12 +63,14 @@ import CestaInsights from "@/features/metas/pages/CestaInsights";
 const queryClient = new QueryClient();
 
 const App = () => (
+  <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey={CHAVE_TEMA_LOCAL} disableTransitionOnChange>
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
+          <SincronizarTemaDaConta />
           <PortfolioNovosVinculos />
           <Routes>
             <Route path="/auth" element={<Auth />} />
@@ -137,6 +142,7 @@ const App = () => (
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
+  </ThemeProvider>
 );
 
 export default App;
