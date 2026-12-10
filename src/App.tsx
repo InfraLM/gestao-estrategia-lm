@@ -59,6 +59,7 @@ import SociosInsights from "@/features/socios/pages/SociosInsights";
 import EstruturaOrganizacional from "@/features/estrutura/pages/EstruturaOrganizacional";
 import Incentivos from "@/features/metas/pages/Incentivos";
 import CestaInsights from "@/features/metas/pages/CestaInsights";
+import Glossario from "@/features/ajuda/pages/Glossario";
 
 const queryClient = new QueryClient();
 
@@ -135,6 +136,7 @@ const App = () => (
               <Route path="/socios/formulario" element={<SociosFormulario />} />
               <Route path="/socios/consolidado" element={<SociosConsolidado />} />
               <Route path="/pmo/business-case" element={<BusinessCaseScorecard />} />
+              <Route path="/glossario" element={<Glossario />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

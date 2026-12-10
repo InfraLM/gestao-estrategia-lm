@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useLocation, Link } from "react-router-dom";
+import SobreEstaPagina from "@/components/ajuda/SobreEstaPagina";
 import { LayoutDashboard, LayoutGrid, LineChart, FolderKanban, FolderArchive, Search, LogOut, ShieldCheck, Sparkles, Compass, Target, ListChecks, Repeat, Network, Workflow, ShieldAlert, ChevronDown, Briefcase, GitBranch, History, BookOpen, FileCheck2, ScrollText, Library, Server, TrendingUp, Settings2, LogIn, KeyRound, UserCog, User as UserIcon, PanelLeftClose, PanelLeftOpen, Menu, MessageSquareReply } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -113,6 +114,8 @@ const navGroups: NavGroup[] = [
     ],
   },
   { id: "quick_wins", label: "Quick Wins", icon: Sparkles, children: [{ to: "/quick-wins", label: "Quick Wins", icon: Sparkles }] },
+  // Glossário: aberto a todos com acesso ao app (rota sem módulo), ligado pelos "?" de cada tela.
+  { id: "ajuda", label: "Ajuda", icon: BookOpen, children: [{ to: "/glossario", label: "Glossário", icon: BookOpen }] },
 ];
 
 // Visível só para admin/super_admin (filtrado no componente).
@@ -168,6 +171,7 @@ const titles: Record<string, string> = {
   "/minhas-permissoes": "Minhas Permissões",
   "/gestao-usuarios": "Gestão de Usuários e Permissões",
   "/pmo/business-case": "PMO · Submissão de Business Case (ScoreCard LM)",
+  "/glossario": "Glossário · Termos da Gestão e Estratégia LM",
 };
 
 export default function AppLayout() {
@@ -412,6 +416,7 @@ export default function AppLayout() {
 
         <main id="conteudo-principal" className="flex-1 p-6 animate-fade-in">
           {lembrete.ativo && loc.pathname !== "/metas/semanal" && <div role="status" className="mb-4 rounded border border-primary/40 bg-primary/5 p-3 text-sm">Formulário semanal do ciclo de {new Date(lembrete.ciclo + "T12:00").toLocaleDateString("pt-BR")} aberto — prazo segunda 23h59. <Link className="underline font-medium" to="/metas/semanal">Preencher agora</Link></div>}
+          <SobreEstaPagina />
           <Outlet />
         </main>
       </div>
