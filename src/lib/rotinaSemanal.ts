@@ -35,7 +35,10 @@ export type KpiResposta = {
   /** Tipo S: declaração do diretor no mês. Tipo E: status de entrega. */
   declaracao?: "on" | "off" | null; justificativa?: string; status_entrega?: "" | "nao_iniciada" | "em_implantacao" | "implantada" | "atrasada" | "cancelada"; avanco_pct?: string; evidencia?: string;
   desvio_critico?: boolean; causa?: string; periodo_apontado?: string; voluntario?: boolean;
+  /** Campos que o app preencheu a partir do Lançar mês (só para o aviso "Veio do Lançar mês"); o diretor pode mudar. */
+  do_lancamento?: CampoDoLancamento[];
 };
+export type CampoDoLancamento = "valor" | "declaracao" | "status";
 export type KpiLegado = { indicador_id: string; valor: string; situacao: string; comentario: string };
 export type CheckoutV2 = {
   v: 2; entregas: Entrega[]; extras: string; extras_lista?: EntregaExtra[];
@@ -152,6 +155,66 @@ export function confirmarNoAlvo(ret: KpiRetrato[], resp: KpiResposta[], sem: str
   }
   return out;
 }
+// ---------- Check-in com os números do Lançar mês (cr15) ----------
+/** Número para o campo "situação atual": vírgula decimal e sem ponto de milhar, porque o gatilho
+ *  mt_desvio_checkout lê o texto tirando "." e trocando "," por "." (1234.5 com ponto viraria 12345). */
+export function valorParaTexto(v: number | null | undefined): string {
+  if (v == null || !Number.isFinite(v)) return "";
+  return v.toLocaleString("pt-BR", { useGrouping: false, maximumFractionDigits: 6 });
+}
+export type LancamentoMes = {
+  indicador_id: string; competencia: string; revisao?: number | null; valor?: number | null; sem_medicao?: boolean | null;
+  declaracao?: string | null; justificativa?: string | null; status_entrega?: string | null; avanco_pct?: number | null;
+  updated_at?: string | null; analise_snapshot?: any;
+};
+/** Lançamento vigente do indicador no mês (a maior revisão). */
+export function lancamentoDoMes<T extends LancamentoMes>(lancs: T[], indicador_id: string, competencia: string | null): T | null {
+  if (!competencia) return null;
+  let m: T | null = null;
+  for (const l of lancs) if (l.indicador_id === indicador_id && l.competencia === competencia && (!m || (l.revisao ?? 0) > (m.revisao ?? 0))) m = l;
+  return m;
+}
+const STATUS_VALIDOS = ["nao_iniciada", "em_implantacao", "implantada", "atrasada", "cancelada"];
+/** Preenche as respostas com o que já foi lançado no Lançar mês, sem digitar de novo:
+ *  desvio crítico de valor recebe o valor do mês; meta do semestre/ano recebe a declaração; entrega recebe o status.
+ *  Só campo vazio: nunca sobrescreve o que o diretor já escreveu. Apontamento voluntário sem desvio fica de fora. */
+export function preencherDoLancamento(retrato: KpiRetrato[], respostas: KpiResposta[], lancs: LancamentoMes[], sem: string): KpiResposta[] {
+  const out = [...respostas];
+  for (const k of retrato) {
+    const i = out.findIndex((r) => r.indicador_id === k.indicador_id);
+    const atual = i >= 0 ? out[i] : respostaVazia(k.indicador_id, sem);
+    const desvio = !!(k.desvio_critico || atual.desvio_critico);
+    if ((k.voluntario || atual.voluntario) && !desvio) continue;
+    const tipo = k.tipo_apontamento ?? "valor_mensal";
+    const l = lancamentoDoMes(lancs, k.indicador_id, k.competencia);
+    const muda: Partial<KpiResposta> = {}; const campos: CampoDoLancamento[] = [];
+    if (desvio && tipo !== "entrega" && k.realizado != null && !atual.situacao_atual?.trim()) {
+      muda.situacao_atual = valorParaTexto(k.realizado); campos.push("valor");
+    }
+    if (l && tipo === "valor_periodo" && !atual.declaracao && (l.declaracao === "on" || l.declaracao === "off")) {
+      muda.declaracao = l.declaracao; if (!atual.justificativa?.trim() && l.justificativa) muda.justificativa = l.justificativa; campos.push("declaracao");
+    }
+    if (l && tipo === "entrega" && !atual.status_entrega && l.status_entrega && STATUS_VALIDOS.includes(l.status_entrega)) {
+      muda.status_entrega = l.status_entrega as KpiResposta["status_entrega"];
+      if (!atual.avanco_pct && l.avanco_pct != null) muda.avanco_pct = String(l.avanco_pct);
+      campos.push("status");
+    }
+    if (!campos.length) continue;
+    const novo = { ...atual, ...muda, do_lancamento: [...new Set([...(atual.do_lancamento ?? []), ...campos])] };
+    if (i >= 0) out[i] = novo; else out.push(novo);
+  }
+  return out;
+}
+/** Tira o aviso "Veio do Lançar mês" do campo que o diretor mudou. */
+export function semMarcaDoLancamento(r: KpiResposta, x: Partial<KpiResposta>): KpiResposta["do_lancamento"] {
+  if (!r.do_lancamento?.length) return r.do_lancamento;
+  const tirar = new Set<CampoDoLancamento>();
+  if ("situacao_atual" in x) tirar.add("valor");
+  if ("declaracao" in x || "justificativa" in x) tirar.add("declaracao");
+  if ("status_entrega" in x || "avanco_pct" in x) tirar.add("status");
+  return r.do_lancamento.filter((c) => !tirar.has(c));
+}
+
 /** Clicar na opção já marcada desmarca. */
 export const alternar = (atual: boolean | null, clicado: boolean) => (atual === clicado ? null : clicado);
 
