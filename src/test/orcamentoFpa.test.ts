@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { converterResumo, anoAtual } from "../../supabase/functions/orcamento-sync/converter";
+import { converterResumo, anoAtual, emLotes, LOTE_FPA, mensagemFalhaGravacao } from "../../supabase/functions/orcamento-sync/converter";
 
 // Resumo fictício no formato da API do orçamento do FP&A (/resumo-centros-custo); valores inventados.
 const mes = (m: number, o: number, r: number, p: number) => ({ mes: m, orcado: o, realizado: r, projetado: p });
@@ -40,6 +40,23 @@ describe("API do orçamento do FP&A: conversão do resumo", () => {
     expect(() => converterResumo(dup, "competencia")).toThrow("Linha duplicada no resumo");
     const nan = structuredClone(resumo) as any; nan.empresa.categorias[0].meses[0].realizado = "abc";
     expect(converterResumo(nan, "competencia").find((x) => x.centro_custo_id === 0 && x.item_tipo === "categoria")!.realizado).toBeNull();
+  });
+
+  it("grava em lotes: nenhum passa do tamanho, ordem e total preservados", () => {
+    const itens = Array.from({ length: 13224 }, (_, i) => i);
+    const lotes = emLotes(itens);
+    expect(lotes).toHaveLength(Math.ceil(13224 / LOTE_FPA));
+    expect(lotes.every((l) => l.length <= LOTE_FPA)).toBe(true);
+    expect(lotes.flat()).toEqual(itens);
+    expect(emLotes([])).toEqual([]);
+    expect(emLotes([1, 2, 3], 2)).toEqual([[1, 2], [3]]);
+    expect(() => emLotes([1], 0)).toThrow("Tamanho de lote inválido");
+  });
+
+  it("falha ao gravar diz se foi tempo esgotado e quanto já entrou", () => {
+    expect(mensagemFalhaGravacao("57014", 0, 13224)).toBe("Tempo esgotado ao gravar");
+    expect(mensagemFalhaGravacao("23505", 0, 13224)).toBe("Não foi possível gravar o espelho");
+    expect(mensagemFalhaGravacao("57014", 4000, 13224)).toBe("Tempo esgotado ao gravar; gravados 4000 de 13224, clique de novo");
   });
 
   it("ano atual é o de São Paulo (virada do ano em UTC não adianta)", () => {

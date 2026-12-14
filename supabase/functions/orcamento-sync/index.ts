@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { converterResumo, anoAtual, VISOES, type LinhaFpa } from './converter.ts';
+import { converterResumo, anoAtual, VISOES, emLotes, mensagemFalhaGravacao, type LinhaFpa } from './converter.ts';
 // Desde 26/11/2026: lê a API do orçamento do FP&A (Gabriel) em ORC_EXPORT_URL (base .../api/integracao/v1),
 // chave ORC_EXPORT_TOKEN no cabeçalho X-Api-Key, rota /resumo-centros-custo nas visões competência e caixa do ano atual.
 // Grava em public.orc_fpa_linhas por orc_fpa_importar (só Governança/CEO). O espelho antigo (orc_importar) segue para planilhas.
@@ -28,8 +28,19 @@ Deno.serve(async(req)=>{
       linhas.push(...converterResumo(await r.json(),visao));
     }
     if(body.acao==='teste')return out({ok:true,registros:linhas.length,ano});
-    const {data:n,error:ie}=await sb.rpc('orc_fpa_importar',{_linhas:linhas});if(ie)throw new Error('Não foi possível gravar o espelho');
+    // Desde 14/12/2026: grava em lotes (LOTE_FPA). Numa chamada só, ~13 mil linhas estouravam o limite de tempo do banco (57014).
+    let n=0;
+    for(const lote of emLotes(linhas)){
+      const {data:k,error:ie}=await sb.rpc('orc_fpa_importar',{_linhas:lote});
+      if(ie){console.error('orc_fpa_importar',ie.code,ie.message);throw new Error(mensagemFalhaGravacao(ie.code,n,linhas.length));}
+      n+=typeof k==='number'?k:lote.length;
+    }
     const {error:ue}=await sb.from('orc_integracao_config').update({atualizado_em:new Date().toISOString(),atualizado_por:u.user.id}).eq('id',true);if(ue)throw new Error('Dados gravados; cursor não atualizado');
     return out({ok:true,registros:n,ano});
-  }catch(e){const msg=e instanceof Error&&/^(HTTP \d{3}|Contrato inválido|Linha duplicada no resumo|Centro\/mês duplicado|Não foi possível gravar o espelho|Dados gravados; cursor não atualizado)$/.test(e.message)?e.message:'Falha de conexão ou contrato';await sb.rpc('orc_registrar_falha',{_modo:body.acao,_mensagem:msg,_arquivo:null});return out({ok:false,error:msg},400);}
+  }catch(e){
+    const msg=e instanceof Error&&/^(HTTP \d{3}|Contrato inválido|Linha duplicada no resumo|Centro\/mês duplicado|(Não foi possível gravar o espelho|Tempo esgotado ao gravar)(; gravados \d+ de \d+, clique de novo)?|Dados gravados; cursor não atualizado)$/.test(e.message)?e.message:'Falha de conexão ou contrato';
+    await sb.rpc('orc_registrar_falha',{_modo:body.acao,_mensagem:msg,_arquivo:null});
+    // 200 com ok:false (como 'desligada'): a tela só lê data.error quando a resposta é 2xx; com 400 ela mostrava a mensagem genérica.
+    return out({ok:false,error:msg});
+  }
 });

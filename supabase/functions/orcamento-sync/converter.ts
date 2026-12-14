@@ -59,3 +59,21 @@ export function converterResumo(resumo: any, visao: "competencia" | "caixa"): Li
 export function anoAtual(agora = new Date()): number {
   return Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", year: "numeric" }).format(agora));
 }
+
+/** Tamanho de cada lote gravado por orc_fpa_importar. Desde 14/12/2026: ~13 mil linhas numa chamada só
+ *  passaram do limite de tempo do banco (SQLSTATE 57014); em lotes, cada chamada fica bem abaixo dele. */
+export const LOTE_FPA = 2000;
+
+/** Divide a lista em lotes de até `tamanho` itens, na ordem original. */
+export function emLotes<T>(itens: T[], tamanho = LOTE_FPA): T[][] {
+  if (!Number.isInteger(tamanho) || tamanho < 1) throw new Error("Tamanho de lote inválido");
+  const out: T[][] = [];
+  for (let i = 0; i < itens.length; i += tamanho) out.push(itens.slice(i, i + tamanho));
+  return out;
+}
+
+/** Mensagem da falha ao gravar: diz se foi tempo esgotado e, se parte já entrou, quanto (regravar não duplica). */
+export function mensagemFalhaGravacao(codigo: string | undefined, gravadas: number, total: number): string {
+  const motivo = codigo === "57014" ? "Tempo esgotado ao gravar" : "Não foi possível gravar o espelho";
+  return gravadas > 0 ? `${motivo}; gravados ${gravadas} de ${total}, clique de novo` : motivo;
+}
