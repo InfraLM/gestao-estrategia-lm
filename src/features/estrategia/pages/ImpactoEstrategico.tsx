@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,17 +31,29 @@ import { Explicacao } from "@/components/ajuda/Explicacao";
 export default function ImpactoEstrategico() {
   const [sp, setSp] = useSearchParams();
   const { user } = useAuth();
-  const [podeSugerir, setPodeSugerir] = useState(false);
-  useEffect(() => {
-    setPodeSugerir(false);
-    if (!user) return;
-    let atual = true;
-    supabase.rpc("proj_gov_ou_ceo", { _uid: user.id }).then(({ data }) => { if (atual) setPodeSugerir(data === true); });
-    return () => { atual = false; };
-  }, [user]);
+  // Abas de orçamento e sugestões: só Governança/CEO. Antes, se a consulta falhasse (banco lento),
+  // as abas sumiam em silêncio (visto em 14/12). Agora tenta de novo sozinha e, se ainda falhar, avisa.
+  const govOuCeo = useQuery({
+    queryKey: ["proj-gov-ou-ceo", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("proj_gov_ou_ceo", { _uid: user!.id });
+      if (error) throw error;
+      return data === true;
+    },
+  });
+  const podeSugerir = govOuCeo.data === true;
   const pedida = sp.get("aba") ?? "objetivos";
   const aba = ["vinculos", "cadastro", "processos"].includes(pedida) || (["sugestoes","orcamento","orcado-realizado"].includes(pedida) && podeSugerir) ? pedida : "objetivos";
   return (
+    <>
+    {govOuCeo.isError && govOuCeo.data === undefined && (
+      <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-warning/40 bg-warning/5 p-3 text-sm">
+        <AlertTriangle className="h-4 w-4 text-warning" />
+        <span>Não foi possível conferir seu acesso às abas de orçamento. Pode ser uma falha passageira de conexão.</span>
+        <Button size="sm" variant="outline" onClick={() => { void govOuCeo.refetch(); }}>Tentar de novo</Button>
+      </div>
+    )}
     <Tabs value={aba} onValueChange={(v) => { const n = new URLSearchParams(sp); if (v === "objetivos") n.delete("aba"); else n.set("aba", v); setSp(n, { replace: true }); }} className="space-y-4">
       <TabsList className="flex h-auto flex-wrap justify-start">
         <TabsTrigger value="objetivos">Objetivos</TabsTrigger>
@@ -59,6 +72,7 @@ export default function ImpactoEstrategico() {
       {podeSugerir && <TabsContent value="orcamento"><IntegracaoOrcamento /></TabsContent>}
       {podeSugerir && <TabsContent value="sugestoes"><SugestoesVinculo /></TabsContent>}
     </Tabs>
+    </>
   );
 }
 
