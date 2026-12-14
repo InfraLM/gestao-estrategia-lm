@@ -187,7 +187,7 @@ export const AJUDA_ESTRATEGIA: Record<string, TextoAjuda> = {
     titulo: "Árvore de KPIs",
     oQueE: "Os KPIs de cada objetivo do BSC. Leia de baixo para cima: pessoas, cultura e tecnologia habilitam os processos; processos entregam valor ao cliente; o cliente sustenta o resultado financeiro.",
     comoLer: "KPI com borda azul e negrito é Estratégico; KPI recuado é Tático. Clique em um KPI para ver fórmula, situação atual, meta 2026, diretor e andamento da implantação. O selo de cor é o farol da árvore: verde (On track), amarelo (Atenção/risco) ou vermelho (Off track). 'Sem status (D-091)' marca KPI novo, sem status até entrar no dicionário.",
-    deOndeVem: "Os detalhes e o farol vêm da árvore de KPIs Rev.02, texto editado pela Governança em 'Detalhes dos KPIs'. Não são o cálculo automático: o cálculo com os lançamentos está em Impacto Estratégico.",
+    deOndeVem: "Os detalhes e o farol vêm da árvore de KPIs Rev.02, texto editado pela Governança em 'Detalhes dos KPIs'. Por isso o farol desta aba é o texto da Rev.02 (histórico); o farol calculado fica no Painel de resultados. Não são o cálculo automático: o cálculo com os lançamentos está em Impacto Estratégico.",
     termos: ["arvore-de-kpis", "farol", "on-track-off-track"],
   },
   "estrategia.bsc.perspectiva": {
@@ -387,7 +387,7 @@ export const AJUDA_ESTRATEGIA: Record<string, TextoAjuda> = {
     titulo: "Maturidade dos processos",
     oQueE: "Média da maturidade dos processos mapeados.",
     comoLer: "Quanto maior o número, mais maduros os processos. Abaixo aparece quantos processos entraram na conta.",
-    deOndeVem: "Cadastro de processos do app.",
+    deOndeVem: "Cadastro de processos do app. É o mesmo campo de maturidade da Matriz de Processos (nota de 1 a 5, que vem do app de processos).",
     termos: ["maturidade-de-processo"],
   },
   "estrategia.impacto.riscos-criticos": {
@@ -454,7 +454,7 @@ export const AJUDA_ESTRATEGIA: Record<string, TextoAjuda> = {
   "estrategia.impacto.processos-sustentam": {
     titulo: "Processos que sustentam este objetivo",
     oQueE: "Os processos com maior peso de vínculo com o objetivo (até 12).",
-    comoLer: "'M' é a maturidade do processo. 'peso' é a força do vínculo com o objetivo: quanto maior, mais o processo importa para ele.",
+    comoLer: "'M' é a maturidade do processo (nota de 1 a 5, a mesma da Matriz de Processos). 'peso' é a força do vínculo com o objetivo: quanto maior, mais o processo importa para ele.",
     deOndeVem: "Cadastro de processos.",
     termos: ["maturidade-de-processo"],
   },
@@ -590,7 +590,7 @@ export const AJUDA_ESTRATEGIA: Record<string, TextoAjuda> = {
   },
   "estrategia.integracao-processos.diretoria-cadeira": {
     titulo: "Diretoria → cadeira",
-    oQueE: "Liga cada diretoria do app de processos a uma cadeira do app de estratégia.",
+    oQueE: "Liga cada diretoria do app de processos a uma cadeira do app de estratégia. Diretoria é a área que reúne uma ou mais cadeiras.",
     comoLer: "Sugerido: ainda não aprovada. Confirmado: vale na conta. Só os confirmados são usados.",
     deOndeVem: "Aparece depois da primeira sincronização. A Governança escolhe e confirma.",
     termos: ["cadeira", "diretoria"],
@@ -668,7 +668,7 @@ export const AJUDA_ESTRATEGIA: Record<string, TextoAjuda> = {
   // ===== Contexto e decisões =====
   "estrategia.contexto.decisoes": {
     titulo: "Contexto e decisões",
-    oQueE: "Registro das decisões estratégicas, com o contexto de cada uma: pergunta, opções descartadas, racional, trade-off aceito, premissas, responsável e impacto no BSC.",
+    oQueE: "Registro das decisões estratégicas, com o contexto de cada uma: pergunta, opções descartadas, racional, trade-off aceito, premissas, responsável, papéis (RAPID) e impacto no BSC. RAPID é o modelo de decisão da Bain: quem Recomenda, quem Concorda (Agree), quem Executa (Perform), quem Contribui (Input) e quem Decide.",
     comoLer: "O número é a quantidade de decisões depois dos filtros. Clique em uma linha para abrir a ficha completa. Códigos D-000 dentro dos textos são links para outras decisões; 'Cita' e 'Citada por' mostram as ligações entre elas.",
     deOndeVem: "Decisões registradas no app. A lista mostra apenas as que você tem permissão para ver.",
     termos: ["contexto-e-decisoes"],

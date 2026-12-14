@@ -24,7 +24,7 @@ export const AJUDA_PMO: Record<string, TextoAjuda> = {
     titulo: "Total no Portfólio",
     oQueE: "Quantidade de projetos do portfólio estratégico, com a divisão por classificação.",
     comoLer: "O número grande respeita o filtro (aparece \"filtrado\" quando há filtro). Abaixo estão as quatro classificações, com quantidade e percentual do portfólio; as que ficam fora do filtro aparecem esmaecidas.",
-    deOndeVem: `${FIXO} Os percentuais são calculados sobre o total de referência do app.`,
+    deOndeVem: "O total e a quantidade de cada classificação vêm do banco (tabela de projetos). Os percentuais são calculados sobre esse total.",
     termos: ["portfolio", "pmo-classificacao-projeto"],
   },
   "pmo.dashboard.em-andamento": {
@@ -112,7 +112,7 @@ export const AJUDA_PMO: Record<string, TextoAjuda> = {
     titulo: "Quadrante ICE — Impacto × Complexidade",
     oQueE: "Mapa que posiciona cada projeto pelo impacto (nota ICE) e pela complexidade, para priorizar o que dá muito resultado com pouco esforço.",
     comoLer: "Alto impacto é nota 7 ou mais; alta complexidade é 5 ou mais. Quick Win (alto impacto, baixa complexidade) deve ser priorizado e tem um anel verde; Big Bets são alto impacto e alta complexidade; Fill-Ins são baixo impacto e baixa complexidade; Evitar é baixo impacto e alta complexidade. Os contadores do topo somam os projetos de cada quadrante.",
-    deOndeVem: "Projetos reais do portfólio. O impacto é a nota ICE do projeto (limitada a 10). A complexidade não é informada: o app a estima pelo orçamento (2 sem orçamento; 3 abaixo de R$ 80 mil; 4,5 de R$ 80 mil a menos de R$ 200 mil; 6,5 de R$ 200 mil a menos de R$ 400 mil; 8,5 de R$ 400 mil em diante).",
+    deOndeVem: "Projetos reais do portfólio. O impacto é a nota ICE do projeto (limitada a 10). A complexidade não é informada: o app a estima pelo orçamento, como estimativa provisória (2 sem orçamento; 3 abaixo de R$ 80 mil; 4,5 de R$ 80 mil a menos de R$ 200 mil; 6,5 de R$ 200 mil a menos de R$ 400 mil; 8,5 de R$ 400 mil em diante).",
     termos: ["pmo-ice", "quick-win"],
   },
   "pmo.dashboard.aderencia-okrs": {
@@ -192,8 +192,8 @@ export const AJUDA_PMO: Record<string, TextoAjuda> = {
   },
   "pmo.portfolio.ice": {
     titulo: "ICE",
-    oQueE: "Nota de priorização do projeto, de 0 a 10, com uma barra de apoio.",
-    comoLer: "Quanto maior, mais prioritário. Quando se filtra por Ano/Semestre, a tabela é ordenada do maior ICE para o menor.",
+    oQueE: "Nota de priorização do projeto pelo método ICE (Impacto, Confiança e Facilidade), com uma barra de apoio.",
+    comoLer: "A nota é digitada no cadastro do projeto, sem escala fixa. Quanto maior, mais prioritário. Quando se filtra por Ano/Semestre, a tabela é ordenada do maior ICE para o menor.",
     deOndeVem: "Campo ICE do projeto, na tabela de projetos.",
     termos: ["pmo-ice"],
   },
@@ -282,19 +282,19 @@ export const AJUDA_PMO: Record<string, TextoAjuda> = {
     titulo: "On-Track",
     oQueE: "Quantidade de projetos ativos (Em Andamento ou Em Avaliação) com saúde On-Track.",
     comoLer: "On-Track são os projetos no prazo, como diz o cartão. O app mostra o que está registrado em cada projeto; não recalcula a saúde.",
-    deOndeVem: "Campo de saúde do projeto, na tabela de projetos.",
+    deOndeVem: "Campo de saúde do projeto (On-Track, Alerta ou Off-Track), escolhido à mão por quem atualiza o projeto, na tabela de projetos.",
     termos: ["on-track-off-track", "status-report"],
   },
   "pmo.status-report.semaforo-alerta": {
     titulo: "Alerta Médio",
     oQueE: "Quantidade de projetos ativos com saúde Alerta, ou seja, com desvios que ainda podem ser administrados.",
-    deOndeVem: "Campo de saúde do projeto, na tabela de projetos.",
+    deOndeVem: "Campo de saúde do projeto (On-Track, Alerta ou Off-Track), escolhido à mão por quem atualiza o projeto, na tabela de projetos.",
     termos: ["on-track-off-track", "status-report"],
   },
   "pmo.status-report.semaforo-off-track": {
     titulo: "Off-Track",
     oQueE: "Quantidade de projetos ativos com saúde Off-Track, ou seja, com desvios críticos.",
-    deOndeVem: "Campo de saúde do projeto, na tabela de projetos.",
+    deOndeVem: "Campo de saúde do projeto (On-Track, Alerta ou Off-Track), escolhido à mão por quem atualiza o projeto, na tabela de projetos.",
     termos: ["on-track-off-track", "status-report"],
   },
   "pmo.status-report.melhorias": {
@@ -319,7 +319,7 @@ export const AJUDA_PMO: Record<string, TextoAjuda> = {
   "pmo.status-report.farois": {
     titulo: "Desvios críticos · Faróis",
     oQueE: "Luz verde, amarela ou vermelha para quatro dimensões do projeto: Escopo, Cronograma, Custo e Riscos.",
-    comoLer: "Clique na cor para escolher. Sem farol salvo, a tela parte dos faróis cadastrados no projeto ou, se não houver, de tudo em verde; nada vira registro até você salvar. Em reports antigos, \"não registrados\" quer dizer que a luz nunca foi apontada; não é verde.",
+    comoLer: "Clique na cor para escolher: a cor é escolhida à mão em cada atualização, sem limite automático. Sem farol salvo, a tela parte dos faróis cadastrados no projeto ou, se não houver, de tudo em verde; nada vira registro até você salvar. Em reports antigos, \"não registrados\" quer dizer que a luz nunca foi apontada; não é verde.",
     deOndeVem: "Salvos no histórico do projeto a cada \"Salvar Atualização\", com registro de auditoria do antes e depois.",
     termos: ["farol-do-projeto", "farol", "desvio"],
   },
@@ -383,7 +383,7 @@ export const AJUDA_PMO: Record<string, TextoAjuda> = {
   "pmo.farol.luzes": {
     titulo: "Escopo, Custo e Cronograma",
     oQueE: "Luz verde, amarela ou vermelha de cada dimensão, vinda do último apontamento mensal do projeto.",
-    comoLer: "\"Sem apontamento\" quer dizer que o projeto ainda não tem luz registrada nessa dimensão. Amarelo ou vermelho em qualquer uma das três conta como desvio.",
+    comoLer: "\"Sem apontamento\" quer dizer que o projeto ainda não tem luz registrada nessa dimensão. A cor é escolhida à mão em cada atualização, sem limite automático. Amarelo ou vermelho em qualquer uma das três conta como desvio.",
     deOndeVem: "Último status report mensal enviado pelo diretor no lançamento mensal. Um aviso no projeto indica que o status foi alterado por atualização direta.",
     termos: ["farol-do-projeto", "status-report", "lancamento-mensal"],
   },
@@ -429,21 +429,21 @@ export const AJUDA_PMO: Record<string, TextoAjuda> = {
     titulo: "On-Track",
     oQueE: "Projetos iniciados com saúde On-Track.",
     comoLer: "Clique para filtrar a lista só com eles.",
-    deOndeVem: "Campo de saúde do projeto; o app não recalcula.",
+    deOndeVem: "Campo de saúde do projeto, escolhido à mão por quem atualiza o projeto; o app não recalcula.",
     termos: ["on-track-off-track"],
   },
   "pmo.gestao.alerta": {
     titulo: "Alerta",
     oQueE: "Projetos iniciados com saúde Alerta, ou seja, com desvios que ainda podem ser administrados.",
     comoLer: "Clique para filtrar a lista só com eles.",
-    deOndeVem: "Campo de saúde do projeto; o app não recalcula.",
+    deOndeVem: "Campo de saúde do projeto, escolhido à mão por quem atualiza o projeto; o app não recalcula.",
     termos: ["on-track-off-track"],
   },
   "pmo.gestao.off-track": {
     titulo: "Off-Track",
     oQueE: "Projetos iniciados com saúde Off-Track, ou seja, com desvios críticos.",
     comoLer: "Clique para filtrar a lista só com eles.",
-    deOndeVem: "Campo de saúde do projeto; o app não recalcula.",
+    deOndeVem: "Campo de saúde do projeto, escolhido à mão por quem atualiza o projeto; o app não recalcula.",
     termos: ["on-track-off-track"],
   },
   "pmo.gestao.bc-aprovados": {
@@ -854,7 +854,7 @@ export const TERMOS_PMO: TermoGlossario[] = [
   {
     id: "pmo-ice",
     termo: "ICE",
-    definicao: "Nota de priorização de um projeto, de 1 a 10, igual à média de três notas: Impacto, Confiança e Facilidade. Quanto maior, mais prioritário. No Quadrante ICE, o impacto é cruzado com a complexidade.",
+    definicao: "Método ICE de priorização de um projeto: Impacto, Confiança e Facilidade. No portfólio, a nota é digitada no cadastro do projeto, sem escala fixa; na Submissão, o formulário calcula a nota como a média de três barras de 1 a 10. Quanto maior, mais prioritário. No Quadrante ICE, o impacto é cruzado com a complexidade.",
     sinonimos: ["ICE Score"],
     ondeAparece: ["Submissão", "Portfólio de Projetos", "Dashboard do Portfólio"],
   },
