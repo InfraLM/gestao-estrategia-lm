@@ -60,7 +60,7 @@ export const AJUDA_PROCESSOS: Record<string, TextoAjuda> = {
   },
   "processos.melhorias.coluna-bsc": {
     titulo: "BSC (Obj/KR)",
-    oQueE: "Objetivos estratégicos do BSC (por código, como F.01 ou P.03) a que a melhoria contribui. A lista é a oficial do cadastro de objetivos (BSC vigente, Rev.03), a mesma usada na Matriz de Processos. Melhorias marcadas antes de 14/12/2026 com a lista antiga aparecem com "(lista antiga)" e podem ser desmarcadas.",
+    oQueE: "Objetivos estratégicos do BSC (por código, como F.01 ou P.03) a que a melhoria contribui. A lista é a oficial do cadastro de objetivos (BSC vigente, Rev.03), a mesma usada na Matriz de Processos. Melhorias marcadas antes de 14/12/2026 com a lista antiga aparecem com \"(lista antiga)\" e podem ser desmarcadas.",
     comoLer: "A cor da etiqueta indica a perspectiva do objetivo: Financeira, Cliente, Processos ou Aprendizagem. Clique nas etiquetas para ver o nome do objetivo e os KRs escolhidos; \"+ vincular\" abre a escolha.",
     deOndeVem: "Escolhido por quem cadastra ou edita o vínculo da melhoria (botão \"Editar vínculo…\").",
     termos: ["bsc", "objetivo-estrategico", "perspectiva-bsc", "kr"],
