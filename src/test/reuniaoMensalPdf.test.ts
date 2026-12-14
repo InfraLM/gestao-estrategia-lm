@@ -3,7 +3,7 @@ import { gerarPdfReuniao, nomePdfReuniao, paraPdf } from "@/features/metas/lib/r
 import type { LinhaReuniao } from "@/features/metas/lib/reuniaoMensal";
 
 const linha = (id: string, o: Partial<LinhaReuniao> = {}): LinhaReuniao => ({ id, nome: `Indicador ${id}`, cadeiraId: "c1", cadeira: "Comercial", objetivo: "Crescer", unidade: null, cor: "vermelho", critico: false,
-  pendente: false, valor: 310, meta: 400, ating: 0.775, difPct: -0.225, realizadoTexto: "310", analise: null, estado: "sem", ...o });
+  pendente: false, valor: 310, meta: 400, ating: 0.775, difPct: -0.225, realizadoTexto: "310", analise: null, estado: "sem", ...o }) as LinhaReuniao;
 const analise = (t: string) => ({ causa: t, impacto: t, acao: t, responsavel: null, prazo: null, planoExecutado: null, enviadoEm: "2026-12-04T12:00:00Z" });
 const pdf = (linhas: LinhaReuniao[], por: "cadeira" | "objetivo" = "cadeira") => gerarPdfReuniao({ mes: "2026-11", linhas, por, geradoEm: new Date("2026-12-04T15:30:00Z"), comprimir: false });
 /** Texto do PDF sem compressão; a fonte padrão grava em WinAnsi. */
