@@ -44,7 +44,11 @@ export function useModuleAccess() {
   const allowed = (module: string, edit = false) => !!user && !!query.data && (module === "quick_wins" ? canAccessQuickWins(qw.data, query.data.grants, query.data.superAdmin) : liderRestrito || acessoPendente ? false : module === "pre_offsite" ? offsite.data?.permitido === true : module === "socios" ? canAccessSocios(query.data.socio) : semAcessoGeral ? false : canAccessModule(query.data.grants, module, edit, query.data.superAdmin, query.data.roles.includes("admin")));
   return {
     loading: authLoading || (!!user && (query.isPending || offsite.isPending || qw.isPending)),
-    liderRestrito, acessoPendente, semAcessoGeral, qwPerfil: qw.data ?? null, error: query.isError,
+    // Só conta como erro quando não há permissão nenhuma em mãos. Se uma nova verificação falha
+    // por um instante (rede, volta à aba), as permissões já carregadas continuam valendo e a tela
+    // não é trocada por "Acesso não autorizado" (achado ad04: a tela caía e perdia o que foi digitado).
+    liderRestrito, acessoPendente, semAcessoGeral, qwPerfil: qw.data ?? null, error: query.isError && !query.data,
+    tentarDeNovo: () => { void query.refetch(); },
     grants: query.data?.grants ?? [], roles: query.data?.roles ?? [],
     isSuperAdmin: query.data?.superAdmin ?? false,
     socio: query.data?.socio ?? null,
