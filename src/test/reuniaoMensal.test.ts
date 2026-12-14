@@ -100,7 +100,7 @@ describe("linhas da reunião", () => {
 
 describe("agrupar e falta preencher", () => {
   const linha = (id: string, o: Partial<LinhaReuniao> = {}): LinhaReuniao => ({ id, nome: id, cadeiraId: "c1", cadeira: "Comercial", objetivo: "Crescer", unidade: null, cor: "vermelho", critico: false,
-    pendente: false, valor: 1, meta: 2, ating: 0.5, difPct: -0.5, realizadoTexto: "1", analise: null, estado: "sem", ...o });
+    pendente: false, valor: 1, meta: 2, ating: 0.5, difPct: -0.5, realizadoTexto: "1", analise: null, estado: "sem", ...o }) as LinhaReuniao;
   it("texto do resultado: número com distância; sem 'realizado' quando não há número", () => {
     expect(resultadoTexto(linha("a", { valor: 310, realizadoTexto: "310", difPct: -0.225 }))).toBe("realizado 310 (-22,5%)");
     expect(resultadoTexto(linha("b", { valor: null, realizadoTexto: "declarado fora da meta", difPct: null }))).toBe("declarado fora da meta");

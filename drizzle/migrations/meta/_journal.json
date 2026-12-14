@@ -953,6 +953,13 @@
       "when": 1796932137267,
       "tag": "0135_conteudo_ajuda_acesso",
       "breakpoints": true
+    },
+    {
+      "idx": 136,
+      "version": "7",
+      "when": 1797274300055,
+      "tag": "0136_metas_d28_d29_semestral_cpmql",
+      "breakpoints": true
     }
   ]
 }
