@@ -20,6 +20,7 @@ import SugestoesVinculo from "@/features/estrategia/components/SugestoesVinculo"
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import IntegracaoOrcamento from '@/features/estrategia/components/IntegracaoOrcamento';
+import OrcadoRealizado from '@/features/estrategia/components/OrcadoRealizado';
 import { useImpactoFinanceiro } from '@/hooks/useImpactoFinanceiro';
 import { ResumoFinanceiroObjetivo } from '@/components/FinanceiroObjetivo';
 import { useKpisObjetivo } from '@/features/estrategia/hooks/useKpisObjetivo';
@@ -38,7 +39,7 @@ export default function ImpactoEstrategico() {
     return () => { atual = false; };
   }, [user]);
   const pedida = sp.get("aba") ?? "objetivos";
-  const aba = ["vinculos", "cadastro", "processos"].includes(pedida) || (["sugestoes","orcamento"].includes(pedida) && podeSugerir) ? pedida : "objetivos";
+  const aba = ["vinculos", "cadastro", "processos"].includes(pedida) || (["sugestoes","orcamento","orcado-realizado"].includes(pedida) && podeSugerir) ? pedida : "objetivos";
   return (
     <Tabs value={aba} onValueChange={(v) => { const n = new URLSearchParams(sp); if (v === "objetivos") n.delete("aba"); else n.set("aba", v); setSp(n, { replace: true }); }} className="space-y-4">
       <TabsList className="flex h-auto flex-wrap justify-start">
@@ -46,6 +47,7 @@ export default function ImpactoEstrategico() {
         <TabsTrigger value="vinculos">Por vínculo</TabsTrigger>
         <TabsTrigger value="cadastro">Cadastro de iniciativas</TabsTrigger>
         <TabsTrigger value="processos">Integração processos</TabsTrigger>
+        {podeSugerir && <TabsTrigger value="orcado-realizado">Orçado x realizado</TabsTrigger>}
         {podeSugerir && <TabsTrigger value="orcamento">Integração orçamento</TabsTrigger>}
         {podeSugerir && <TabsTrigger value="sugestoes">Sugestões de vínculo</TabsTrigger>}
       </TabsList>
@@ -53,6 +55,7 @@ export default function ImpactoEstrategico() {
       <TabsContent value="vinculos"><PmoVinculos /></TabsContent>
       <TabsContent value="cadastro"><CadastroIniciativas /></TabsContent>
       <TabsContent value="processos"><IntegracaoProcessos /></TabsContent>
+      {podeSugerir && <TabsContent value="orcado-realizado"><OrcadoRealizado /></TabsContent>}
       {podeSugerir && <TabsContent value="orcamento"><IntegracaoOrcamento /></TabsContent>}
       {podeSugerir && <TabsContent value="sugestoes"><SugestoesVinculo /></TabsContent>}
     </Tabs>

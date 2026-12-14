@@ -603,6 +603,18 @@ export const AJUDA_ESTRATEGIA: Record<string, TextoAjuda> = {
   },
 
   // ===== Integração de orçamento e importações =====
+  "estrategia.orcado-realizado.visao-geral": {
+    titulo: "Orçado x realizado",
+    oQueE: "Compara o orçamento do ano com o realizado acumulado e com a previsão do ano, item a item do DRE, para a empresa inteira ou por centro de custo.",
+    comoLer: "Desvio = (realizado − orçado) ÷ orçado. Em despesa, desvio positivo é gasto acima do orçado; em receita e resultado (receita líquida, EBITDA, lucros), desvio negativo é ficar abaixo. 'Estouro' = o acumulado já passou do limite; 'Risco no ano' = o acumulado está dentro, mas a previsão do ano passa; 'Sem orçado' = item sem orçamento que teve valor realizado (por exemplo, entrada de empréstimo não orçada). Margens em % não somam entre meses e não aparecem aqui.",
+    deOndeVem: "API do orçamento do FP&A, guardada pela sincronização da aba Integração orçamento (valores convertidos de centavos para reais). A previsão do ano soma o realizado dos meses fechados com o forecast dos meses abertos. A data dos dados aparece acima da tabela.",
+  },
+  "estrategia.orcado-realizado.limiar": {
+    titulo: "Limite do alerta de estouro",
+    oQueE: "A partir de quantos % de desvio a tela marca 'Estouro' ou 'Risco no ano'. O padrão é 5%.",
+    comoLer: "Com 5%, uma despesa 6% acima do orçado acende o alerta e uma 4% acima não. Use 0 para acender em qualquer desvio.",
+    deOndeVem: "O valor fica salvo neste navegador, para quem mudou; 'Voltar a 5%' restaura o padrão.",
+  },
   "estrategia.integracao-orcamento.integracao": {
     titulo: "Integração orçamento financeiro",
     oQueE: "Traz para o app o realizado financeiro por centro de custo, para comparar com o budget liberado dos projetos.",
@@ -864,6 +876,15 @@ export const PAGINAS_ESTRATEGIA: Record<string, PaginaAjuda> = {
     ],
     quemVe: "Todos que acessam leem. Só a Governança liga a integração, sincroniza e confirma correspondências.",
     termos: ["maturidade-de-processo", "cadeira", "diretoria"],
+  },
+  "/impacto-estrategico?aba=orcado-realizado": {
+    resumo: "Compara o orçamento do FP&A com o realizado acumulado e a previsão do ano, e acende o alerta de estouro acima do limite escolhido.",
+    comoUsar: [
+      "Escolha a visão (competência ou caixa), o mês até onde acumular e o centro de custo (o padrão é a empresa inteira).",
+      "Ajuste o limite do alerta (padrão 5%).",
+      "Veja a coluna Situação: Estouro e Risco no ano pedem atenção.",
+    ],
+    quemVe: "Aba exclusiva da Governança e do CEO.",
   },
   "/impacto-estrategico?aba=orcamento": {
     resumo: "Traz o realizado financeiro por centro de custo e prepara o budget liberado e as metas 2030, para o Impacto Estratégico mostrar o financeiro dos projetos.",
