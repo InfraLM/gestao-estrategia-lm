@@ -18,6 +18,7 @@ import KpisObjetivo from '@/features/estrategia/components/KpisObjetivo';
 import { useFitFinderAccess } from "@/hooks/useFitFinderAccess";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
 import { Explicacao } from "@/components/ajuda/Explicacao";
+import { execucaoIniciativas } from "@/features/estrategia/lib/execucaoObjetivo";
 
 const db = supabase as any;
 const AVAL: Record<string, { t: string; v: "default" | "destructive" | "outline" | "secondary" }> = {
@@ -115,6 +116,7 @@ export default function DesdobramentoObjetivo({ objetivoCodigo }: { objetivoCodi
   }));
   diretos.push(...melhorias); todos.push(...melhorias);
   const r2 = resumoImpacto(todos, hoje()); Object.assign(r, r2);
+  const execIni = execucaoIniciativas(iniciativasDoItem(base.inis, base.vinc, [obj.id, ...doObj.map((i) => i.id)]).map((i: any) => statusEfetivo(i)));
   const contAval = kpis.reduce((m: Record<string, number>, i) => { const a = aval[i.id] ?? "pendente"; m[a] = (m[a] ?? 0) + 1; return m; }, {});
 
   return (
@@ -125,6 +127,7 @@ export default function DesdobramentoObjetivo({ objetivoCodigo }: { objetivoCodi
           <Badge variant="outline">{r.total} itens</Badge><Badge variant="outline">{new Set(todos.filter(i => i.aValidar).map(i => i.origem + i.id)).size} a validar</Badge>
           {(Object.keys(r.porOrigem) as OrigemImpacto[]).map((o) => <Badge key={o} variant="secondary">{ROTULO_ORIGEM[o]}: {r.porOrigem[o]}</Badge>)}
           <Badge variant={r.atrasados ? "destructive" : "outline"}>{r.atrasados} atrasados</Badge>
+          <Badge variant="outline">Iniciativas concluídas: {execIni.pct == null ? "sem iniciativa" : `${execIni.concluidas} de ${execIni.consideradas} (${execIni.pct}%)`}</Badge><Explicacao id="estrategia.desdobramento.iniciativas-concluidas" />
           {Object.entries(contAval as Record<string, number>).map(([a, n]) => <Badge key={a} variant={AVAL[a]?.v ?? "outline"}>KPIs {AVAL[a]?.t ?? a}: {n}</Badge>)}
         </div>
       </CardHeader>

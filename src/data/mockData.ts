@@ -41,6 +41,8 @@ export interface Projeto {
   termino: string;
   ice: number;
   descricao: string;
+  /** % de avanço informado no PMO (0 a 100); sem ele, a execução é estimada pelo status. */
+  avancoPct?: number | null;
   avancos?: string;
   desvios?: { dimensao: "Escopo" | "Cronograma" | "Custo" | "Riscos"; status: "verde" | "amarelo" | "vermelho"; obs: string }[];
   causaRaiz?: string;

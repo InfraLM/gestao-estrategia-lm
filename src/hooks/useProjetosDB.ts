@@ -16,7 +16,7 @@ export const chaveProjetos = (userId: string | null) => ["projetos-db", userId] 
 async function buscarProjetos(): Promise<BaseProjetos | null> {
   const { data: rows, error } = await supabase
     .from("projetos")
-    .select("id,codigo,nome,wave,classificacao,categoria,objetivos,krs,diretor,gerente,diretor_pessoa_id,gerente_pessoa_id,budget,realizado,status_bc,status,saude,inicio,termino,ice,descricao,avancos,causa_raiz,plano_acao");
+    .select("id,codigo,nome,wave,classificacao,categoria,objetivos,krs,diretor,gerente,diretor_pessoa_id,gerente_pessoa_id,budget,realizado,status_bc,status,saude,avanco_pct,inicio,termino,ice,descricao,avancos,causa_raiz,plano_acao");
   if (error) throw error;
   if (!rows || rows.length === 0) return null;
   const [links, objs, inds, okrs] = await Promise.all([
@@ -52,6 +52,7 @@ async function buscarProjetos(): Promise<BaseProjetos | null> {
     inicio: r.inicio || "",
     termino: r.termino || "",
     ice: Number(r.ice) || 0,
+    avancoPct: r.avanco_pct == null ? null : Number(r.avanco_pct),
     descricao: r.descricao || "",
     avancos: r.avancos || undefined,
     causaRaiz: r.causa_raiz || undefined,
