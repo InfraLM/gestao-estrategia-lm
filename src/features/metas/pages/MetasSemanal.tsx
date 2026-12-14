@@ -37,7 +37,7 @@ import {
 } from "@/lib/rotinaSemanal";
 import { avaliarKpiBsc, AVALIACAO_LBL } from "@/lib/avaliacaoBsc";
 import VinculosAcao, { ProjetoLite } from "@/features/metas/components/VinculosAcao";
-import { prazoCiclo, seloCiclo, atasAnteriores, AtaStatus, vinculosParaGravar, normalizarVinculos, responsavelOk } from "@/lib/rotinaSemanal";
+import { prazoCiclo, seloCiclo, atasAnteriores, AtaStatus, vinculosParaGravar, normalizarVinculos, responsavelOk, preencherDoLancamento, lancamentoDoMes, valorParaTexto, semMarcaDoLancamento, type LancamentoMes, type CampoDoLancamento } from "@/lib/rotinaSemanal";
 import { useAvaliacoesBsc } from "@/hooks/useAvaliacoesBsc";
 import rev02 from "@/data/bscRev02.json";
 import { CartaoConformidade } from "@/features/metas/components/Conformidade";
@@ -118,6 +118,8 @@ export default function MetasSemanal() {
   const [projetos, setProjetos] = useState<ProjetoLite[]>([]);
   const [apoioCad, setApoioCad] = useState<{ projeto_id: string; cadeira_id: string }[]>([]);
   const [todosKpis, setTodosKpis] = useState<KpiRetrato[]>([]);
+  /** Lançamentos do Lançar mês dos KPIs do retrato: preenchem o check-in e entram na avaliação (cr15). */
+  const [lancs, setLancs] = useState<LancamentoMes[]>([]);
   const [desvioEscolha, setDesvioEscolha] = useState(false);
   const [outrosAberto, setOutrosAberto] = useState(false);
   const [outrosBusca, setOutrosBusca] = useState("");
@@ -212,6 +214,17 @@ export default function MetasSemanal() {
         setTodosKpis([]);
       }
     }
+    // Lançar mês: o diretor não digita de novo o que já foi lançado (valor do desvio, declaração S, status E).
+    const idsRetrato = (cout.kpis_retrato ?? []).map((k) => k.indicador_id);
+    let lancsMes: LancamentoMes[] = [];
+    if (idsRetrato.length) {
+      const { data: ls, error: erroLanc } = await db.from("mt_lancamentos")
+        .select("indicador_id,competencia,revisao,valor,sem_medicao,declaracao,justificativa,status_entrega,avanco_pct,updated_at,analise_snapshot")
+        .in("indicador_id", idsRetrato);
+      if (!erroLanc) lancsMes = (ls ?? []) as LancamentoMes[]; // falha aqui só deixa de preencher
+    }
+    setLancs(lancsMes);
+    if (!cout.primeiro_envio_em && lancsMes.length) cout.kpis_resposta = preencherDoLancamento(cout.kpis_retrato ?? [], cout.kpis_resposta, lancsMes, sem);
     setCiRaw(cin); ciRef.current = cin; setCoRaw(cout); coRef.current = cout;
     if (lin) sujo.current.checkin = true;
     if (lout) sujo.current.checkout = true;
@@ -455,8 +468,12 @@ export default function MetasSemanal() {
   const resp = (id: string) => co.kpis_resposta.find((k) => k.indicador_id === id) ?? respostaVazia(id, sem);
   const setResp = (id: string, x: Partial<KpiResposta>) => {
     const atual = resp(id); const lista = co.kpis_resposta.filter((k) => k.indicador_id !== id);
-    setCo({ ...co, kpis_resposta: [...lista, { ...atual, ...x }] });
+    const marca = semMarcaDoLancamento(atual, x);
+    setCo({ ...co, kpis_resposta: [...lista, { ...atual, ...x, ...(atual.do_lancamento ? { do_lancamento: marca } : {}) }] });
   };
+  /** Valor do mês no campo do desvio, para o diretor não digitar de novo. */
+  const valorDoMes = (k: KpiRetrato) => (k.tipo_apontamento ?? "valor_mensal") !== "entrega" ? valorParaTexto(k.realizado) : "";
+  const avisoLanc = (r: KpiResposta, c: CampoDoLancamento) => r.do_lancamento?.includes(c) ? <p className="text-xs text-muted-foreground">Veio do Lançar mês. Pode mudar.</p> : null;
   const noAlvo = retrato.filter(noAlvoKpi);
   const inis = b.iniciativas.filter((i) => i.cadeira_id === cad && !["concluida", "cancelada"].includes(i.status));
   const vinc = (id?: string) => {
@@ -547,7 +564,7 @@ export default function MetasSemanal() {
             {visualNovo && <CabecalhoPergunta numero={`${nP("farol")}.${temListaFarol ? 2 : 1}`} titulo="Desvio crítico" ajuda="metas.semanal.desvio-critico" pergunta="Fora da meta por 2 ou mais períodos e abaixo de 70%: qual a causa, o impacto e o plano de ação?" />}
             {visualNovo ? <p className="hidden">Opcional: diga se cada indicador está dentro do esperado. Isso não muda o lançamento do mês.{co.primeiro_envio_em ? ` Números guardados no envio de ${new Date(co.primeiro_envio_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}.` : ""}</p> : <p className="text-xs text-muted-foreground">Resposta opcional. {co.primeiro_envio_em ? `Números gravados no envio de ${new Date(co.primeiro_envio_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}` : "Números ao vivo até o envio"}{sem>=INICIO_FREQUENCIA?' · período fechado indicado em cada KPI':competencia ? ` · competência ${competencia.slice(5)}/${competencia.slice(0, 4)}` : " · semana sem competência mensal"}. Não altera o lançamento mensal.</p>}
             {T(<p className="text-sm rounded bg-muted p-2">Cada KPI pede um apontamento conforme o tipo: <b>valor mensal</b> (On/Off calculado após o fim do mês), <b>meta semestral/anual</b> (você declara On/Off no mês; justificativa se Off) ou <b>entrega</b> (status de implantação × prazo).</p>, <p className="text-sm rounded bg-muted p-2">Cada indicador é respondido de um jeito: <b>valor do mês</b> (o app calcula se ficou na meta quando o mês fecha), <b>meta do semestre ou do ano</b> (você diz se está na meta; se estiver fora, explica o motivo) ou <b>entrega</b> (você conta como está a implantação e o prazo).</p>)}
-            {desvioEscolha && <Select onValueChange={id=>{const k=todosKpis.find(k=>k.indicador_id===id);if(!k)return;setCo({...co,kpis_retrato:[...retrato,{...k,desvio_critico:true}],kpis_resposta:[...co.kpis_resposta.filter(r=>r.indicador_id!==id),{...respostaVazia(id,sem),desvio_critico:true,ok:false}]});setDesvioEscolha(false);}}><SelectTrigger aria-label="KPI fora do calendário"><SelectValue placeholder="Adicionar KPI próprio fora do calendário"/></SelectTrigger><SelectContent>{todosKpis.filter(k=>!retrato.some(r=>r.indicador_id===k.indicador_id)).map(k=><SelectItem key={k.indicador_id} value={k.indicador_id}>{k.codigo} · {k.nome}</SelectItem>)}</SelectContent></Select>}
+            {desvioEscolha && <Select onValueChange={id=>{const k=todosKpis.find(k=>k.indicador_id===id);if(!k)return;const v=valorDoMes(k);setCo({...co,kpis_retrato:[...retrato,{...k,desvio_critico:true}],kpis_resposta:[...co.kpis_resposta.filter(r=>r.indicador_id!==id),{...respostaVazia(id,sem),desvio_critico:true,ok:false,...(v?{situacao_atual:v,do_lancamento:["valor" as const]}:{})}]});setDesvioEscolha(false);}}><SelectTrigger aria-label="KPI fora do calendário"><SelectValue placeholder="Adicionar KPI próprio fora do calendário"/></SelectTrigger><SelectContent>{todosKpis.filter(k=>!retrato.some(r=>r.indicador_id===k.indicador_id)).map(k=><SelectItem key={k.indicador_id} value={k.indicador_id}>{k.codigo} · {k.nome}</SelectItem>)}</SelectContent></Select>}
             {outrosAberto && (()=>{ const q=outrosBusca.trim().toLowerCase(); const disp=todosKpis.filter(k=>!retrato.some(r=>r.indicador_id===k.indicador_id)&&(!q||`${k.codigo} ${k.nome}`.toLowerCase().includes(q)));
               const grupos=[['bsc_e','BSC estratégico',disp.filter(k=>k.origem==='bsc'&&(k.nivel??'').toLowerCase().startsWith('estrat'))],['bsc_t','BSC tático',disp.filter(k=>k.origem==='bsc'&&!(k.nivel??'').toLowerCase().startsWith('estrat'))],['okr','KRs de OKR',disp.filter(k=>k.origem==='okr')],['cesta','Cesta de metas',disp.filter(k=>k.origem==='cesta')]] as const;
               return <div className="rounded border p-3 space-y-2 bg-muted/30" role="region" aria-label="Apontar outros KPIs">
@@ -558,15 +575,14 @@ export default function MetasSemanal() {
                 <div className="flex gap-2"><Button size="sm" disabled={!outrosSel.length} onClick={()=>{const novos=todosKpis.filter(k=>outrosSel.includes(k.indicador_id)).map(k=>({...k,desvio_critico:false,voluntario:true,periodo_label:periodoApontamento(k,sem,false).label}));setCo({...co,kpis_retrato:[...retrato,...novos],kpis_resposta:[...co.kpis_resposta.filter(r=>!outrosSel.includes(r.indicador_id)),...novos.map(k=>({...respostaVazia(k.indicador_id,sem),voluntario:true}))]});setOutrosAberto(false);setOutrosSel([]);}}>Adicionar {outrosSel.length||''}</Button><Button size="sm" variant="ghost" onClick={()=>setOutrosAberto(false)}>Cancelar</Button></div>
               </div>; })()}
             {retrato.length === 0 && <p className="text-sm text-muted-foreground">{sem>=INICIO_FREQUENCIA?'Nenhum KPI devido neste ciclo.':'Nenhum KPI sob responsabilidade desta cadeira.'}</p>}
-            <div className="grid gap-3 lg:grid-cols-2">
-              {(visualNovo ? retrato.filter((k) => k.desvio_critico) : retrato).map((k) => {
+            {(() => { const cartaoKpi = (k: KpiRetrato) => {
                 const r = resp(k.indicador_id); const cand = reaproveitaveis[k.indicador_id] ?? [];
                 const ult = ultimaSituacao(k.indicador_id, arvore.mapa[k.nome.trim()] ? { valor: arvore.mapa[k.nome.trim()], data: arvore.data } : null, hist.filter((h) => h.tipo === "checkout"), semOut);
                 const semMeta = k.meta_mes == null && (k.origem !== "bsc" || (k.meta_semestre == null && !k.meta_texto));
                 const tipo = k.tipo_apontamento ?? "valor_mensal";
                 const cks = hist.filter((h) => h.tipo === "checkout");
                 const avR = avaliarPorTipo({ origem:k.origem,analise_configurada_em:k.analise_configurada_em,tolerancia:k.tolerancia,indicador_id: k.indicador_id, sentido: k.sentido ?? "maior", competencia: k.competencia, meta_mes: tipo === "valor_mensal" ? k.meta_mes : null, meta_semestre: k.meta_semestre ?? null, meta_texto: k.meta_texto ?? null, realizado: k.realizado,
-                  fora_calendario:false, tipo, prazo_entrega: k.prazo_entrega ?? null, apontamento: apontamentoMaisRecente(k.indicador_id, k.competencia, null, cks) }, arvore.mapa[k.nome.trim()] ? { valor: arvore.mapa[k.nome.trim()], data: arvore.data } : null, cks);
+                  fora_calendario:false, tipo, prazo_entrega: k.prazo_entrega ?? null, apontamento: apontamentoMaisRecente(k.indicador_id, k.competencia, lancamentoDoMes(lancs, k.indicador_id, k.competencia), cks) }, arvore.mapa[k.nome.trim()] ? { valor: arvore.mapa[k.nome.trim()], data: arvore.data } : null, cks);
                 const aval = avR.aval;
                 return (
                   <div key={k.indicador_id} className="rounded border p-3 space-y-2">
@@ -575,7 +591,7 @@ export default function MetasSemanal() {
                         {k.frequencia&&<p className="text-xs text-muted-foreground">{resumoFrequencia(k)} · Período: {k.periodo_label??k.competencia}{k.tratamento?` · ${k.tratamento}`:''}</p>}
                         {k.desvio_critico&&<Badge variant="destructive" title={visualNovo ? "Fora da meta por 2 ou mais períodos seguidos e abaixo de 70%: precisa de causa, impacto e plano de ação." : undefined}>Desvio crítico · cobrança mensal</Badge>}
                         {k.voluntario&&!r.desvio_critico&&<div className="flex flex-wrap items-center gap-1"><Badge variant="outline">{T("Fora do calendário · voluntário", "Fora do mês de informar (opcional)")}</Badge>{podeEditar&&!co.primeiro_envio_em&&<Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={()=>setCo({...co,kpis_retrato:retrato.filter(x=>x.indicador_id!==k.indicador_id),kpis_resposta:co.kpis_resposta.filter(x=>x.indicador_id!==k.indicador_id)})}>Remover</Button>}</div>}
-                        {k.voluntario&&!r.desvio_critico&&podeEditar&&!co.primeiro_envio_em&&sugerirDesvio({...k,...r,voluntario:true} as any)&&<div role="status" className="mt-1 rounded border border-destructive/40 bg-destructive/5 p-2 text-xs">Valor indica Off track com desvio crítico. <Button size="sm" variant="outline" className="ml-1 h-6 px-2 text-xs" onClick={()=>{setCo({...co,kpis_retrato:retrato.map(x=>x.indicador_id===k.indicador_id?{...x,desvio_critico:true,periodo_label:periodoApontamento(x,sem,true).label}:x),kpis_resposta:co.kpis_resposta.map(x=>x.indicador_id===k.indicador_id?{...x,desvio_critico:true,ok:false}:x)});}}>Transformar em desvio crítico</Button></div>}
+                        {k.voluntario&&!r.desvio_critico&&podeEditar&&!co.primeiro_envio_em&&sugerirDesvio({...k,...r,voluntario:true} as any)&&<div role="status" className="mt-1 rounded border border-destructive/40 bg-destructive/5 p-2 text-xs">Valor indica Off track com desvio crítico. <Button size="sm" variant="outline" className="ml-1 h-6 px-2 text-xs" onClick={()=>{setCo({...co,kpis_retrato:retrato.map(x=>x.indicador_id===k.indicador_id?{...x,desvio_critico:true,periodo_label:periodoApontamento(x,sem,true).label}:x),kpis_resposta:co.kpis_resposta.map(x=>{if(x.indicador_id!==k.indicador_id)return x;const v=x.situacao_atual?.trim()?"":valorDoMes(k);return {...x,desvio_critico:true,ok:false,...(v?{situacao_atual:v,do_lancamento:[...new Set([...(x.do_lancamento??[]),"valor" as const])]}:{})};})});}}>Transformar em desvio crítico</Button></div>}
                         <p className="text-xs text-muted-foreground">Última situação atual apontada: {ult ? <><b className="text-foreground">{ult.valor}</b> · {ult.fonte}{ult.data && ult.fonte === "Árvore de KPIs" ? ` · ${new Date(ult.data).toLocaleDateString("pt-BR")}` : ult.fonte === "Árvore de KPIs" ? " · Rev.02" : ""}</> : "—"}</p></div>
                       <div className="flex gap-1"><Badge variant="outline">{ORIGEM_LBL[k.origem]}</Badge><Badge variant="secondary">{TIPO_LBL[tipo]}</Badge>{tipo === "valor_periodo" && r.declaracao && <Badge className={r.declaracao === "on" ? "bg-success text-success-foreground" : undefined} variant={r.declaracao === "off" ? "destructive" : "default"}>Status atual: {AVALIACAO_LBL[r.declaracao]}</Badge>}</div>
                     </div>
@@ -586,6 +602,7 @@ export default function MetasSemanal() {
                       <div><p className="text-muted-foreground">Valor apontado no mês</p><p>{tipo === "entrega" ? "—" : fmtNum(k.realizado)}</p></div>
                       <div><p className="text-muted-foreground">{avR.fonte === "declarado" ? "Avaliação anterior" : "Avaliação"}</p><p>{AVALIACAO_LBL[aval]}{avR.origem && <span className="block text-muted-foreground">{avR.origem}</span>}{tipo === "valor_mensal" && k.origem !== "bsc" && !semMeta && k.atingimento != null && <span className="block text-muted-foreground">atingimento {pct(k.atingimento)}</span>}</p></div></div>
                     {tipo !== "entrega" && <FormField id={`kpi-${k.indicador_id}-valor`} label="Valor apontado · situação atual" required={!!r.desvio_critico} help={tipo === "valor_periodo" && !r.desvio_critico ? "Opcional" : undefined}><Input placeholder={tipo === "valor_mensal" ? "Valor apontado — situação atual (número)" : "Valor apontado — situação atual (opcional)"} maxLength={200} value={r.situacao_atual ?? ""} disabled={!podeEditar} onChange={(e) => setResp(k.indicador_id, { situacao_atual: e.target.value })} /></FormField>}
+                    {tipo !== "entrega" && avisoLanc(r, "valor")}
                     {r.desvio_critico && <div id={`kpi-${k.indicador_id}-desvio`} tabIndex={-1} className="space-y-3 border-l-2 border-destructive pl-3">
                       <p className="text-sm font-medium">Desvio crítico</p>
                       {tipo === "entrega" && <FormField id={`kpi-${k.indicador_id}-desvio-valor`} label="Valor do desvio" required><Input value={r.situacao_atual ?? ""} onChange={e => setResp(k.indicador_id, { situacao_atual: e.target.value })} disabled={!podeEditar} /></FormField>}
@@ -601,6 +618,7 @@ export default function MetasSemanal() {
                         <Button size="sm" aria-pressed={r.declaracao === "on"} variant={r.declaracao === "on" ? "default" : "outline"} disabled={!podeEditar} onClick={() => setResp(k.indicador_id, { declaracao: r.declaracao === "on" ? null : "on" })}>{T("On track", "Na meta")}</Button>
                         <Button size="sm" aria-pressed={r.declaracao === "off"} variant={r.declaracao === "off" ? "destructive" : "outline"} disabled={!podeEditar} onClick={() => setResp(k.indicador_id, { declaracao: r.declaracao === "off" ? null : "off" })}>{T("Off track", "Fora da meta")}</Button>
                       </div>
+                      {avisoLanc(r, "declaracao")}
                       {r.declaracao === "off" && <FormField id={`kpi-${k.indicador_id}-just`} label="Justificativa" required error={erroCampo(`kpi-${k.indicador_id}-just`)}><Textarea placeholder={T(undefined, "Ex.: a meta depende do lançamento, que ficou para janeiro")} rows={2} maxLength={LIMITE_TEXTO} value={r.justificativa ?? ""} disabled={!podeEditar} onChange={(e) => setResp(k.indicador_id, { justificativa: e.target.value })} /></FormField>}
                     </div>}
                     {tipo === "entrega" && <div className="grid gap-2 sm:grid-cols-3 rounded bg-muted/40 p-2">
@@ -609,6 +627,7 @@ export default function MetasSemanal() {
                           <SelectContent>{(Object.keys(STATUS_ENTREGA_LBL) as (keyof typeof STATUS_ENTREGA_LBL)[]).map((x) => <SelectItem key={x} value={x}>{STATUS_ENTREGA_LBL[x]}</SelectItem>)}</SelectContent></Select></div>
                       <div className="space-y-1"><Label htmlFor={`kpi-${k.indicador_id}-avanco`}>% de avanço (opcional)</Label><Input id={`kpi-${k.indicador_id}-avanco`} type="number" min={0} max={100} value={r.avanco_pct ?? ""} disabled={!podeEditar} onChange={(e) => setResp(k.indicador_id, { avanco_pct: e.target.value })} /></div>
                       <div className="space-y-1"><Label htmlFor={`kpi-${k.indicador_id}-evidencia`}>Evidência / comentário (opcional)</Label><Input id={`kpi-${k.indicador_id}-evidencia`} maxLength={400} value={r.evidencia ?? ""} disabled={!podeEditar} onChange={(e) => setResp(k.indicador_id, { evidencia: e.target.value })} /></div>
+                      {r.do_lancamento?.includes("status") && <div className="sm:col-span-3">{avisoLanc(r, "status")}</div>}
                     </div>}
                     {visualNovo && <p className="text-sm font-medium">Está dentro do esperado?</p>}
                     <div className="flex gap-2">
@@ -644,8 +663,19 @@ export default function MetasSemanal() {
                     </div>}
                   </div>
                 );
-              })}
-            </div>
+              };
+              const lista = visualNovo ? retrato.filter((k) => k.desvio_critico) : retrato;
+              // Visual atual: quem está na meta fica agrupado (nada some), para o diretor focar no que está fora.
+              const recolhidos = visualNovo ? [] : lista.filter((k) => noAlvoKpi(k) && !k.desvio_critico && !resp(k.indicador_id).desvio_critico);
+              const principais = lista.filter((k) => !recolhidos.includes(k));
+              return <>
+                <div className="grid gap-3 lg:grid-cols-2">{principais.map(cartaoKpi)}</div>
+                {recolhidos.length > 0 && <details className="rounded border p-3" data-kpis-na-meta>
+                  <summary className="cursor-pointer text-sm font-medium">Ver {recolhidos.length === 1 ? "o indicador que está na meta" : `os ${recolhidos.length} indicadores que estão na meta`}</summary>
+                  <div className="mt-3 grid gap-3 lg:grid-cols-2">{recolhidos.map(cartaoKpi)}</div>
+                </details>}
+              </>;
+            })()}
             {(co.kpis?.length ?? 0) > 0 && <div className="space-y-1 text-sm"><p className="text-xs text-muted-foreground">Apontamentos antigos</p>
               {(co.kpis ?? []).map((k, i) => { const ind = b.indicadores.find((x) => x.id === k.indicador_id); return <p key={i}>{ind?.codigo} · {ind?.nome} {k.valor && `— ${k.valor}`} {k.situacao && `(${SITUACAO_LBL[k.situacao]})`}</p>; })}</div>}
           </section>
