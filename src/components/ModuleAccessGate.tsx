@@ -17,7 +17,8 @@ export default function ModuleAccessGate({ children }: { children: React.ReactNo
   if (access.liderRestrito && !rotaPermitidaLiderRestrito(pathname)) return <Navigate to={QW_ROTA} replace />;
   const module = moduleForPath(pathname);
   if (!access.error && pathname === '/estrutura-organizacional' && new URLSearchParams(search).get('aba') === 'base' && org.data) return <>{children}</>;
-  if (access.error || (module && !access.canAccessPath(module, pathname))) return <div className="py-16 text-center space-y-3"><ShieldAlert className="mx-auto h-8 w-8 text-muted-foreground" /><h2 className="text-lg font-semibold">Acesso não autorizado</h2><p className="text-muted-foreground">Solicite a liberação desta área ao Admin Principal.</p></div>;
+  if (access.error) return <div className="py-16 text-center space-y-3" role="alert"><ShieldAlert className="mx-auto h-8 w-8 text-muted-foreground" /><h2 className="text-lg font-semibold">Não foi possível conferir seu acesso</h2><p className="text-muted-foreground">Pode ser uma falha passageira de conexão.</p><Button variant="outline" onClick={() => access.tentarDeNovo()}>Tentar de novo</Button></div>;
+  if (module && !access.canAccessPath(module, pathname)) return <div className="py-16 text-center space-y-3"><ShieldAlert className="mx-auto h-8 w-8 text-muted-foreground" /><h2 className="text-lg font-semibold">Acesso não autorizado</h2><p className="text-muted-foreground">Solicite a liberação desta área ao Admin Principal.</p></div>;
   return <>{children}</>;
 }
 function AcessoPendente() {
