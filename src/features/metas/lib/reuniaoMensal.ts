@@ -3,7 +3,7 @@
  * A cor sai da mesma regra da Matriz de apontamentos (celulaMes + regras do farol), com os mesmos insumos.
  * A análise vem só de checkouts ENVIADOS do formulário semanal; nada é gravado aqui.
  */
-import { celulaMes, grupoDo, marcarCriticos, serieDe } from "@/features/metas/lib/matrizApontamentos";
+import { celulaMes, grupoDo, marcarCriticos, serieDe, type Grupo } from "@/features/metas/lib/matrizApontamentos";
 import { pctDoIndicador, type RegrasFarol } from "@/features/metas/lib/regrasFarol";
 import { STATUS_ENTREGA_LBL, type CheckoutReg } from "@/lib/avaliacaoBsc";
 import { doMapaArvore } from "@/lib/bscRev03";
@@ -21,6 +21,9 @@ export type LinhaReuniao = {
   pendente: boolean;
   valor: number | null; meta: number | null; ating: number | null; difPct: number | null; realizadoTexto: string;
   analise: Analise | null; estado: EstadoAnalise;
+  /** Usados pelo Farol de desvios: a que objetivo/OKR o item pertence, o tipo e o farol de cada mês do semestre (MESES_2S26). */
+  objetivoId: string | null; okrId: string | null; grupo: Grupo | null; sentido: "maior" | "menor";
+  historico: { mes: string; cor: CorFarol | null; ating: number | null }[];
 };
 export type CheckoutEnviado = { cadeira_id: string; semana: string; status: string; enviado_em: string | null; conteudo: any };
 
@@ -103,6 +106,8 @@ export function linhasReuniao({ mes, indicadores, cadeiras, objetivos, lancs, me
       valor: c.valor, meta: c.meta, ating: c.ating,
       difPct: c.ating != null && c.valor != null && c.meta ? (c.valor - c.meta) / Math.abs(c.meta) : null,
       realizadoTexto, analise, estado: estadoAnalise(analise),
+      objetivoId: i.objetivo_id ?? null, okrId: i.okr_id ?? null, grupo: grupoDo(i), sentido: i.sentido === "menor" ? "menor" : "maior",
+      historico: celulas.map((x, k) => ({ mes: MESES_2S26[k], cor: x.farol ?? null, ating: x.ating })),
     };
   });
 }

@@ -379,6 +379,36 @@ export const AJUDA_METAS: Record<string, TextoAjuda> = {
     termos: ["check-in", "checkout"],
   },
 
+  // ------------------------------------------------------ Farol de desvios
+  "metas.desvios.resumo": {
+    titulo: "Farol de desvios",
+    oQueE: "Os objetivos estratégicos, os OKRs e a Cesta de metas de cada cadeira com a cor do mês e o que está fora da meta.",
+    comoLer: "A cor de cada objetivo, OKR ou cadeira é a pior cor entre os seus itens: basta um item vermelho para o grupo ficar vermelho. Abra o grupo para ver cada item fora da meta com quanto falta, há quantos meses seguidos está fora, se está melhorando ou piorando e se o FCA foi preenchido.",
+    deOndeVem: "Mesmo farol da Matriz de apontamentos (regras do farol) e as análises enviadas no formulário semanal. A tela é só de leitura.",
+    termos: ["farol", "desvio-critico"],
+  },
+  "metas.desvios.objetivos": {
+    titulo: "Objetivos estratégicos",
+    oQueE: "Os indicadores estratégicos e táticos do BSC, agrupados pelo objetivo a que pertencem.",
+    comoLer: "Cada objetivo mostra a pior cor dos seus indicadores e quantos estão fora da meta.",
+    deOndeVem: "Cadastro do BSC e lançamentos do mês.",
+    termos: ["farol"],
+  },
+  "metas.desvios.okrs": {
+    titulo: "OKRs",
+    oQueE: "Os KRs de cada OKR do semestre.",
+    comoLer: "Cada OKR mostra a pior cor dos seus KRs e quantos estão fora da meta.",
+    deOndeVem: "Cadastro de OKRs e lançamentos do mês.",
+    termos: ["farol"],
+  },
+  "metas.desvios.cesta": {
+    titulo: "Cesta de metas",
+    oQueE: "Os itens da Cesta de metas, agrupados pela cadeira dona de cada um.",
+    comoLer: "Cada cadeira mostra a pior cor dos seus itens e quantos estão fora da meta.",
+    deOndeVem: "Cadastro da Cesta e lançamentos do mês.",
+    termos: ["farol"],
+  },
+
   // ------------------------------------------------- Formulário semanal
   "metas.semanal.conformidade": {
     titulo: "Sua conformidade",

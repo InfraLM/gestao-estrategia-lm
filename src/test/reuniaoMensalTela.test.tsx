@@ -10,7 +10,7 @@ const ind = (id: string, nome: string, o: Record<string, unknown> = {}) => ({ id
 
 vi.mock("@/hooks/useMetasBase", async (orig) => ({ ...(await orig<any>()), useMetasBase: () => ({
   loading: false, isGovernanca: st.gov, minhaCadeira: "c1", user: { id: "u1" },
-  cadeiras: [{ id: "c1", nome: "Comercial", diretor_nome: "Diretor A", ativo: true }], objetivos: [{ id: "o1", codigo: "OE1", perspectiva: "F", descricao: "Crescer" }],
+  cadeiras: [{ id: "c1", nome: "Comercial", diretor_nome: "Diretor A", ativo: true }], objetivos: [{ id: "o1", codigo: "OE1", perspectiva: "F", descricao: "Crescer" }], okrs: [],
   indicadores: st.vazio ? [] : [ind("v", "Matrículas"), ind("w", "Conversão"), ind("a", "Ticket"), ind("g", "Recompra"), ind("p", "Retenção")],
 }) }));
 vi.mock("@/hooks/useModuleAccess", () => ({ useModuleAccess: () => ({ roles: st.roles, loading: false, canWrite: () => true }) }));
@@ -81,5 +81,27 @@ describe("aba Reunião mensal", () => {
     st.roles = []; const b = await tela("/lancamentos"); expect(b.queryByRole("tab", { name: "Reunião mensal" })).toBeNull(); b.unmount();
     st.roles = ["super_admin"]; st.gov = false; const c = await tela("/lancamentos?aba=reuniao"); expect(c.queryByRole("tab", { name: "Reunião mensal" })).toBeNull();
     expect(c.queryByText(/Reunião Mensal ·/)).toBeNull();
+  });
+});
+
+describe("aba Farol de desvios", () => {
+  beforeEach(() => { st.falha = ""; st.roles = ["super_admin"]; st.gov = true; st.vazio = false; vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-30T15:00:00Z") }); });
+
+  it("objetivo com a pior cor e cada item fora da meta com quanto falta e o FCA", async () => {
+    await tela("/lancamentos?aba=desvios");
+    expect(await screen.findByText("Farol de desvios · Outubro/2026")).toBeTruthy();
+    const grupo = screen.getByText("OE1 · Crescer").closest("details") as HTMLDetailsElement;
+    expect(grupo.open).toBe(true);
+    expect(within(grupo).getByText("3 de 5 fora da meta")).toBeTruthy();
+    const v = within(grupo).getByTestId("desvio-v");
+    expect(within(v).getByText("Faltam 90 (22,5%) para a meta")).toBeTruthy();
+    expect(within(v).getByText("FCA preenchido").getAttribute("href")).toBe("/lancamentos?aba=reuniao");
+    expect(within(within(grupo).getByTestId("desvio-w")).getByText("Sem FCA")).toBeTruthy();
+    expect(screen.getByText("Nenhum KR ativo.")).toBeTruthy();
+  });
+  it("a aba só existe para super_admin com leitura de todas as cadeiras", async () => {
+    const a = await tela("/lancamentos"); expect(a.queryByRole("tab", { name: "Farol de desvios" })).toBeTruthy(); a.unmount();
+    st.roles = []; const b = await tela("/lancamentos?aba=desvios"); expect(b.queryByRole("tab", { name: "Farol de desvios" })).toBeNull();
+    expect(b.queryByText(/Farol de desvios ·/)).toBeNull();
   });
 });
