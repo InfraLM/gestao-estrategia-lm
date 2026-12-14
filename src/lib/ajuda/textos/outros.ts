@@ -321,7 +321,7 @@ export const AJUDA_OUTROS: Record<string, TextoAjuda> = {
   "outros.estrutura.ficha": {
     titulo: "Ficha da cadeira",
     oQueE: "Resumo estratégico de uma cadeira: nível, ocupante, cadeira superior, cadeira correspondente no sistema de metas e textos de missão, entregas, processos e notas.",
-    comoLer: "A “cadeira do sistema de metas” é a ligação com as metas e a rotina semanal. Trechos entre colchetes como [premissa], [validado], [rejeitado] ou [inconsistência] aparecem coloridos para indicar a situação do que foi escrito. Códigos D-nnn levam à decisão citada em Contexto e decisões; códigos DS-nn levam ao desejo, só para quem pode ver os Insights Sócios. Quem tem permissão de edição vê o botão “Editar ficha”.",
+    comoLer: "A “cadeira do sistema de metas” é a ligação com as metas e a rotina semanal. Trechos entre colchetes como [premissa], [validado], [rejeitado] ou [inconsistência] aparecem coloridos para indicar a situação do que foi escrito. Códigos D-nnn levam à decisão citada em Contexto e decisões; códigos DS-nn levam ao desejo, só para quem pode ver os Insights Sócios. Quem tem permissão de edição vê o botão “Editar ficha”. Em “É o D de” e “Não é o D de”, o D é o Decisor (do modelo de decisão RAPID).",
     deOndeVem: "Cadastro de cadeiras da Estrutura organizacional, editado pela equipe com permissão.",
     termos: ["cadeira", "nivel-de-acesso"],
   },
@@ -355,7 +355,7 @@ export const AJUDA_OUTROS: Record<string, TextoAjuda> = {
     titulo: "Raio-x dos prestadores",
     oQueE: "Painel por diretoria com números agregados dos prestadores, vindos do Fit Finder.",
     comoLer: "Os números são da diretoria inteira, não de cada cadeira. Grupos com menos de 3 pessoas aparecem como “grupo pequeno” e têm os indicadores ocultos para proteger a privacidade. A etiqueta no topo mostra a última sincronização.",
-    deOndeVem: "Cópia dos dados agregados do Fit Finder, sem nenhum dado individual. Aberto à Governança e ao CEO; diretores só veem a própria diretoria se a Governança ligar essa opção e o vínculo estiver confirmado.",
+    deOndeVem: "Cópia dos dados agregados do Fit Finder, sem nenhum dado individual. O app só mostra o que o Fit Finder calcula e envia, sem recalcular; enquanto a integração não estiver ligada e sincronizada, não há números aqui. Aberto à Governança e ao CEO; diretores só veem a própria diretoria se a Governança ligar essa opção e o vínculo estiver confirmado.",
     termos: ["outros-fit-finder", "diretoria"],
   },
   "outros.estrutura.integracao-fitfinder": {
@@ -418,14 +418,14 @@ export const AJUDA_OUTROS: Record<string, TextoAjuda> = {
   },
   "outros.governanca-integracao.situacao-coletivo": {
     titulo: "Ações · Coletivo",
-    oQueE: "Quantas ações têm como responsável um nome marcado como “Coletivo” no de-para.",
+    oQueE: "Quantas ações têm como responsável um nome marcado como “Coletivo” no de-para. Coletivo quer dizer que o responsável é um grupo ou comitê, não uma pessoa.",
     comoLer: "A marcação é escolhida pela Governança na tabela abaixo; o app não liga esses nomes a cadeiras sozinho.",
     deOndeVem: "Conta as ações sincronizadas cujo nome de origem está em situação “Coletivo”.",
     termos: ["outros-de-para"],
   },
   "outros.governanca-integracao.situacao-ignorar": {
     titulo: "Ações · Ignorar",
-    oQueE: "Quantas ações têm como responsável um nome marcado como “Ignorar” no de-para.",
+    oQueE: "Quantas ações têm como responsável um nome marcado como “Ignorar” no de-para. Ignorar quer dizer que o nome não entra nas somas.",
     comoLer: "A marcação é escolhida pela Governança na tabela abaixo. Mudar a situação de um nome atualiza esta contagem.",
     deOndeVem: "Conta as ações sincronizadas cujo nome de origem está em situação “Ignorar”.",
     termos: ["outros-de-para"],
@@ -612,7 +612,7 @@ export const AJUDA_OUTROS: Record<string, TextoAjuda> = {
     titulo: "Ciclos anuais",
     oQueE: "Um ciclo é o período do ano em que as lideranças registram suas iniciativas de quick wins.",
     comoLer: "Situações: rascunho (criado, ainda fechado aos líderes), aberto (líderes podem responder), fechado (respostas somente leitura) e arquivado. Os botões Abrir, Fechar e Arquivar mudam a situação, e Abrir e Fechar pedem confirmação. Os itens nunca são apagados.",
-    deOndeVem: "Cadastro de ciclos mantido pela Governança. A data de fechamento é usada como prazo no convite por e-mail.",
+    deOndeVem: "Cadastro de ciclos mantido pela Governança. A data de fechamento é usada como prazo no convite por e-mail. Cada ciclo guarda um limite de investimento em reais, que classifica a iniciativa como quick win ou iniciativa maior; o prazo máximo em dias fica só guardado, como referência.",
     termos: ["outros-ciclo-quick-wins", "governanca"],
   },
   "outros.quick-wins.lideres": {
@@ -958,7 +958,7 @@ export const TERMOS_OUTROS: TermoGlossario[] = [
   {
     id: "outros-de-para",
     termo: "De-para de responsáveis",
-    definicao: "Tabela que liga cada nome de responsável escrito no sistema de Governança a uma ou mais cadeiras do app. Cada nome tem uma situação: Mapeado, Sem cadeira, Coletivo ou Ignorar.",
+    definicao: "Tabela que liga cada nome de responsável escrito no sistema de Governança a uma ou mais cadeiras do app. Cada nome tem uma situação: Mapeado, Sem cadeira, Coletivo (o responsável é um grupo ou comitê) ou Ignorar (o nome não entra nas somas).",
     ondeAparece: ["Governança · Integração"],
   },
 ];

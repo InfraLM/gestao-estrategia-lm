@@ -60,7 +60,7 @@ export const AJUDA_PROCESSOS: Record<string, TextoAjuda> = {
   },
   "processos.melhorias.coluna-bsc": {
     titulo: "BSC (Obj/KR)",
-    oQueE: "Objetivos estratégicos do BSC (por código, como F.01 ou P.03) a que a melhoria contribui.",
+    oQueE: "Objetivos estratégicos do BSC (por código, como F.01 ou P.03) a que a melhoria contribui. A lista é a oficial do cadastro de objetivos (BSC vigente, Rev.03), a mesma usada na Matriz de Processos. Melhorias marcadas antes de 14/12/2026 com a lista antiga aparecem com \"(lista antiga)\" e podem ser desmarcadas.",
     comoLer: "A cor da etiqueta indica a perspectiva do objetivo: Financeira, Cliente, Processos ou Aprendizagem. Clique nas etiquetas para ver o nome do objetivo e os KRs escolhidos; \"+ vincular\" abre a escolha.",
     deOndeVem: "Escolhido por quem cadastra ou edita o vínculo da melhoria (botão \"Editar vínculo…\").",
     termos: ["bsc", "objetivo-estrategico", "perspectiva-bsc", "kr"],
@@ -82,14 +82,14 @@ export const AJUDA_PROCESSOS: Record<string, TextoAjuda> = {
     titulo: "Classificação das Iniciativas",
     oQueE: "Quadro que compara três categorias de iniciativa (Melhoria Contínua, Com Impacto em Processos e Projeto Institucional) por origem, escopo, governança, recursos e risco.",
     comoLer: "Leia por coluna: cada categoria muda o nível de governança necessário. Quanto mais à direita, maior o escopo e mais formal o acompanhamento.",
-    deOndeVem: "Texto de referência do método, editável por quem tem permissão, pelo ícone de lápis ao lado do título.",
+    deOndeVem: "Texto de referência do método, editável pelo ícone de lápis ao lado do título por quem é editor ou admin do módulo de processos (PMO) e pela Governança.",
     termos: ["melhoria-continua", "processos-epp"],
   },
   "processos.melhorias.amplitude": {
     titulo: "Tabela de Amplitude",
     oQueE: "Quatro perguntas para decidir se uma melhoria é local ou se tem impacto em processos.",
     comoLer: "Se a resposta a qualquer uma for SIM, a iniciativa é classificada como Melhoria com Impacto em Processos (EPP).",
-    deOndeVem: "Texto de referência do método, editável por quem tem permissão (ícone de lápis ao lado do título). As mesmas perguntas aparecem como caixas de seleção no Business Case de cada melhoria.",
+    deOndeVem: "Texto de referência do método, editável (ícone de lápis ao lado do título) por quem é editor ou admin do módulo de processos (PMO) e pela Governança. As mesmas perguntas aparecem como caixas de seleção no Business Case de cada melhoria.",
     termos: ["processos-amplitude", "processos-epp"],
   },
   "processos.melhorias.papeis": {
@@ -320,9 +320,9 @@ export const AJUDA_PROCESSOS: Record<string, TextoAjuda> = {
   },
   "processos.matriz-processos.coluna-maturidade": {
     titulo: "Maturidade",
-    oQueE: "Nota de 1 a 5 para o quanto o processo é organizado: 1 Inicial, 2 Repetível, 3 Definido, 4 Gerenciado, 5 Otimizado.",
+    oQueE: "Nota de 1 a 5, numa escala padrão de maturidade, para o quanto o processo é organizado: 1 Inicial, 2 Repetível, 3 Definido, 4 Gerenciado, 5 Otimizado.",
     comoLer: "Vermelho (1) e laranja (2) são notas baixas; verde (5) é a nota máxima. No Dashboard de Processos e no Status Report, nota 2 ou menos conta como processo crítico ou em alerta.",
-    deOndeVem: "Escolhida em cada linha.",
+    deOndeVem: "Escolhida em cada linha; a nota vem do app de processos.",
     termos: ["maturidade-de-processo"],
   },
   "processos.matriz-processos.coluna-kpi": {
@@ -350,7 +350,7 @@ export const AJUDA_PROCESSOS: Record<string, TextoAjuda> = {
   },
   "processos.matriz-processos.vinculo": {
     titulo: "Vínculo Estratégico",
-    oQueE: "Matriz que mede o quanto cada processo contribui para cada objetivo do BSC.",
+    oQueE: "Matriz que mede o quanto cada processo contribui para cada objetivo do BSC. A lista de objetivos é a oficial do cadastro (BSC vigente, Rev.03), a mesma usada em Melhorias. As notas já dadas foram mantidas: cada objetivo da Rev.03 herda a nota do objetivo da Rev.02 de que veio (os códigos foram renumerados); o C.02, que é novo, começa sem nota.",
     comoLer: "Dê nota de 0 a 3: 0 sem vínculo, 1 fraco, 2 moderado, 3 forte. Há uma aba por perspectiva (Financeira, Cliente, Processos, Aprendizagem) e a aba Resumo com a soma.",
     deOndeVem: "Notas dadas em cada célula e salvas neste navegador.",
     termos: ["processos-vinculo-estrategico", "bsc", "objetivo-estrategico", "perspectiva-bsc"],
@@ -481,22 +481,22 @@ export const AJUDA_PROCESSOS: Record<string, TextoAjuda> = {
   // ===================== Matriz de Processos: Galeria e Cadeia de Valor =====================
   "processos.cadeia-valor.nivel-gerencial": {
     titulo: "Nível Gerencial",
-    oQueE: "Grupo dos processos classificados como Gerencial.",
+    oQueE: "Grupo dos processos classificados como Gerencial (códigos 01.x).",
     termos: ["cadeia-de-valor"],
   },
   "processos.cadeia-valor.nivel-finalistico": {
     titulo: "Nível Finalístico",
-    oQueE: "Grupo dos processos classificados como Finalístico.",
+    oQueE: "Grupo dos processos classificados como Finalístico (códigos 02.x).",
     termos: ["cadeia-de-valor"],
   },
   "processos.cadeia-valor.nivel-suporte": {
     titulo: "Nível Suporte",
-    oQueE: "Grupo dos processos classificados como Suporte.",
+    oQueE: "Grupo dos processos classificados como Suporte (códigos 03.x).",
     termos: ["cadeia-de-valor"],
   },
   "processos.cadeia-valor.nivel-outros": {
     titulo: "Nível Outros",
-    oQueE: "Processos cujo nível não é Gerencial, Finalístico nem Suporte (ou ainda não foi definido).",
+    oQueE: "Processos sem nível: o nível não é Gerencial (01.x), Finalístico (02.x) nem Suporte (03.x), ou ainda não foi definido.",
     termos: ["cadeia-de-valor"],
   },
   "processos.cadeia-valor.campo-nivel": {
@@ -507,12 +507,12 @@ export const AJUDA_PROCESSOS: Record<string, TextoAjuda> = {
   },
   "processos.cadeia-valor.campo-status": {
     titulo: "Status do processo",
-    oQueE: "Etapa em que o processo está: Mapeamento, Validação Interna, Aprovação Diretoria ou Revisão Concluída Vigente.",
-    deOndeVem: "Só quem tem perfil Admin, PMO ou Super Admin edita. Atenção: a Matriz de Processos tem uma lista de etapas mais longa.",
+    oQueE: "Etapa em que o processo está. A Galeria mostra as mesmas 8 etapas da Matriz de Processos: Backlog, A Iniciar, Mapeamento AS-IS/TO-BE, Melhorias/Análise, Validação Interna, Aprovação Diretoria, Revisão Concluída Vigente e Paralisado.",
+    deOndeVem: "Só quem tem perfil Admin, PMO ou Super Admin edita.",
   },
   "processos.cadeia-valor.campo-maturidade": {
     titulo: "Maturidade",
-    oQueE: "Nota de 1 a 5 para o quanto o processo é organizado: 1 Inicial, 2 Repetível, 3 Definido, 4 Gerenciado, 5 Otimizado.",
+    oQueE: "Nota de 1 a 5, numa escala padrão de maturidade, para o quanto o processo é organizado: 1 Inicial, 2 Repetível, 3 Definido, 4 Gerenciado, 5 Otimizado. A nota vem do app de processos.",
     termos: ["maturidade-de-processo"],
   },
   "processos.cadeia-valor.campo-dono": {
@@ -836,8 +836,8 @@ export const AJUDA_PROCESSOS: Record<string, TextoAjuda> = {
   },
   "processos.dashboard-processos.gestao-riscos-altos": {
     titulo: "Riscos altos + extremos",
-    oQueE: "Riscos com score (impacto × ocorrência) de 10 ou mais.",
-    comoLer: "Atenção: aqui o corte para \"alto\" é 10. Na tela de Gestão de Processos, \"Alto\" começa em 8.",
+    oQueE: "Riscos com score (impacto × ocorrência) de 8 ou mais.",
+    comoLer: "Risco alto começa na nota 8, a mesma régua usada nas outras telas de risco. A soma de altos e extremos é o número grande.",
     termos: ["processos-score-de-risco"],
   },
   "processos.dashboard-processos.agregacao-valor": {
@@ -893,7 +893,7 @@ export const AJUDA_PROCESSOS: Record<string, TextoAjuda> = {
   "processos.status-report-processos.farol-alerta": {
     titulo: "Alerta (amarelo)",
     oQueE: "Processos com risco alto ou maturidade baixa.",
-    comoLer: "É o processo com algum risco de score 10 ou mais (e menos de 15), ou com maturidade 2 ou menos (incluindo sem nota) que ainda não está vigente.",
+    comoLer: "É o processo com algum risco de score 8 ou mais (e menos de 15), ou com maturidade 2 ou menos (incluindo sem nota) que ainda não está vigente.",
     termos: ["farol", "maturidade-de-processo"],
   },
   "processos.status-report-processos.farol-off-track": {
@@ -1140,7 +1140,7 @@ export const TERMOS_PROCESSOS: TermoGlossario[] = [
   {
     id: "maturidade-de-processo",
     termo: "Maturidade de processo",
-    definicao: "Nota de 1 a 5 dada a cada processo: 1 Inicial, 2 Repetível, 3 Definido, 4 Gerenciado, 5 Otimizado. No app, nota 2 ou menos é tratada como processo crítico ou em alerta.",
+    definicao: "Nota de 1 a 5 dada a cada processo, numa escala padrão de maturidade: 1 Inicial, 2 Repetível, 3 Definido, 4 Gerenciado, 5 Otimizado. A nota vem do app de processos. No app, nota 2 ou menos é tratada como processo crítico ou em alerta.",
     sinonimos: ["maturidade"],
     ondeAparece: ["Matriz de Processos", "Dashboard de Processos", "Status Report de Processos"],
   },
@@ -1152,15 +1152,15 @@ export const TERMOS_PROCESSOS: TermoGlossario[] = [
   },
   {
     id: "processos-epp",
-    termo: "EPP (Escritório de Processos)",
-    definicao: "Parceiro técnico das melhorias que afetam processos corporativos; também mantém a matriz de processos atualizada. \"Melhoria com Impacto em Processos (EPP)\" é a classificação das melhorias que precisam do apoio dele.",
+    termo: "EPP (Melhoria com Impacto em Processos)",
+    definicao: "No app, EPP é a sigla de \"Melhoria com Impacto em Processos\": a classificação das melhorias que afetam processos corporativos e por isso contam com o apoio técnico do Escritório de Processos (BPMO), que também mantém a matriz de processos atualizada.",
     sinonimos: ["Escritório de Processos", "Com EPP"],
     ondeAparece: ["Gestão de Melhorias Estratégicas", "Business Case da melhoria"],
   },
   {
     id: "processos-bpmo",
     termo: "BPMO",
-    definicao: "Sigla usada no app para a área de processos. Aparece como área, como origem de melhorias e ações (\"BPMO (Processos)\") e no título do Status Report de Processos.",
+    definicao: "Escritório de gestão de processos (sigla usada no app para a área de processos). Aparece como área, como origem de melhorias e ações (\"BPMO (Processos)\") e no título do Status Report de Processos.",
     ondeAparece: ["Gestão de Melhorias Estratégicas", "Gestão de Melhoria Contínua", "Status Report de Processos"],
   },
   {

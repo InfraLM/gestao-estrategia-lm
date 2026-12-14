@@ -12,10 +12,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Search, Workflow, Target, ImageOff, Upload, Save, Image as ImageIcon } from "lucide-react";
 import { Explicacao } from "@/components/ajuda/Explicacao";
+import { STATUS_PROCESSO } from "@/features/processos/lib/statusProcesso";
 import { useToast } from "@/hooks/use-toast";
 
 const NIVEIS = ["Gerencial", "Finalístico", "Suporte", "Outros"];
-const STATUSES = ["MAPEAMENTO", "VALIDAÇÃO INTERNA", "APROVAÇÃO DIRETORIA", "REVISÃO CONCLUÍDA VIGENTE"];
+// As 8 etapas da Matriz de processos (antes só 4, e "MAPEAMENTO" não batia com os dados).
+const STATUSES = STATUS_PROCESSO;
 const MATURIDADES = [
   { v: 1, label: "1 · Inicial" }, { v: 2, label: "2 · Repetível" },
   { v: 3, label: "3 · Definido" }, { v: 4, label: "4 · Gerenciado" }, { v: 5, label: "5 · Otimizado" },

@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { BCBadge, ClassBadge, StatusBadge, WaveBadge } from "@/components/badges";
 import { totaisPortfolio, okrs, waveColor, type Classificacao } from "@/data/mockData";
 import { useProjetosDB } from "@/hooks/useProjetosDB";
+import { contarPorClassificacao, pctDoTotal } from "@/features/pmo/lib/contagemPortfolio";
 import { BarChart3, FolderOpen, TrendingUp, ShieldCheck, AlertTriangle, Calendar, Filter, X, List, Info, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
@@ -46,14 +47,6 @@ const CLASS_ABBR: Record<Classificacao, string> = {
 };
 
 const ALL_CLASSES: Classificacao[] = ["Institucional", "Melhoria Contínua", "Melhoria Contínua com EPP", "Novo Produto"];
-
-// Breakdown total do portfólio (144) por classificação — proporcional realista
-const portfolioByClass: Record<Classificacao, number> = {
-  "Institucional": 29,
-  "Melhoria Contínua": 47,
-  "Melhoria Contínua com EPP": 28,
-  "Novo Produto": 40,
-};
 
 // Visão 2026 — projetos por classificação previstos para o ano
 const visao2026ByClass: Record<Classificacao, number> = {
@@ -180,6 +173,11 @@ const tooltipStyle = { background: "hsl(var(--card))", border: "1px solid hsl(va
 
 export default function Dashboard() {
   const { data: projetos } = useProjetosDB();
+  // Total e contagem por classificação vêm dos projetos do banco (antes eram números fixos).
+  const { porClasse: portfolioByClass, total: totalPortfolio } = useMemo(
+    () => contarPorClassificacao(projetos, ALL_CLASSES),
+    [projetos]
+  );
   const [filterClasses, setFilterClasses] = useState<Classificacao[]>([]); // vazio = todas
   const [showList, setShowList] = useState(false);
   const isAll = filterClasses.length === 0;
@@ -244,7 +242,7 @@ export default function Dashboard() {
   const totalPages = Math.max(1, Math.ceil(bTotal / bPageSize));
 
   // KPIs derivados do filtro
-  const totalFiltered = useMemo(() => activeClasses.reduce((s, c) => s + portfolioByClass[c], 0), [activeClasses]);
+  const totalFiltered = useMemo(() => activeClasses.reduce((s, c) => s + portfolioByClass[c], 0), [activeClasses, portfolioByClass]);
 
   const ativosFiltered = useMemo(
     () => activeClasses.reduce((s, c) => s + statusByClassRaw[c]["Em Andamento"], 0),
@@ -269,7 +267,7 @@ export default function Dashboard() {
   // Distribuição classificação (donut)
   const classDistData = useMemo(
     () => activeClasses.map(c => ({ name: CLASS_SHORT[c], full: c, value: portfolioByClass[c], color: CLASS_COLORS[c] })),
-    [activeClasses]
+    [activeClasses, portfolioByClass]
   );
 
   // Filtro local do gráfico de waves por semestre
@@ -585,7 +583,7 @@ export default function Dashboard() {
                 <Explicacao id="pmo.dashboard.total-portfolio" className="ml-1" />
               </div>
               <div className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">{totalFiltered}</div>
-              {!isAll && <div className="text-xs text-muted-foreground mt-0.5">de {totaisPortfolio.total} no portfólio</div>}
+              {!isAll && <div className="text-xs text-muted-foreground mt-0.5">de {totalPortfolio} no portfólio</div>}
             </div>
             <FolderOpen className="h-5 w-5 text-foreground" />
           </div>
@@ -593,7 +591,7 @@ export default function Dashboard() {
           <div className="space-y-1.5 pt-3 border-t border-border">
             {ALL_CLASSES.map(c => {
               const v = portfolioByClass[c];
-              const pct = Math.round((v / totaisPortfolio.total) * 100);
+              const pct = pctDoTotal(v, totalPortfolio);
               const dim = !isAll && !filterClasses.includes(c);
               return (
                 <div key={c} className={cn("flex items-center gap-2 text-xs transition-opacity", dim && "opacity-30")}>

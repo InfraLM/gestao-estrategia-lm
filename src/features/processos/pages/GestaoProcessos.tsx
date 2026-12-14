@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Search, ArrowLeft, Plus, Trash2, FileText, AlertTriangle, GitBranch, Target, ClipboardList, Workflow, Link2, Bot, Download, Sparkles, Loader2 } from "lucide-react";
 import { exportToCSV } from "@/lib/exportCsv";
-import { NATUREZAS_BPMO, TIPOS_BPMO, STATUS_RISCO_BPMO, IMPACTO_LABEL, PROB_LABEL, classifRiscoBPMO, type NaturezaBPMO, type TipoBPMO, type StatusRiscoBPMO } from "@/features/processos/lib/bpmoRisco";
+import { NATUREZAS_BPMO, TIPOS_BPMO, STATUS_RISCO_BPMO, IMPACTO_LABEL, PROB_LABEL, classifRiscoBPMO, RISCO_MODERADO_MIN, RISCO_ALTO_MIN, RISCO_EXTREMO_MIN, type NaturezaBPMO, type TipoBPMO, type StatusRiscoBPMO } from "@/features/processos/lib/bpmoRisco";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { DiretoresMultiSelect } from "@/features/processos/components/DiretoresMultiSelect";
@@ -196,9 +196,9 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 
 function riscoClassif(impacto: number, ocorrencia: number) {
   const v = impacto * ocorrencia;
-  if (v >= 15) return { label: `${v} - Extremo`, color: "bg-red-500/20 text-red-700" };
-  if (v >= 10) return { label: `${v} - Alto`, color: "bg-orange-500/20 text-orange-700" };
-  if (v >= 5)  return { label: `${v} - Moderado`, color: "bg-amber-500/20 text-amber-700" };
+  if (v >= RISCO_EXTREMO_MIN) return { label: `${v} - Extremo`, color: "bg-red-500/20 text-red-700" };
+  if (v >= RISCO_ALTO_MIN) return { label: `${v} - Alto`, color: "bg-orange-500/20 text-orange-700" };
+  if (v >= RISCO_MODERADO_MIN)  return { label: `${v} - Moderado`, color: "bg-amber-500/20 text-amber-700" };
   return { label: `${v} - Baixo`, color: "bg-emerald-500/20 text-emerald-700" };
 }
 

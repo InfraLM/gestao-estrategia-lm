@@ -136,7 +136,7 @@ export default function CestaMatrizEditavel({ extras }: { extras: (diretor: stri
           </Card>
         );
       })}
-      <p className="text-[11px] text-muted-foreground italic">Alterar a meta numérica ajusta automaticamente a curva mensal (jul–dez) usada no Lançamento mensal; alterar o peso muda o cálculo da nota no Lançamento e no Painel da Governança.</p>
+      <p className="text-[11px] text-muted-foreground italic">Alterar a meta numérica ajusta automaticamente a curva mensal (jul–dez) usada no Lançamento mensal; o peso é só referência de importância e não entra em nenhum cálculo (a nota ponderada saiu por decisão da Naira em 22/10).</p>
     </div>
   );
 }

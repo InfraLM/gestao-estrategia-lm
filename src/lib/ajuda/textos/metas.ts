@@ -235,7 +235,7 @@ export const AJUDA_METAS: Record<string, TextoAjuda> = {
   "metas.calendario.calendario": {
     titulo: "Calendário de apontamento",
     oQueE: "Define a cadência de cada indicador: de quanto em quanto tempo o diretor precisa apontar o resultado no formulário semanal.",
-    comoLer: "Cadências: semanal, quinzenal, mensal, trimestral e semestral. \"Devido\" é a semana em que o indicador entra no ciclo; \"Folga\", a semana em que não entra. A quinzenal usa as semanas 1 e 3 do mês. Trimestral e semestral têm também o mês do ciclo. O tratamento (Pilotar, Suavizar, Vigiar por exceção, Revisar) classifica o indicador.",
+    comoLer: "Cadências: semanal, quinzenal, mensal, trimestral e semestral. \"Devido\" é a semana em que o indicador entra no ciclo; \"Folga\", a semana em que não entra. A quinzenal usa as semanas 1 e 3 do mês. Trimestral e semestral têm também o mês do ciclo. O tratamento (Pilotar, Suavizar, Vigiar por exceção, Revisar) é só uma etiqueta para classificar o indicador: ele não muda a cobrança nem a frequência do apontamento.",
     deOndeVem: "Só a Governança e o CEO editam, e cada mudança fica no histórico. A mudança vale a partir do próximo ciclo; ciclos já enviados não mudam. O calendário vale desde o ciclo de 26/10/2026. A cadência é independente do tipo de apontamento.",
     termos: ["cadencia", "tipo-de-apontamento", "governanca"],
   },
@@ -352,7 +352,7 @@ export const AJUDA_METAS: Record<string, TextoAjuda> = {
     titulo: "Pauta de desvios críticos",
     oQueE: "Lista dos indicadores que viraram desvio crítico, para a Governança e o comitê tratarem.",
     comoLer: "\"Cobrança mensal\" significa que o indicador está sendo cobrado todo mês por causa do desvio. \"Frequência original retomada\" significa que voltou à cadência normal.",
-    deOndeVem: "Registrado quando o desvio crítico é enviado no checkout; volta ao normal depois de leituras normais em períodos diferentes.",
+    deOndeVem: "Registrado quando o desvio crítico é enviado no checkout; volta ao normal depois de 2 leituras normais, em períodos diferentes.",
     termos: ["desvio-critico", "cadencia"],
   },
   "metas.painel.avisos": {
@@ -434,7 +434,7 @@ export const AJUDA_METAS: Record<string, TextoAjuda> = {
   "metas.semanal.desvio-critico": {
     titulo: "Desvio crítico",
     oQueE: "Um indicador em desvio crítico esteve fora da meta por 2 ou mais períodos seguidos e com atingimento abaixo de 70%.",
-    comoLer: "Para enviar, preencha valor, causa, impacto e ação. O indicador passa a ser cobrado todo mês e a Governança trata o caso na pauta de desvios críticos. Depois de leituras normais em períodos diferentes, ele volta à cadência original.",
+    comoLer: "Para enviar, preencha valor, causa, impacto e ação. O indicador passa a ser cobrado todo mês e a Governança trata o caso na pauta de desvios críticos. Depois de 2 leituras normais, em períodos diferentes, ele volta à cadência original.",
     deOndeVem: "Regra da matriz de apontamentos (2 períodos Off e abaixo de 70%).",
     termos: ["desvio-critico", "cadencia", "desvio"],
   },
@@ -791,7 +791,7 @@ export const TERMOS_METAS: TermoGlossario[] = [
   {
     id: "diretoria",
     termo: "Diretoria",
-    definicao: "Área da LM liderada por um diretor. Na Cesta de Metas, as metas são organizadas por diretoria, com um bloco para cada diretor e a cadeira dele.",
+    definicao: "Área que reúne uma ou mais cadeiras (por exemplo, uma diretoria pode ter duas ou três cadeiras). Na Cesta de Metas, as metas são organizadas por diretoria, com um bloco para cada diretor e a cadeira dele.",
     ondeAparece: ["Cesta de Metas"],
   },
   {
@@ -886,7 +886,7 @@ export const TERMOS_METAS: TermoGlossario[] = [
   {
     id: "desvio-critico",
     termo: "Desvio crítico",
-    definicao: "Indicador Off track em 2 ou mais períodos seguidos e com atingimento abaixo de 70%. Exige que o diretor preencha valor, causa, impacto e ação, passa a ser cobrado todo mês e entra na pauta de desvios críticos da Governança. Só existe onde há atingimento numérico.",
+    definicao: "Indicador Off track em 2 ou mais períodos seguidos e com atingimento abaixo de 70%. Exige que o diretor preencha valor, causa, impacto e ação, passa a ser cobrado todo mês e entra na pauta de desvios críticos da Governança. Volta à cadência normal depois de 2 leituras normais, em períodos diferentes. Só existe onde há atingimento numérico.",
     sinonimos: ["Desvio"],
     ondeAparece: ["Matriz de apontamentos", "Formulário semanal", "Painel"],
   },
