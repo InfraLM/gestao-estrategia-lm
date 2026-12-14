@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { E2E_ZONES, zonesForProcesso } from "@/features/processos/data/e2eZones";
 import { Explicacao } from "@/components/ajuda/Explicacao";
 import { ArrowRight, Network, Workflow, AlertTriangle, ShieldCheck, Bot, Activity, Users, Layers, Target } from "lucide-react";
+import { RISCO_ALTO_MIN, RISCO_EXTREMO_MIN } from "@/features/processos/lib/bpmoRisco";
 
 type Processo = {
   id: string; nome: string; nivel: string; revisao: number | null;
@@ -91,8 +92,8 @@ export default function DashboardProcessos() {
       });
       (d.riscos || []).forEach((r: any) => {
         const v = (r.impacto || 0) * (r.ocorrencia || 0);
-        if (v >= 15) riscosExtremos++;
-        else if (v >= 10) riscosAltos++;
+        if (v >= RISCO_EXTREMO_MIN) riscosExtremos++;
+        else if (v >= RISCO_ALTO_MIN) riscosAltos++;
       });
     });
     return { processosComDados, problemas, riscos, atividades, planos, asIs, toBe, tav, tnav, tnavn, autoAlto, iaAlto, riscosExtremos, riscosAltos };

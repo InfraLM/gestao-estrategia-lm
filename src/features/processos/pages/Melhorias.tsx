@@ -18,8 +18,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { projetos } from "@/data/mockData";
 import { cn } from "@/lib/utils";
 import { loadMelhorias, saveMelhorias, type MelhoriaEstrategicaStored } from "@/hooks/useMelhoriasEstrategicas";
+import { useObjetivosBsc } from "@/features/processos/hooks/useObjetivosBsc";
+import { chaveMelhoria, type ObjetivoBsc } from "@/features/processos/lib/objetivosBsc";
 
-// Objetivos Estratégicos (BSC) — fonte: Estrategia.tsx
+// Lista antiga de objetivos, usada pelas melhorias gravadas antes de 14/12/2026 e como reserva se o
+// cadastro do BSC (mt_objetivos) não responder. A lista vigente vem do banco (useObjetivosBsc).
 export const OBJETIVOS_ESTRATEGICOS = [
   { codigo: "F.01", nome: "Previsibilidade de Caixa", perspectiva: "Financeira", krs: ["NRR > 115%", "Inadimplência >30d ≤ 6%", "Previsão DFC ±5%"] },
   { codigo: "F.02", nome: "Crescimento com Rentabilidade Sustentável", perspectiva: "Financeira", krs: ["OPEX ratio < 43%", "Margem contribuição > 65%", "Forecast DRE ±5%"] },
@@ -31,6 +34,22 @@ export const OBJETIVOS_ESTRATEGICOS = [
   { codigo: "P.04", nome: "AI First · Human First", perspectiva: "Processos", krs: ["Copilotos por área", "Produtos com IA", "Trilhas personalizadas"] },
   { codigo: "AC.01", nome: "Cultura Viva & Alta Performance", perspectiva: "Aprendizagem", krs: ["100% áreas com OKRs", "85% rituais", "100% gestão à vista"] },
 ] as const;
+
+const OBJETIVOS_ANTIGOS: ObjetivoBsc[] = OBJETIVOS_ESTRATEGICOS.map(o => ({ chave: o.codigo, codigo: o.codigo, nome: o.nome, perspectiva: o.perspectiva, krs: [...o.krs] }));
+
+/** Objetivo de uma chave gravada: do BSC vigente ou, para melhoria antiga, da lista antiga (marcado). */
+function acharObjetivo(lista: ObjetivoBsc[], chave: string): (ObjetivoBsc & { antigo?: boolean }) | undefined {
+  const atual = lista.find(o => o.chave === chave);
+  if (atual) return atual;
+  const antigo = OBJETIVOS_ANTIGOS.find(o => o.chave === chave);
+  return antigo && { ...antigo, nome: `${antigo.nome} (lista antiga)`, antigo: true };
+}
+
+/** Opções para marcar: BSC vigente + os antigos já marcados nesta melhoria (para poder desmarcar). */
+function opcoesObjetivos(lista: ObjetivoBsc[], marcados: string[] = []): ObjetivoBsc[] {
+  const extras = marcados.filter(c => !lista.some(o => o.chave === c)).map(c => acharObjetivo(lista, c)).filter(Boolean) as ObjetivoBsc[];
+  return [...lista, ...extras];
+}
 
 const PERSP_BADGE: Record<string, string> = {
   "Financeira": "bg-emerald-100 text-emerald-800 border-emerald-200",
@@ -179,6 +198,7 @@ const ORIGEM_COLORS: Record<Origem, string> = {
 };
 
 export default function Melhorias() {
+  const { objetivos: objetivosBsc } = useObjetivosBsc(chaveMelhoria, OBJETIVOS_ANTIGOS);
   const [itens, setItens] = useState<MelhoriaEstrategica[]>(() => {
     const stored = loadMelhorias();
     if (stored.length === 0) return SEED;
@@ -467,10 +487,10 @@ export default function Melhorias() {
                         <label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5"><Target className="h-3.5 w-3.5" /> Vínculo Estratégico (Objetivos & KRs)</label>
                         <p className="text-[11px] text-muted-foreground mb-2">Selecione um ou mais objetivos do BSC e os KRs específicos que esta melhoria contribui.</p>
                         <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                          {OBJETIVOS_ESTRATEGICOS.map(o => {
-                            const selected = (draft.objetivos ?? []).includes(o.codigo);
+                          {opcoesObjetivos(objetivosBsc, draft.objetivos).map(o => {
+                            const selected = (draft.objetivos ?? []).includes(o.chave);
                             return (
-                              <div key={o.codigo} className={cn("rounded-md border p-2", selected && "border-primary bg-primary/5")}>
+                              <div key={o.chave} className={cn("rounded-md border p-2", selected && "border-primary bg-primary/5")}>
                                 <label className="flex items-start gap-2 cursor-pointer">
                                   <input
                                     type="checkbox"
@@ -478,7 +498,7 @@ export default function Melhorias() {
                                     checked={selected}
                                     onChange={e => {
                                       const cur = new Set(draft.objetivos ?? []);
-                                      if (e.target.checked) cur.add(o.codigo); else cur.delete(o.codigo);
+                                      if (e.target.checked) cur.add(o.chave); else cur.delete(o.chave);
                                       setDraft(d => ({ ...d, objetivos: Array.from(cur) }));
                                     }}
                                   />
@@ -490,7 +510,7 @@ export default function Melhorias() {
                                     {selected && (
                                       <div className="mt-2 flex flex-wrap gap-1.5">
                                         {o.krs.map(kr => {
-                                          const krKey = `${o.codigo}::${kr}`;
+                                          const krKey = `${o.chave}::${kr}`;
                                           const krSel = (draft.krs ?? []).includes(krKey);
                                           return (
                                             <button
@@ -627,9 +647,9 @@ export default function Melhorias() {
                               <PopoverTrigger asChild>
                                 <button className="flex flex-wrap gap-1 hover:opacity-80 text-left">
                                   {(i.objetivos ?? []).slice(0, 3).map(cod => {
-                                    const o = OBJETIVOS_ESTRATEGICOS.find(x => x.codigo === cod);
+                                    const o = acharObjetivo(objetivosBsc, cod);
                                     return (
-                                      <Badge key={cod} variant="outline" className={cn("text-[10px]", o && PERSP_BADGE[o.perspectiva])}>{cod}</Badge>
+                                      <Badge key={cod} variant="outline" className={cn("text-[10px]", o && PERSP_BADGE[o.perspectiva])}>{o?.codigo ?? cod}</Badge>
                                     );
                                   })}
                                   {(i.objetivos?.length ?? 0) > 3 && <Badge variant="outline" className="text-[10px]">+{(i.objetivos!.length - 3)}</Badge>}
@@ -640,13 +660,13 @@ export default function Melhorias() {
                               </PopoverTrigger>
                               <PopoverContent className="w-80 p-3 space-y-2">
                                 {(i.objetivos ?? []).map(cod => {
-                                  const o = OBJETIVOS_ESTRATEGICOS.find(x => x.codigo === cod);
+                                  const o = acharObjetivo(objetivosBsc, cod);
                                   if (!o) return null;
                                   const krs = (i.krs ?? []).filter(k => k.startsWith(`${cod}::`)).map(k => k.split("::")[1]);
                                   return (
                                     <div key={cod} className="text-xs">
                                       <div className="flex items-center gap-2">
-                                        <Badge variant="outline" className={cn("text-[10px]", PERSP_BADGE[o.perspectiva])}>{cod}</Badge>
+                                        <Badge variant="outline" className={cn("text-[10px]", PERSP_BADGE[o.perspectiva])}>{o.codigo}</Badge>
                                         <span className="font-medium">{o.nome}</span>
                                       </div>
                                       {krs.length > 0 && (
@@ -719,14 +739,14 @@ export default function Melhorias() {
                     <DialogTitle>Editar Vínculo Estratégico</DialogTitle>
                   </DialogHeader>
                   <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
-                    {OBJETIVOS_ESTRATEGICOS.map(o => {
-                      const selected = (draft.objetivos ?? []).includes(o.codigo);
+                    {opcoesObjetivos(objetivosBsc, draft.objetivos).map(o => {
+                      const selected = (draft.objetivos ?? []).includes(o.chave);
                       return (
-                        <div key={o.codigo} className={cn("rounded-md border p-2", selected && "border-primary bg-primary/5")}>
+                        <div key={o.chave} className={cn("rounded-md border p-2", selected && "border-primary bg-primary/5")}>
                           <label className="flex items-start gap-2 cursor-pointer">
                             <input type="checkbox" className="mt-0.5" checked={selected} onChange={e => {
                               const cur = new Set(draft.objetivos ?? []);
-                              if (e.target.checked) cur.add(o.codigo); else cur.delete(o.codigo);
+                              if (e.target.checked) cur.add(o.chave); else cur.delete(o.chave);
                               setDraft(d => ({ ...d, objetivos: Array.from(cur) }));
                             }} />
                             <div className="flex-1">
@@ -737,7 +757,7 @@ export default function Melhorias() {
                               {selected && (
                                 <div className="mt-2 flex flex-wrap gap-1.5">
                                   {o.krs.map(kr => {
-                                    const krKey = `${o.codigo}::${kr}`;
+                                    const krKey = `${o.chave}::${kr}`;
                                     const krSel = (draft.krs ?? []).includes(krKey);
                                     return (
                                       <button type="button" key={kr} onClick={() => {

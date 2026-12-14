@@ -20,6 +20,7 @@ import {
   formatDateForFilename,
   type StatusReportPayload,
 } from "@/features/processos/lib/exportUtils";
+import { RISCO_ALTO_MIN, RISCO_EXTREMO_MIN } from "@/features/processos/lib/bpmoRisco";
 
 type Processo = {
   id: string; nome: string; nivel: string; revisao: number | null;
@@ -121,8 +122,8 @@ function loadGestao(): Record<string, any> {
 
 function farolProcesso(p: Processo, d: any): "verde" | "amarelo" | "vermelho" {
   if (p.status === "PARALISADO") return "vermelho";
-  if (d?.riscos?.some((r: any) => (r.impacto || 0) * (r.ocorrencia || 0) >= 15)) return "vermelho";
-  if (d?.riscos?.some((r: any) => (r.impacto || 0) * (r.ocorrencia || 0) >= 10)) return "amarelo";
+  if (d?.riscos?.some((r: any) => (r.impacto || 0) * (r.ocorrencia || 0) >= RISCO_EXTREMO_MIN)) return "vermelho";
+  if (d?.riscos?.some((r: any) => (r.impacto || 0) * (r.ocorrencia || 0) >= RISCO_ALTO_MIN)) return "amarelo";
   if ((p.maturidade ?? 0) <= 2 && p.status !== "REVISÃO CONCLUÍDA VIGENTE") return "amarelo";
   return "verde";
 }
@@ -192,7 +193,7 @@ export default function StatusReportProcessos() {
           if (d.plano?.length) c++;
           return Math.round((c / 7) * 100);
         })();
-        const riscosAltos = (d.riscos || []).filter((r: any) => (r.impacto || 0) * (r.ocorrencia || 0) >= 10).length;
+        const riscosAltos = (d.riscos || []).filter((r: any) => (r.impacto || 0) * (r.ocorrencia || 0) >= RISCO_ALTO_MIN).length;
         const planosAndamento = (d.plano || []).filter((x: any) => x.status === "Em Andamento").length;
         const planosConcluidos = (d.plano || []).filter((x: any) => x.status === "Concluído").length;
         return { p, d, farol, completude, riscosAltos, planosAndamento, planosConcluidos };

@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ShieldAlert, AlertTriangle, ArrowRight, Building2, Workflow, FolderKanban, Download } from "lucide-react";
 import { UploadRiscosInstitucionais } from "@/features/processos/components/UploadRiscosInstitucionais";
 import { exportToCSV } from "@/lib/exportCsv";
+import { RISCO_MODERADO_MIN, RISCO_ALTO_MIN, RISCO_EXTREMO_MIN } from "@/features/processos/lib/bpmoRisco";
 
 type RiscoNivel = "Extremo" | "Alto" | "Moderado" | "Baixo";
 type Natureza = "Variação" | "Ambiguidade" | "Evento" | "Condição de incerteza";
@@ -37,9 +38,9 @@ const GP_KEY = "gestao-processos-v1";
 
 function nivelDe(impacto: number, ocorrencia: number): { nivel: RiscoNivel; valor: number; color: string } {
   const v = impacto * ocorrencia;
-  if (v >= 15) return { nivel: "Extremo", valor: v, color: "bg-red-500/15 text-red-700 border-red-500/30" };
-  if (v >= 10) return { nivel: "Alto", valor: v, color: "bg-orange-500/15 text-orange-700 border-orange-500/30" };
-  if (v >= 5)  return { nivel: "Moderado", valor: v, color: "bg-amber-500/15 text-amber-700 border-amber-500/30" };
+  if (v >= RISCO_EXTREMO_MIN) return { nivel: "Extremo", valor: v, color: "bg-red-500/15 text-red-700 border-red-500/30" };
+  if (v >= RISCO_ALTO_MIN) return { nivel: "Alto", valor: v, color: "bg-orange-500/15 text-orange-700 border-orange-500/30" };
+  if (v >= RISCO_MODERADO_MIN)  return { nivel: "Moderado", valor: v, color: "bg-amber-500/15 text-amber-700 border-amber-500/30" };
   return { nivel: "Baixo", valor: v, color: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30" };
 }
 
@@ -73,8 +74,8 @@ export default function MatrizRiscosInstitucionais() {
 
   const stats = useMemo(() => {
     const totalInst = riscosInst.length;
-    const extremos = riscosInst.filter(r => r.impacto * r.ocorrencia >= 15).length;
-    const altos = riscosInst.filter(r => r.impacto * r.ocorrencia >= 10 && r.impacto * r.ocorrencia < 15).length;
+    const extremos = riscosInst.filter(r => r.impacto * r.ocorrencia >= RISCO_EXTREMO_MIN).length;
+    const altos = riscosInst.filter(r => r.impacto * r.ocorrencia >= RISCO_ALTO_MIN && r.impacto * r.ocorrencia < RISCO_EXTREMO_MIN).length;
     const expFin = riscosInst.reduce((a, r) => a + (r.impactoFinanceiro || 0), 0);
     return { totalInst, extremos, altos, expFin };
   }, [riscosInst]);
@@ -224,7 +225,7 @@ export default function MatrizRiscosInstitucionais() {
           <Card>
             <CardHeader className="py-3">
               <CardTitle className="text-base flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-orange-600" /> Riscos críticos de processos</CardTitle>
-              <p className="text-xs text-muted-foreground">Apenas riscos com classificação <strong>Alto</strong> ou <strong>Extremo</strong> (impacto × ocorrência ≥ 10) provenientes da matriz de riscos de cada processo. Demais riscos permanecem na própria matriz do processo.</p>
+              <p className="text-xs text-muted-foreground">Apenas riscos com classificação <strong>Alto</strong> ou <strong>Extremo</strong> (impacto × ocorrência ≥ 8) provenientes da matriz de riscos de cada processo. Demais riscos permanecem na própria matriz do processo.</p>
             </CardHeader>
             <CardContent className="p-0 overflow-x-auto">
               {riscosProcessosCriticos.length === 0 ? (

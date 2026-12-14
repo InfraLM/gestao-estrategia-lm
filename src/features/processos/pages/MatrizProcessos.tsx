@@ -13,6 +13,8 @@ import { E2E_ZONES, zonesForProcesso, type E2EZone } from "@/features/processos/
 import CadeiaValor from "@/features/processos/pages/CadeiaValor";
 import GerenciarCadeia from "@/features/processos/pages/GerenciarCadeia";
 import { Explicacao } from "@/components/ajuda/Explicacao";
+import { useObjetivosBsc } from "@/features/processos/hooks/useObjetivosBsc";
+import { chaveMatriz, type ObjetivoBsc } from "@/features/processos/lib/objetivosBsc";
 import PessoaSelect from '@/components/estrutura/PessoaSelect';
 
 type Processo = {
@@ -37,18 +39,19 @@ type Processo = {
 
 const STORAGE_KEY = "matriz-processos-edits-v1";
 
-// Objetivos estratégicos (BSC LM)
-const OBJETIVOS = [
-  { codigo: "F.01", nome: "Maximizar LTV e NRR via Ecossistema", perspectiva: "Financeira" },
-  { codigo: "F.02", nome: "Blindar Margem Premium e Eficiência (Asset-Light)", perspectiva: "Financeira" },
-  { codigo: "C.01", nome: "Pertencimento, Identidade e Confiança na Marca", perspectiva: "Cliente" },
-  { codigo: "P.01", nome: "Execução Impecável dos Processos Sagrados", perspectiva: "Processos" },
-  { codigo: "P.02", nome: "Aquisição Disciplinada e Gestão de ICP", perspectiva: "Processos" },
-  { codigo: "P.03", nome: "Expansão Estruturada da Prática Hospitalar", perspectiva: "Processos" },
-  { codigo: "AC.01", nome: "Execução do Método LIVRE (gestão, rituais, decisão)", perspectiva: "Aprendizagem" },
-  { codigo: "AC.02", nome: "Maturidade e Desenvolvimento de Talentos (Bar Raisers)", perspectiva: "Aprendizagem" },
-  { codigo: "AC.03", nome: "Tecnologia Human-First, AI-Amplified", perspectiva: "Aprendizagem" },
-] as const;
+// Reserva: objetivos da Rev.02, usados só se o cadastro do BSC (mt_objetivos) não responder.
+// A lista vigente vem do banco (useObjetivosBsc), com a chave do vínculo no código da Rev.02.
+const OBJETIVOS_RESERVA: ObjetivoBsc[] = [
+  { chave: "F.01", codigo: "F.01", nome: "Maximizar LTV e NRR via Ecossistema", perspectiva: "Financeira", krs: [] },
+  { chave: "F.02", codigo: "F.02", nome: "Blindar Margem Premium e Eficiência (Asset-Light)", perspectiva: "Financeira", krs: [] },
+  { chave: "C.01", codigo: "C.01", nome: "Pertencimento, Identidade e Confiança na Marca", perspectiva: "Cliente", krs: [] },
+  { chave: "P.01", codigo: "P.01", nome: "Execução Impecável dos Processos Sagrados", perspectiva: "Processos", krs: [] },
+  { chave: "P.02", codigo: "P.02", nome: "Aquisição Disciplinada e Gestão de ICP", perspectiva: "Processos", krs: [] },
+  { chave: "P.03", codigo: "P.03", nome: "Expansão Estruturada da Prática Hospitalar", perspectiva: "Processos", krs: [] },
+  { chave: "AC.01", codigo: "AC.01", nome: "Execução do Método LIVRE (gestão, rituais, decisão)", perspectiva: "Aprendizagem", krs: [] },
+  { chave: "AC.02", codigo: "AC.02", nome: "Maturidade e Desenvolvimento de Talentos (Bar Raisers)", perspectiva: "Aprendizagem", krs: [] },
+  { chave: "AC.03", codigo: "AC.03", nome: "Tecnologia Human-First, AI-Amplified", perspectiva: "Aprendizagem", krs: [] },
+];
 
 const PERSP_COLORS: Record<string, string> = {
   "Financeira": "bg-emerald-500/15 text-emerald-700",
@@ -122,6 +125,7 @@ function kpiColor(v?: number) {
 }
 
 export default function MatrizProcessos() {
+  const { objetivos: OBJETIVOS } = useObjetivosBsc(chaveMatriz, OBJETIVOS_RESERVA);
   const [search, setSearch] = useState("");
   const [nivel, setNivel] = useState<string>("todos");
   const [diretor, setDiretor] = useState<string>("todos");
@@ -498,12 +502,12 @@ export default function MatrizProcessos() {
                                   <button onClick={() => setSelected(p)} className="text-left hover:underline">{p.nome}</button>
                                 </TableCell>
                                 {objs.map(o => {
-                                  const v = p.vinculo?.[o.codigo] ?? 0;
+                                  const v = p.vinculo?.[o.chave] ?? 0;
                                   return (
                                     <TableCell key={o.codigo} className="p-1">
                                       <Select
                                         value={String(v)}
-                                        onValueChange={val => updateField(p.id, "vinculo", { ...(p.vinculo || {}), [o.codigo]: Number(val) })}
+                                        onValueChange={val => updateField(p.id, "vinculo", { ...(p.vinculo || {}), [o.chave]: Number(val) })}
                                       >
                                         <SelectTrigger className={`h-8 text-xs justify-center ${VINC_CELL[v]}`}>
                                           <SelectValue />
@@ -519,7 +523,7 @@ export default function MatrizProcessos() {
                                   );
                                 })}
                                 <TableCell className="text-center text-xs font-semibold tabular-nums">
-                                  {objs.reduce((a, o) => a + (p.vinculo?.[o.codigo] ?? 0), 0)}
+                                  {objs.reduce((a, o) => a + (p.vinculo?.[o.chave] ?? 0), 0)}
                                 </TableCell>
                               </TableRow>
                             ))}
@@ -548,7 +552,7 @@ export default function MatrizProcessos() {
                           const imp = impactoFromTotal(total);
                           const byPersp = Array.from(new Set(OBJETIVOS.map(o => o.perspectiva))).map(persp => ({
                             persp,
-                            v: OBJETIVOS.filter(o => o.perspectiva === persp).reduce((a, o) => a + (p.vinculo?.[o.codigo] ?? 0), 0),
+                            v: OBJETIVOS.filter(o => o.perspectiva === persp).reduce((a, o) => a + (p.vinculo?.[o.chave] ?? 0), 0),
                           }));
                           const max = Math.max(1, ...byPersp.map(b => b.v));
                           return (
