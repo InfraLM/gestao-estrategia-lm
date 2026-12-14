@@ -10,7 +10,14 @@ import { Label } from '@/components/ui/label';
 import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Explicacao } from "@/components/ajuda/Explicacao";
+import { desvioBudget, centrosDoObjetivo, LIMITE_DESVIO_PCT } from '@/features/estrategia/lib/execucaoObjetivo';
 const db = supabase as any;
+/** Aviso de estouro: gasto acima do budget liberado além do limite (o mesmo 5% do Orçado x realizado). */
+function AvisoEstouro({ budget, realizado }: { budget: number | null; realizado: number | null }) {
+  const d = desvioBudget(budget, realizado);
+  if (!d.estouro || d.desvioPct == null) return null;
+  return <p className="text-destructive font-medium">Acima do budget em {d.desvioPct.toLocaleString('pt-BR',{maximumFractionDigits:1})}% (limite {LIMITE_DESVIO_PCT}%)</p>;
+}
 export const pctFinanceiro = (n: number | null) => n == null ? '—' : `${n.toLocaleString('pt-BR',{maximumFractionDigits:1})}%`;
 export function ResumoFinanceiroObjetivo({ codigo, dados, ajuda = false }: { codigo: string; dados: ReturnType<typeof useImpactoFinanceiro>; ajuda?: boolean }) {
   const d = dados; if (!d.pode) return null;
@@ -21,7 +28,7 @@ export function ResumoFinanceiroObjetivo({ codigo, dados, ajuda = false }: { cod
   return <div className="grid gap-2 sm:grid-cols-3 text-xs mt-2">
     <div><p className="text-muted-foreground flex items-center gap-1">Budget liberado{ajuda && <Explicacao id="estrategia.financeiro.budget-liberado" />}</p><b>{dinheiro(r.budget)}</b>{r.budget != null && <p>Validado {dinheiro(r.validado)} · a validar {dinheiro(r.proposto)}</p>}{r.semBudget>0 && <p className="text-muted-foreground">{r.semBudget} sem budget informado</p>}</div>
     <div><p className="text-muted-foreground flex items-center gap-1">Realizado acumulado até {new Date().toISOString().slice(0,7)}{ajuda && <Explicacao id="estrategia.financeiro.realizado" />}</p><b>{r.realizado == null ? 'Sem realizado informado' : dinheiro(r.realizado)}</b>{r.semRealizado>0 && <p className="text-muted-foreground">{r.semRealizado} sem realizado</p>}</div>
-    <div><p className="text-muted-foreground flex items-center gap-1">Execução do budget{ajuda && <Explicacao id="estrategia.financeiro.execucao" />}</p><b>{pctFinanceiro(r.pct)}</b>{(r.semBudget>0 || r.semRealizado>0) && r.pct != null && <p className="text-warning">Parcial · há dados ausentes</p>}</div>
+    <div><p className="text-muted-foreground flex items-center gap-1">Execução do budget{ajuda && <Explicacao id="estrategia.financeiro.execucao" />}</p><b>{pctFinanceiro(r.pct)}</b>{(r.semBudget>0 || r.semRealizado>0) && r.pct != null && <p className="text-warning">Parcial · há dados ausentes</p>}<AvisoEstouro budget={r.budget} realizado={r.realizado} /></div>
   </div>;
 }
 export default function FinanceiroObjetivo({ codigo }: { codigo: string }) {
@@ -33,10 +40,20 @@ export default function FinanceiroObjetivo({ codigo }: { codigo: string }) {
     <div className="overflow-x-auto"><table className="w-full text-xs text-left"><thead><tr className="border-b"><th className="py-2 pr-3">Projeto</th><th className="pr-3">Budget liberado</th><th className="pr-3">Realizado / execução</th><th className="pr-3">Centro de custo</th><th>Status</th></tr></thead><tbody>
       {d.projetos.filter((p:any)=>pids.has(p.id)).map((p:any)=>{
         const b = d.budgets.find((b:any)=>b.projeto_id===p.id); const r = realizadoProjeto(p.id,d.centros,d.espelho,new Date().toISOString().slice(0,7)); const principal = principalProjeto(p.id,d.vinculos,d.indicadores);
-        return <tr key={p.id} className="border-b align-top"><td className="py-3 pr-3 min-w-48"><Link className="text-primary underline" to={`/gestao/${p.codigo}`}>{p.codigo} · {p.nome}</Link><p className="text-muted-foreground mt-1">{principal.objetivo===obj?.id ? `Principal · ${principal.validado?'validado':'a validar'}` : 'Secundário · valores não somam neste objetivo'}</p></td><td className="py-3 pr-3">{dinheiro(b?.budget_liberado==null?null:Number(b.budget_liberado))}{b?.fonte && <p className="text-muted-foreground">{b.fonte}</p>}</td><td className="py-3 pr-3">{r.valor==null?'Sem realizado informado':dinheiro(r.valor)}<p>{pctFinanceiro(b?.budget_liberado>0&&r.valor!=null?r.valor/Number(b.budget_liberado)*100:null)}</p>{r.ultima && <p className="text-muted-foreground">Até {r.ultima}</p>}{r.faltantes>0&&<p className="text-warning">{r.faltantes} centro(s) sem realizado</p>}</td><td className="py-3 pr-3">{d.centros.filter((c:any)=>c.projeto_id===p.id).map((c:any)=><p key={c.id}>{c.centro_custo} · {c.status==='confirmado'?'confirmado':'a confirmar'}</p>)}{!d.centros.some((c:any)=>c.projeto_id===p.id)&&'Sem centro informado'}</td><td className="py-3">{p.status}<CentrosProjetosDados codigo={p.codigo} compacto dados={d} /></td></tr>;
+        return <tr key={p.id} className="border-b align-top"><td className="py-3 pr-3 min-w-48"><Link className="text-primary underline" to={`/gestao/${p.codigo}`}>{p.codigo} · {p.nome}</Link><p className="text-muted-foreground mt-1">{principal.objetivo===obj?.id ? `Principal · ${principal.validado?'validado':'a validar'}` : 'Secundário · valores não somam neste objetivo'}</p></td><td className="py-3 pr-3">{dinheiro(b?.budget_liberado==null?null:Number(b.budget_liberado))}{b?.fonte && <p className="text-muted-foreground">{b.fonte}</p>}</td><td className="py-3 pr-3">{r.valor==null?'Sem realizado informado':dinheiro(r.valor)}<p>{pctFinanceiro(b?.budget_liberado>0&&r.valor!=null?r.valor/Number(b.budget_liberado)*100:null)}</p><AvisoEstouro budget={b?.budget_liberado==null?null:Number(b.budget_liberado)} realizado={r.valor} />{r.ultima && <p className="text-muted-foreground">Até {r.ultima}</p>}{r.faltantes>0&&<p className="text-warning">{r.faltantes} centro(s) sem realizado</p>}</td><td className="py-3 pr-3">{d.centros.filter((c:any)=>c.projeto_id===p.id).map((c:any)=><p key={c.id}>{c.centro_custo} · {c.status==='confirmado'?'confirmado':'a confirmar'}</p>)}{!d.centros.some((c:any)=>c.projeto_id===p.id)&&'Sem centro informado'}</td><td className="py-3">{p.status}<CentrosProjetosDados codigo={p.codigo} compacto dados={d} /></td></tr>;
       })}
     </tbody></table></div>
+    <PorCentro obj={obj?.id ?? ''} dados={d} />
   </section>;
+}
+/** Realizado por centro de custo do objetivo (centros confirmados dos projetos principais). */
+function PorCentro({ obj, dados: d }: { obj: string; dados: ReturnType<typeof useImpactoFinanceiro> }) {
+  const ate = new Date().toISOString().slice(0,7);
+  const linhas = centrosDoObjetivo(obj,d.projetos,d.vinculos,d.indicadores,d.centros,d.espelho,ate);
+  return <div className="space-y-1 text-xs"><h4 className="font-semibold inline-flex items-center gap-1.5">Por centro de custo <Explicacao id="estrategia.financeiro.por-centro" /></h4>
+    {linhas.length===0 ? <p className="text-muted-foreground">Nenhum centro de custo confirmado nos projetos deste objetivo.</p>
+    : <table className="w-full text-left"><thead><tr className="border-b"><th className="py-1 pr-3">Centro</th><th className="pr-3">Projeto</th><th>Realizado até {ate}</th></tr></thead><tbody>{linhas.map(l=><tr key={l.centro} className="border-b"><td className="py-1 pr-3">{l.centro}</td><td className="pr-3">{l.projeto}</td><td>{l.realizado==null?'Sem realizado informado':dinheiro(l.realizado)}{l.ultima&&<span className="text-muted-foreground"> · até {l.ultima}</span>}</td></tr>)}</tbody></table>}
+  </div>;
 }
 export function CentrosProjeto({ codigo, compacto=false }: { codigo: string; compacto?: boolean }) {
   const d = useImpactoFinanceiro();

@@ -371,10 +371,10 @@ export const AJUDA_ESTRATEGIA: Record<string, TextoAjuda> = {
     termos: ["portfolio"],
   },
   "estrategia.impacto.avanco-medio": {
-    titulo: "Avanço médio",
-    oQueE: "Média de um peso dado ao status de cada projeto. Não é um percentual de entrega medido.",
-    comoLer: "Pesos por status: Concluído 100%, Encerramento 90%, Validação 85%, Em Andamento 50%, Atrasado 40%, Pausado 30%, Em Avaliação 20%, A Iniciar 10%, Backlog e Cancelado 0%. A barra mostra o mesmo valor.",
-    deOndeVem: "Status dos projetos do Portfólio, ponderado pelos pesos acima.",
+    titulo: "% de execução",
+    oQueE: "Média do avanço dos projetos ligados. Quando o projeto tem o % de avanço informado no PMO (Atualizar status), vale esse número; quando não tem, o avanço é estimado pelo status. Projetos cancelados ficam fora da conta.",
+    comoLer: "Abaixo do número aparece quantos projetos têm o % informado e quantos foram estimados pelo status. Quanto mais projetos com % informado, mais fiel é o número. Estimativa por status: Concluído 100%, Encerramento 90%, Validação 85%, Em Andamento 50%, Atrasado 40%, Pausado 30%, Em Avaliação 20%, A Iniciar 10%, Backlog 0%.",
+    deOndeVem: "% de avanço e status dos projetos do Portfólio (PMO).",
   },
   "estrategia.impacto.kpis-bsc": {
     titulo: "KPIs de BSC",
@@ -562,9 +562,22 @@ export const AJUDA_ESTRATEGIA: Record<string, TextoAjuda> = {
   },
   "estrategia.financeiro.execucao": {
     titulo: "Execução do budget",
-    oQueE: "Percentual do budget que já foi realizado: realizado dividido por budget liberado.",
+    oQueE: "Percentual do budget que já foi realizado: realizado dividido por budget liberado. Quando o realizado passa do budget acima de 5%, aparece o aviso em vermelho 'Acima do budget'.",
     comoLer: "O aviso 'Parcial' indica que há projetos sem budget ou sem realizado, então o percentual considera só parte dos dados. Sem budget ou sem realizado, aparece '—'.",
     termos: ["orcamento-liberado"],
+  },
+  "estrategia.financeiro.por-centro": {
+    titulo: "Por centro de custo",
+    oQueE: "O gasto realizado de cada centro de custo ligado aos projetos deste objetivo.",
+    comoLer: "Só entram centros já confirmados pela Governança, em projetos cujo vínculo principal é este objetivo. Cada centro aparece uma vez.",
+    deOndeVem: "Realizado por centro de custo importado pela integração de orçamento.",
+    termos: ["vinculo-principal"],
+  },
+  "estrategia.desdobramento.iniciativas-concluidas": {
+    titulo: "Iniciativas concluídas",
+    oQueE: "Quantas iniciativas (planos de ação de Metas e da rotina) ligadas ao objetivo, aos seus KPIs, KRs ou itens da cesta já foram concluídas.",
+    comoLer: "Concluídas divididas pelas não canceladas. As canceladas não entram na conta.",
+    deOndeVem: "Iniciativas cadastradas em Metas e na rotina semanal.",
   },
   "estrategia.financeiro.centros-custo": {
     titulo: "Budget liberado e centros de custo",

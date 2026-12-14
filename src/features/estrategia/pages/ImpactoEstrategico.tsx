@@ -26,6 +26,7 @@ import { useImpactoFinanceiro } from '@/hooks/useImpactoFinanceiro';
 import { ResumoFinanceiroObjetivo } from '@/components/FinanceiroObjetivo';
 import { useKpisObjetivo } from '@/features/estrategia/hooks/useKpisObjetivo';
 import { Explicacao } from "@/components/ajuda/Explicacao";
+import { execucaoProjetos } from "@/features/estrategia/lib/execucaoObjetivo";
 
 /** Impacto Estratégico: objetivos com drill-down, visão por vínculo e cadastro de iniciativas. */
 export default function ImpactoEstrategico() {
@@ -83,11 +84,13 @@ const PERSPECTIVA_COLOR: Record<string, string> = {
   Aprendizado: "bg-purple-500/10 text-purple-700 border-purple-500/30 dark:text-purple-300",
 };
 
-const STATUS_PESO: Record<string, number> = {
-  "Concluído": 1, "Validação": 0.85, "Encerramento": 0.9,
-  "Em Andamento": 0.5, "A Iniciar": 0.1, "Backlog": 0,
-  "Pausado": 0.3, "Atrasado": 0.4, "Em Avaliação": 0.2, "Cancelado": 0,
-};
+/** De onde veio o %: quantos projetos têm o avanço informado no PMO e quantos foram estimados pelo status. */
+function origemExecucao(e: { medidos: number; estimados: number }) {
+  if (!e.medidos && !e.estimados) return "Sem projeto vinculado";
+  if (!e.estimados) return `${e.medidos} com % informado no PMO`;
+  if (!e.medidos) return `${e.estimados} estimados pelo status`;
+  return `${e.medidos} com % informado · ${e.estimados} pelo status`;
+}
 
 function brl(n: number) {
   return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
@@ -110,9 +113,8 @@ function ImpactoObjetivos() {
       const offTrack = projsLigados.filter(p => p.status === "Atrasado" || p.saude === "Off-Track").length;
       const budget = projsLigados.reduce((s, p) => s + (p.budget || 0), 0);
       const realizado = projsLigados.reduce((s, p) => s + (p.realizado || 0), 0);
-      const avancoMedio = total
-        ? Math.round((projsLigados.reduce((s, p) => s + (STATUS_PESO[p.status] ?? 0), 0) / total) * 100)
-        : 0;
+      const execucao = execucaoProjetos(projsLigados);
+      const avancoMedio = execucao.pct;
 
       const procsLigados = processos.filter(pr => (pr.vinculo?.[obj.id] ?? 0) > 0);
       const pesoProcessos = procsLigados.reduce((s, pr) => s + (pr.vinculo?.[obj.id] ?? 0), 0);
@@ -131,7 +133,7 @@ function ImpactoObjetivos() {
         ...obj,
         total, concluidos, emAndamento, offTrack,
         budget, realizado,
-        avancoMedio,
+        avancoMedio, execucao,
         procsLigados, pesoProcessos, maturidadeMedia,
         melhoriaContinua, institucional, novoProduto,
         projsLigados,
@@ -147,16 +149,15 @@ function ImpactoObjetivos() {
     const offTrack = projetos.filter(p => p.status === "Atrasado" || p.saude === "Off-Track").length;
     const budgetTotal = projetos.reduce((s, p) => s + (p.budget || 0), 0);
     const realizadoTotal = projetos.reduce((s, p) => s + (p.realizado || 0), 0);
-    const avancoMedio = totalProjs
-      ? Math.round((projetos.reduce((s, p) => s + (STATUS_PESO[p.status] ?? 0), 0) / totalProjs) * 100)
-      : 0;
+    const execucao = execucaoProjetos(projetos);
+    const avancoMedio = execucao.pct;
     const maturidadeMedia = processos.length
       ? processos.reduce((s, pr) => s + (pr.maturidade ?? 0), 0) / processos.length
       : 0;
     const riscosCriticos = riscos.filter(r => (r.impacto * r.ocorrencia) >= 12).length;
     const exposicaoFinanceira = riscos.reduce((s, r) => s + (r.impactoFinanceiro || 0), 0);
 
-    return { totalProjs, concluidos, emAndamento, offTrack, budgetTotal, realizadoTotal, avancoMedio, maturidadeMedia, riscosCriticos, exposicaoFinanceira };
+    return { totalProjs, concluidos, emAndamento, offTrack, budgetTotal, realizadoTotal, avancoMedio, execucao, maturidadeMedia, riscosCriticos, exposicaoFinanceira };
   }, [projetos, processos, riscos]);
 
   const perspectivas = ["Financeira", "Cliente", "Processos", "Aprendizado"];
@@ -187,7 +188,7 @@ function ImpactoObjetivos() {
           <TabsContent value="consolidado" className="space-y-4">
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
               <KpiCard icon={FolderKanban} label="Iniciativas" ajuda="estrategia.impacto.iniciativas" value={consolidado.totalProjs} sub={`${consolidado.emAndamento} ativas · ${consolidado.concluidos} concluídas`} />
-              <KpiCard icon={Activity} label="Avanço médio" ajuda="estrategia.impacto.avanco-medio" value={`${consolidado.avancoMedio}%`} sub="ponderado por status" progress={consolidado.avancoMedio} />
+              <KpiCard icon={Activity} label="% de execução" ajuda="estrategia.impacto.avanco-medio" value={`${consolidado.avancoMedio}%`} sub={origemExecucao(consolidado.execucao)} progress={consolidado.avancoMedio} />
               <KpiCard icon={Target} label="KPIs de BSC" ajuda="estrategia.impacto.kpis-bsc" value={kpis.itens.length} sub={`${kpis.itens.filter((i:any)=>!i.meta2030).length} sem meta 2030`} />
               <KpiCard icon={Workflow} label="Maturidade processos" ajuda="estrategia.impacto.maturidade" value={consolidado.maturidadeMedia.toFixed(1)} sub={`${processos.length} processos mapeados`} />
               <KpiCard icon={AlertTriangle} label="Riscos críticos" ajuda="estrategia.impacto.riscos-criticos" value={consolidado.riscosCriticos} tone="warning" />
@@ -238,7 +239,7 @@ function ImpactoObjetivos() {
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <KpiCard icon={FolderKanban} label="Iniciativas vinculadas" ajuda="estrategia.impacto.iniciativas-vinculadas" value={o.total} sub={`${o.emAndamento} em curso · ${o.concluidos} concluídas`} />
-                  <KpiCard icon={Activity} label="Avanço médio" ajuda="estrategia.impacto.avanco-medio" value={`${o.avancoMedio}%`} progress={o.avancoMedio} sub={o.offTrack ? `${o.offTrack} off-track` : "Sem desvios críticos"} tone={o.offTrack ? "warning" : undefined} />
+                  <KpiCard icon={Activity} label="% de execução" ajuda="estrategia.impacto.avanco-medio" value={`${o.avancoMedio}%`} progress={o.avancoMedio} sub={`${origemExecucao(o.execucao)}${o.offTrack ? ` · ${o.offTrack} off-track` : ""}`} tone={o.offTrack ? "warning" : undefined} />
                   <KpiCard icon={Target} label="KPIs estratégicos / táticos" ajuda="estrategia.impacto.kpis-estrategicos-taticos" value={kpis.porObjetivo(o.id).length} sub={`${kpis.porObjetivo(o.id).filter((i:any)=>!i.meta2030).length} sem meta 2030`} />
                   <KpiCard icon={Workflow} label="Processos suportando" ajuda="estrategia.impacto.processos-suportando" value={o.procsLigados.length} sub={o.procsLigados.length ? `Maturidade média ${o.maturidadeMedia.toFixed(1)}` : "Sem processo vinculado"} />
                 </CardContent>
@@ -387,7 +388,7 @@ function ObjetivoRow({ o, onClick }: { o: any; onClick: () => void }) {
               <div className="font-semibold">{o.total}</div>
             </div>
             <div>
-              <div className="text-muted-foreground">Avanço</div>
+              <div className="text-muted-foreground">Execução</div>
               <div className="font-semibold">{o.avancoMedio}%</div>
             </div>
           </div>
