@@ -145,6 +145,21 @@ export function validarReuniao(corpo: unknown) {
   };
 }
 
+/**
+ * Decisão d40 da Naira (14/12/2026) e 2a do Arthur (16/12): só entram as reuniões do Dia Único e dos comitês,
+ * não todas. O app de Reuniões ainda não manda o tipo, então a regra lê o título e o ritual (código e nome).
+ * Aviso de exclusão sempre entra: a reunião pode ter entrado antes.
+ */
+const SIGLAS_COMITES = ["ExCom", "CEA", "CES", "CPM", "MBX", "CDE", "Board", "Off-site", "Offsite"];
+const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export function reuniaoEntra(r: ReuniaoNormalizada): boolean {
+  if (r.excluida) return true;
+  const textos = [r.titulo, r.ritual_nome, r.ritual_codigo].filter((t): t is string => !!t);
+  const junto = semAcento(textos.join(" | "));
+  if (/\bdia\s+unico\b/.test(junto) || /\bcomite\b/.test(junto)) return true;
+  return SIGLAS_COMITES.some((s) => new RegExp(`(^|[^a-z0-9])${semAcento(s)}([^a-z0-9]|$)`).test(junto));
+}
+
 /** Comparação em tempo constante; token vazio ou ausente nunca autoriza. */
 export function tokenConfere(recebido: string | null, esperado: string | undefined): boolean {
   if (!recebido || !esperado || esperado.length < 32 || recebido.length !== esperado.length) return false;
