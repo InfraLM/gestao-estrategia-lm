@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validarReuniao, tokenConfere, ErroContrato } from "../../supabase/functions/reunioes-receber/validar";
+import { validarReuniao, tokenConfere, ErroContrato, reuniaoEntra } from "../../supabase/functions/reunioes-receber/validar";
 
 const base = {
   id: "reu_1", titulo: "Comitê de Desempenho", inicio: "2026-11-24T14:00:00-03:00", fim: "2026-11-24T15:00:00-03:00",
@@ -50,5 +50,25 @@ describe("contrato do app de Reuniões", () => {
     expect(tokenConfere("b".repeat(40), t)).toBe(false);
     expect(tokenConfere("curto", "curto")).toBe(false);
     expect(tokenConfere(t, undefined)).toBe(false);
+  });
+});
+
+describe("só Dia Único e comitês entram (d40)", () => {
+  const com = (titulo: string, ritual: unknown = null) => reuniaoEntra(validarReuniao({ ...base, titulo, ritual }));
+  it("entram Dia Único e comitês, pelo título ou pelo ritual", () => {
+    expect(com("Dia Único de dezembro")).toBe(true);
+    expect(com("DIA UNICO - planejamento")).toBe(true);
+    expect(com("Comitê de Receita")).toBe(true);
+    expect(com("Reunião mensal", { codigo: "CDE", nome: "Comitê de Desempenho Executivo" })).toBe(true);
+    expect(com("ExCom semanal")).toBe(true);
+    expect(com("Pauta do Board")).toBe(true);
+  });
+  it("as demais ficam de fora, sem confundir sigla dentro de palavra", () => {
+    expect(com("1:1 Arthur e Naira")).toBe(false);
+    expect(com("Onboarding de novos alunos")).toBe(false);
+    expect(com("Reunião de cesta")).toBe(false);
+  });
+  it("aviso de exclusão sempre entra", () => {
+    expect(reuniaoEntra(validarReuniao({ id: "reu_9", atualizado_em: "2026-11-24T16:10:00-03:00", excluida: true }))).toBe(true);
   });
 });

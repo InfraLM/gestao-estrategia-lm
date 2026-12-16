@@ -702,8 +702,14 @@ export const AJUDA_ESTRATEGIA: Record<string, TextoAjuda> = {
   },
   "estrategia.contexto.origem": {
     titulo: "Origem da decisão",
-    oQueE: "Filtra pelo tipo de registro: o registro do CEO (códigos D-000) ou as decisões dos comitês (códigos GOV-).",
-    comoLer: "'Todas' mostra os dois.",
+    oQueE: "Filtra pelo tipo de registro: o registro do CEO (códigos D-000), as decisões dos comitês (códigos GOV-) ou as decisões sugeridas a partir de atas enviadas (códigos ATA-).",
+    comoLer: "'Todas' mostra tudo, menos as sugestões de ata descartadas, que aparecem só em 'Atas enviadas'.",
+  },
+  "estrategia.contexto.atas": {
+    titulo: "Atas e transcrições",
+    oQueE: "Quem edita Contexto e decisões pode colar a ata ou a transcrição de uma reunião (Dia Único ou comitê) ou enviar um arquivo .txt/.md. A IA lê o texto e sugere só as decisões tomadas, com o trecho que mostra cada uma.",
+    comoLer: "Marque as que estão certas e clique em 'Adicionar como a confirmar': elas entram com código ATA-AAAAMMDD-NN e o selo 'Ata · a confirmar'. Na ficha, 'Confirmar decisão' ou 'Descartar' (com motivo). Nada é apagado; as descartadas ficam no filtro 'Atas enviadas'.",
+    deOndeVem: "O texto da ata vai só para a IA ler e não é guardado no app; ficam só as decisões escolhidas e o nome da reunião. Só as confirmadas entram nas sugestões da IA de Impacto e no relatório de planejamento.",
   },
   "estrategia.contexto.responsavel-a-confirmar": {
     titulo: "Responsável a confirmar",
@@ -914,6 +920,7 @@ export const PAGINAS_ESTRATEGIA: Record<string, PaginaAjuda> = {
       "Busque por texto e filtre por origem, tipo de fórum, fóruns citados, impacto BSC e período.",
       "Clique em uma linha para abrir a ficha completa; use as setas para ir à decisão anterior ou à próxima.",
       "Códigos D-000 nos textos são links para outras decisões.",
+      "Quem edita decisões tem o botão 'Adicionar ata ou transcrição': a IA sugere as decisões tomadas, que entram como 'a confirmar' até alguém confirmar ou descartar na ficha.",
       "No fim da página, 'Decisões de projetos (Status Report)' lista as decisões tomadas sobre projetos com desvio.",
     ],
     quemVe: "A lista mostra só as decisões que você tem permissão para ver. As de acesso reservado têm o selo 'Reservada'.",

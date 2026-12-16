@@ -1,5 +1,5 @@
 import postgres from "npm:postgres@3.4.9";
-import { ErroContrato, LIMITE_BYTES, tokenConfere, validarReuniao } from "./validar.ts";
+import { ErroContrato, LIMITE_BYTES, reuniaoEntra, tokenConfere, validarReuniao } from "./validar.ts";
 
 // Recebe as reuniões do app de Reuniões (TI, Vini), uma por envio, de servidor para servidor.
 // Autenticação: segredo REUNIOES_INGEST_TOKEN (mín. 32 caracteres) no cabeçalho x-integracao-token.
@@ -8,6 +8,7 @@ import { ErroContrato, LIMITE_BYTES, tokenConfere, validarReuniao } from "./vali
 // Conexão: segredo REUNIOES_PG_URL (usuário app_governanca). O servidor da LM não aceita SSL hoje (TI, 25/11);
 // se a URL trouxer sslmode=require, a conexão passa a exigir SSL sem mudar o código.
 // GET com o token só confere se o banco responde (não grava nada).
+// Desde 16/12/2026 (d40) só entram reuniões do Dia Único e dos comitês (reuniaoEntra); as outras voltam "ignorada".
 const out = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 function conectar(url: string) {
@@ -32,6 +33,8 @@ Deno.serve(async (req) => {
       if (e instanceof ErroContrato) return out({ erro: e.message }, 400);
       throw e;
     }
+    // d40: só Dia Único e comitês. As demais respondem 200 (o app não tenta de novo) e não são gravadas.
+    if (!reuniaoEntra(dados)) return out({ ok: true, id: dados.id, resultado: "ignorada", motivo: "Só entram reuniões do Dia Único e dos comitês" });
   }
 
   const url = Deno.env.get("REUNIOES_PG_URL");
