@@ -5,6 +5,7 @@ import PortfolioNovosVinculos from "./components/PortfolioNovosVinculos";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate, useSearchParams } from "react-router-dom";
 import { OkrsHub, CestaHub, LancamentosHub } from "@/features/metas/pages/Hubs";
+import DiretrizesAnuais from "@/features/metas/pages/DiretrizesAnuais";
 import PlanejamentoRevisoes from "@/features/estrategia/pages/PlanejamentoRevisoes";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -118,6 +119,7 @@ const App = () => (
               <Route path="/diagnostico" element={<Diagnostico />} />
               <Route path="/estrategia" element={<Estrategia />} />
               <Route path="/okrs" element={<OkrsHub />} />
+              <Route path="/diretrizes-anuais" element={<DiretrizesAnuais />} />
               <Route path="/cesta-metas" element={<CestaHub />} />
               <Route path="/lancamentos" element={<LancamentosHub />} />
               <Route path="/planejamento/revisoes" element={<PlanejamentoRevisoes />} />
