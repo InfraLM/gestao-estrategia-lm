@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
 import { moduleForPath } from "@/lib/moduleAccess";
+import { usaFarolUnico } from "@/features/pmo/lib/farolUnico";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useLembreteCiclo } from "@/hooks/useLembreteCiclo";
@@ -189,6 +190,8 @@ export default function AppLayout() {
   const visibleGroups = [...navGroups, ...(isAdmin ? [integracoesGroup] : [])].map(group => ({ ...group, children: group.children.filter(child => {
     if (access.acessoPendente) return false;
     if (child.to === "/governanca/pedidos") return pedidosDecisao.ehGov;
+    // d36: com o farol único (hoje só super_admin), o farol fica dentro do Status Report.
+    if (child.to === "/pmo/farol" && usaFarolUnico(access.roles, loc.search)) return false;
     if (access.liderRestrito) return child.to === "/quick-wins";
     const module = moduleForPath(child.to);
     return !module || access.canAccessPath(module, child.to);
