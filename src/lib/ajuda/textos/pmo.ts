@@ -746,6 +746,7 @@ export const PAGINAS_PMO: Record<string, PaginaAjuda> = {
       "Abra o projeto, preencha os campos e as luzes de Escopo, Cronograma, Custo e Riscos.",
       "Clique em \"Salvar Atualização\": cada clique cria um novo registro no histórico, sem apagar os anteriores.",
       "\"Adicionar Parecer\" abre uma janela para registrar um parecer; \"Gerar PDF\" ainda não gera arquivo (mostra só um aviso).",
+      "Em prévia (só super_admin, até o ok da Naira): abaixo do semáforo aparece o \"Farol por projeto\", com escopo, custo e cronograma de cada projeto, o custo como budget previsto x realizado do relatório financeiro e o \"Registrar decisão\". Ele substitui a página separada Farol de Status Report; \"?visual=atual\" mostra a tela de antes.",
     ],
     quemVe: "Quem acompanha ou atualiza os projetos ativos.",
     termos: ["status-report", "farol-do-projeto", "plano-de-acao", "melhoria-estrategica"],
