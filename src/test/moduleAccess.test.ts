@@ -26,6 +26,8 @@ describe("Acessos por usuário e módulo", () => {
     expect(moduleForPath("/metas/semanal")).toBe("rotina");
     expect(moduleForPath("/metas/lancamento")).toBe("metas");
     expect(moduleForPath("/historico/okrs")).toBe("historico");
+    // Diretrizes anuais (d38) fica no módulo OKRs: rota nova no menu não abre nem fecha acesso.
+    expect(moduleForPath("/diretrizes-anuais")).toBe("okrs");
   });
 });
 import { canAccessSocios } from "@/lib/moduleAccess";

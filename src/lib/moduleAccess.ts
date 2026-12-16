@@ -34,7 +34,7 @@ export function moduleForPath(path: string): AccessModule | null {
   if (path.startsWith("/metas") || path.startsWith("/lancamentos")) return "metas";
   if (path.startsWith("/planejamento")) return "estrategia";
   if (path.startsWith("/cesta-metas")) return "cesta";
-  if (path.startsWith("/okrs")) return "okrs";
+  if (path.startsWith("/okrs") || path === "/diretrizes-anuais") return "okrs";
   if (["/matriz-processos", "/gestao-processos", "/dashboard-processos", "/status-report-processos"].some(p => path.startsWith(p))) return "bpmo";
   if (["/portfolio", "/pmo", "/gestao", "/status-report", "/submissao", "/melhorias", "/melhoria-continua"].some(p => path.startsWith(p))) return "pmo";
   if (["/diagnostico", "/estrategia", "/backlog-estrategico", "/impacto-estrategico"].some(p => path.startsWith(p))) return "estrategia";

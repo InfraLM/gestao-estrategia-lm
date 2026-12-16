@@ -73,9 +73,10 @@ const navGroups: NavGroup[] = [
   },
   {
     id: "okrs",
-    label: "OKRs",
+    label: "Prioridade estratégica",
     icon: TrendingUp,
     children: [
+      { to: "/diretrizes-anuais", label: "Diretrizes anuais", icon: Compass },
       { to: "/okrs", label: "OKRs do Semestre", icon: Target },
       { to: "/cesta-metas", label: "Cesta de Metas", icon: UserCog },
       { to: "/cesta-metas/insights", label: "Insights", icon: ListChecks },
@@ -134,7 +135,8 @@ const titles: Record<string, string> = {
   "/socios/insights": "Desejos dos Sócios 2027 · Insights sócios",
   "/estrutura-organizacional": "Estrutura organizacional",
   "/incentivos": "Sistemas de incentivo",
-  "/cesta-metas/insights": "OKRs · Insights",
+  "/cesta-metas/insights": "Prioridade estratégica · Insights",
+  "/diretrizes-anuais": "Prioridade estratégica · Diretrizes anuais",
   "/lancamentos": "Rotina Semanal · Lançamentos",
   "/planejamento/revisoes": "Relatório de planejamento e diagnóstico · Revisões",
   "/pmo/dashboard": "PMO · Dashboard do Portfólio Estratégico",

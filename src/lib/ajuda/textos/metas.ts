@@ -593,6 +593,16 @@ export const AJUDA_METAS: Record<string, TextoAjuda> = {
 
 /** "Sobre esta página": chave = caminho da rota, ou "caminho?aba=<id>" para uma aba. */
 export const PAGINAS_METAS: Record<string, PaginaAjuda> = {
+  "/diretrizes-anuais": {
+    resumo: "As diretrizes de cada ano: as prioridades estratégicas que se ligam à árvore de KPIs (BSC) e se desdobram nos OKRs do semestre e na Cesta de metas.",
+    comoUsar: [
+      "Escolha o ano nos botões. Em 2026 as prioridades do ano são os OKRs do semestre.",
+      "A partir de 2027, cada diretriz aparece num cartão, com os objetivos do BSC ligados a ela.",
+      "A Governança cadastra e ajusta as diretrizes pelo botão \"Editar\" (um bloco por ano).",
+    ],
+    quemVe: "Quem tem acesso aos OKRs vê. A edição é da Governança.",
+    termos: ["okr", "objetivo-estrategico"],
+  },
   "/okrs": {
     resumo: "Os OKRs do semestre: objetivos priorizados, com os resultados-chave (KRs) que mostram o avanço e a ligação com os objetivos do BSC.",
     comoUsar: [
