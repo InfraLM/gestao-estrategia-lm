@@ -1,6 +1,8 @@
-// Painel de resultados da árvore de KPIs (cr06 / c04): NSM → OKRs → KRs, e a cesta de metas por cadeira.
+// Painel de resultados da árvore de KPIs (cr06 / c04): NSM → árvore de KPIs do BSC → OKRs → KRs, e a cesta de metas por
+// cadeira, com filtro por ano (d32, áudio da Naira de 14/12/2026; 2027 em Painel2027).
 // Só leitura, mesmo cálculo da Matriz de apontamentos (lib/painelResultados). Visível só para Naira, Ian e Áurea (podeVerPainel).
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Flame, Link2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -15,9 +17,12 @@ import type { Celula } from "@/features/metas/lib/matrizApontamentos";
 import { cn } from "@/lib/utils";
 import { Explicacao } from "@/components/ajuda/Explicacao";
 import { ArvoreVisual, CestaBlocos } from "@/features/estrategia/components/PainelArvoreVisual";
+import { Painel2027 } from "@/features/estrategia/components/Painel2027";
+import { Button } from "@/components/ui/button";
+import { anoInicial } from "@/features/metas/lib/diretrizesAnuais";
 import rev02 from "@/data/bscRev02.json";
 import {
-  MESES_PAINEL, SITUACOES, SITUACAO_LBL, montarPainel, resumir,
+  ANOS_PAINEL, MESES_PAINEL, SITUACOES, SITUACAO_LBL, arvoreBsc, montarPainel, resumir,
   type Bloco, type IndPainel, type LinhaPainel, type Situacao,
 } from "@/features/estrategia/lib/painelResultados";
 
@@ -30,7 +35,7 @@ const COR_SIT: Record<Situacao, string> = {
   sem_lancamento: "border border-dashed text-muted-foreground",
 };
 const FORMA_CURTA: Record<FormaApuracao, string> = { mes: "Mês", soma: "Soma", media: "Média", dezembro: "Dezembro", entrega: "Entrega" };
-const BLOCO_LBL: Record<Bloco, string> = { nsm: "NSM", okr: "OKRs (KRs)", cesta: "Cesta de metas" };
+const BLOCO_LBL: Record<Bloco, string> = { nsm: "NSM", bsc: "Árvore de KPIs (BSC)", okr: "OKRs (KRs)", cesta: "Cesta de metas" };
 const mesCurto = (c: string) => `${NOME_MES[c.slice(5)]}/26`;
 const pct = (v: number | null | undefined) => (v == null ? "" : `${Math.round(v * 100)}%`);
 const comUnidade = (v: number | null | undefined, u?: string | null) => (v == null ? "—" : `${fmtNum(v)}${u === "%" ? "%" : ""}`);
@@ -48,6 +53,9 @@ const corCelula = (x: Celula | undefined) =>
 export default function PainelResultados() {
   const b = useMetasBase();
   const { regras } = useRegrasFarol();
+  const [sp, setSp] = useSearchParams();
+  const ano = anoInicial(ANOS_PAINEL, sp.get("ano")) ?? "2026";
+  const escolherAno = (a: string) => { const n = new URLSearchParams(sp); n.set("ano", a); setSp(n, { replace: true }); };
   const [fontes, setFontes] = useState<{ lancs: any[]; metas: any[]; cks: (CheckoutReg & { cadeira_id: string })[]; arv: { m: Record<string, string>; d: string | null } } | null>(null);
   const [erro, setErro] = useState(false);
   useEffect(() => {
@@ -71,7 +79,9 @@ export default function PainelResultados() {
 
   const cadeira = (id: string | null) => b.cadeiras.find((c) => c.id === id);
   const dono = (l: LinhaPainel) => { const c = cadeira(l.i.cadeira_id); return c ? `${c.nome}${c.diretor_nome ? ` · ${c.diretor_nome}` : ""}` : "—"; };
-  const blocos: Bloco[] = ["nsm", "okr", "cesta"];
+  const blocos: Bloco[] = ["nsm", "bsc", "okr", "cesta"];
+  const bsc = arvoreBsc(linhas, b.objetivos);
+  const nsm = linhas.find((l) => l.bloco === "nsm");
   const okrs = b.okrs.filter((o) => linhas.some((l) => l.bloco === "okr" && l.i.okr_id === o.id));
   const okrSemGrupo = linhas.filter((l) => l.bloco === "okr" && !okrs.some((o) => o.id === l.i.okr_id));
   const cadeirasCesta = b.cadeiras.filter((c) => linhas.some((l) => l.bloco === "cesta" && l.i.cadeira_id === c.id));
@@ -82,15 +92,23 @@ export default function PainelResultados() {
       <Card className="p-4 space-y-3">
         <div className="flex flex-wrap items-start gap-2">
           <div className="min-w-0">
-            <h2 className="font-semibold inline-flex items-center gap-1.5">Painel de resultados · 2º semestre de 2026 <Explicacao id="estrategia.painel.visao-geral" /></h2>
+            <h2 className="font-semibold inline-flex items-center gap-1.5">Painel de resultados · {ano === "2026" ? "2º semestre de 2026" : ano} <Explicacao id="estrategia.painel.visao-geral" /></h2>
             <p className="text-xs text-muted-foreground">
-              Árvore de KPIs: NSM, OKRs com os KRs e a cesta de metas de cada cadeira. Mesmo cálculo da Matriz de apontamentos
-              (lançamento do mês; sem lançamento, o último checkout enviado).{ultimoComDado ? ` Último mês com número: ${mesCurto(ultimoComDado)}.` : ""}
+              {ano === "2026" ? <>
+                NSM, árvore de KPIs do BSC nas 4 perspectivas, OKRs com os KRs e a cesta de metas de cada cadeira. Mesmo cálculo da Matriz de apontamentos
+                (lançamento do mês; sem lançamento, o último checkout enviado).{ultimoComDado ? ` Último mês com número: ${mesCurto(ultimoComDado)}.` : ""}
+              </> : "NSM, objetivos estratégicos, árvore de KPIs do BSC e as diretrizes do ano."}
             </p>
           </div>
           <Badge variant="outline" className="ml-auto shrink-0">Prévia: só Naira, Ian e Áurea veem</Badge>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Ano do painel">
+          <span className="text-xs text-muted-foreground inline-flex items-center gap-1">Ano <Explicacao id="estrategia.painel.ano" /></span>
+          {[...ANOS_PAINEL].sort().map((a) => (
+            <Button key={a} size="sm" variant={a === ano ? "default" : "outline"} aria-pressed={a === ano} onClick={() => escolherAno(a)}>{a}</Button>
+          ))}
+        </div>
+        {ano === "2026" && <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
           <Explicacao id="estrategia.painel.resumo-situacoes" />
           {blocos.map((bl) => {
             const r = resumir(linhas.filter((l) => l.bloco === bl));
@@ -100,11 +118,12 @@ export default function PainelResultados() {
               </span>
             );
           })}
-        </div>
+        </div>}
       </Card>
 
+      {ano !== "2026" ? <Painel2027 nsm={nsm} bsc={bsc} /> : <>
       <ArvoreVisual
-        nsm={linhas.find((l) => l.bloco === "nsm")}
+        nsm={nsm} bsc={bsc} tituloOkrs="OKRs do 2º semestre · prioridades de 2026"
         okrs={[...okrs.map((o) => ({ id: o.id, titulo: o.nome, linhas: linhas.filter((l) => l.bloco === "okr" && l.i.okr_id === o.id) })),
           ...(okrSemGrupo.length ? [{ id: "sem-okr", titulo: "KRs sem OKR", linhas: okrSemGrupo }] : [])]} />
 
@@ -119,6 +138,7 @@ export default function PainelResultados() {
       <section className="space-y-4 pt-4">
         <h3 className="font-semibold inline-flex items-center gap-1.5">Mês a mês <Explicacao id="estrategia.painel.mes-a-mes" /></h3>
         <Grupo titulo="North Star Metric (NSM)" linhas={linhas.filter((l) => l.bloco === "nsm")} dono={dono} />
+        {bsc.map((p) => <Grupo key={p.chave} id={`pr-persp-${p.chave}`} titulo={`Árvore de KPIs: ${p.nome}`} linhas={p.objetivos.flatMap((o) => [...o.estrategicos, ...o.taticos])} dono={dono} />)}
         {okrs.map((o) => <Grupo key={o.id} titulo={o.nome} linhas={linhas.filter((l) => l.bloco === "okr" && l.i.okr_id === o.id)} dono={dono} />)}
         {okrSemGrupo.length > 0 && <Grupo titulo="KRs sem OKR" linhas={okrSemGrupo} dono={dono} />}
         {cadeirasCesta.map((c) => <Grupo key={c.id} id={`pr-cad-${c.id}`} titulo={`Cesta: ${c.nome}${c.diretor_nome ? ` (${c.diretor_nome})` : ""}`} linhas={linhas.filter((l) => l.bloco === "cesta" && l.i.cadeira_id === c.id)} dono={dono} comPeso />)}
@@ -131,6 +151,7 @@ export default function PainelResultados() {
         não tem farol, a situação mostra de que mês é o farol. Soma e média acumulam os meses do semestre com número.
         Sem nota ponderada: o peso da cesta aparece só como referência. Etiqueta do BSC: KPI ligado ao item na árvore da Naira.
       </p>
+      </>}
     </div>
   );
 }
@@ -200,8 +221,10 @@ function Grupo({ id, titulo, linhas, dono, comPeso }: { id?: string; titulo: str
 function Cabecalho({ l, comPeso }: { l: LinhaPainel; comPeso?: boolean }) {
   return (
     <div className="space-y-1">
-      <div><span className="font-mono text-muted-foreground">{l.i.codigo}</span> {l.i.nome}</div>
+      {/* KPIs do BSC já trazem o código no nome ("F01 Geração de caixa..."). */}
+      <div>{l.bloco !== "bsc" && <span className="font-mono text-muted-foreground">{l.i.codigo} </span>}{l.i.nome}</div>
       <div className="flex flex-wrap gap-1">
+        {l.bloco === "bsc" && l.i.nivel && <span className={cn("rounded border px-1.5 text-[10px]", l.i.nivel === "Estratégico" && "border-primary/40 text-primary")}>{l.i.nivel}</span>}
         <span className="rounded border px-1.5 text-[10px]" title={FORMA_LABEL[l.forma]}>{FORMA_CURTA[l.forma]}</span>
         {comPeso && l.i.peso != null && <span className="rounded border px-1.5 text-[10px]" title="Peso na cesta (referência; sem nota ponderada)">peso {fmtNum(Number(l.i.peso))}</span>}
         {l.bsc && <span className="rounded bg-primary/10 text-primary px-1.5 text-[10px] inline-flex items-center gap-0.5" title="KPI do BSC ligado a este item na árvore da Naira"><Link2 className="h-2.5 w-2.5" />BSC {l.bsc}</span>}

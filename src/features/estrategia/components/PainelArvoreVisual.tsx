@@ -1,10 +1,11 @@
-// Parte visual do Painel de resultados: a árvore (NSM → OKRs com anéis por KR) e os blocos da cesta por cadeira.
+// Parte visual do Painel de resultados: a árvore (NSM → árvore de KPIs do BSC → OKRs com anéis por KR) e os blocos
+// da cesta por cadeira. A faixa do BSC entre a NSM e os OKRs é a d32 (áudio da Naira de 14/12/2026).
 // Movimento: só o desenho dos galhos e o enchimento dos anéis ao abrir; a inclinação 3D responde ao mouse.
 // Quem pede menos movimento no sistema vê tudo parado (painelResultados.css).
 import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { fmtNum, NOME_MES } from "@/hooks/useMetasBase";
 import { cn } from "@/lib/utils";
-import { SITUACAO_LBL, SITUACOES, resumir, type LinhaPainel, type Situacao } from "@/features/estrategia/lib/painelResultados";
+import { SITUACAO_LBL, SITUACOES, resumir, type LinhaPainel, type PerspectivaArvore, type Situacao } from "@/features/estrategia/lib/painelResultados";
 import { Explicacao } from "@/components/ajuda/Explicacao";
 import "./painelResultados.css";
 
@@ -101,15 +102,16 @@ function ContagemSituacoes({ linhas, compacta }: { linhas: LinhaPainel[]; compac
   );
 }
 
-function Folha({ l }: { l: LinhaPainel }) {
-  const kr = l.i.codigo.split("-").pop() ?? l.i.codigo;
+/** Uma linha da árvore. `rotulo` vazio esconde o código (os KPIs do BSC já trazem o código no nome). */
+function Folha({ l, rotulo }: { l: LinhaPainel; rotulo?: string }) {
+  const kr = rotulo ?? l.i.codigo.split("-").pop() ?? l.i.codigo;
   return (
     <button type="button" onClick={() => irPara(`pr-linha-${l.i.id}`)}
       className="pr-relevo-leve group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-muted/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
       title={`${l.i.codigo} ${l.i.nome}: ${SITUACAO_LBL[l.situacao]}`}>
       <span className={cn("h-3 w-3 shrink-0 rounded-full shadow-[inset_0_-1px_2px_rgb(0_0_0/.3),0_1px_2px_rgb(0_0_0/.15)]", l.situacao === "sem_lancamento" && "pr-hachura border")}
         style={l.situacao === "sem_lancamento" ? undefined : { background: COR_HSL[l.situacao] }} />
-      <span className="font-semibold tabular-nums text-muted-foreground">{kr}</span>
+      {kr && <span className="font-semibold tabular-nums text-muted-foreground">{kr}</span>}
       <span className="min-w-0 flex-1 truncate">{l.i.nome}</span>
     </button>
   );
@@ -184,14 +186,86 @@ function Galhos({ n }: { n: number }) {
   );
 }
 
-export function ArvoreVisual({ nsm, okrs }: { nsm: LinhaPainel | undefined; okrs: { id: string; titulo: string; linhas: LinhaPainel[] }[] }) {
+/** Uma perspectiva do BSC: anel dos KPIs estratégicos e, por objetivo, os estratégicos e o resumo dos táticos. */
+function CartaoPerspectiva({ p }: { p: PerspectivaArvore }) {
+  const t = useInclinacao<HTMLDivElement>(0.6);
+  const estrategicos = p.objetivos.flatMap((o) => o.estrategicos);
+  const verdes = estrategicos.filter((l) => l.situacao === "verde").length;
   return (
-    <section aria-label="Árvore de KPIs" className="pr-cena">
-      {nsm && <MedalhaoNsm l={nsm} />}
-      {nsm && okrs.length > 0 && <Galhos n={okrs.length} />}
-      <div className={cn("grid grid-cols-1 gap-4 md:gap-5", okrs.length >= 3 ? "md:grid-cols-3" : okrs.length === 2 ? "md:grid-cols-2" : "", nsm ? "mt-4 md:mt-0" : "")}>
-        {okrs.map((o) => <CartaoOkr key={o.id} titulo={o.titulo} linhas={o.linhas} />)}
+    <div {...t} className="pr-peca flex h-full flex-col gap-3 rounded-2xl border bg-card p-4">
+      <div className="flex items-center gap-3">
+        <div className="pr-relevo">
+          <Anel linhas={estrategicos} tamanho={76}>
+            <div className="text-lg font-bold leading-none tabular-nums">{verdes}<span className="text-xs font-medium text-muted-foreground">/{estrategicos.length}</span></div>
+          </Anel>
+        </div>
+        <div className="pr-relevo-leve min-w-0">
+          <div className="text-sm font-semibold leading-snug">{p.nome}</div>
+          <div className="text-[11px] text-muted-foreground">KPIs estratégicos no verde</div>
+        </div>
       </div>
+      <div className="space-y-3">
+        {p.objetivos.map((o) => (
+          <div key={o.id} className="space-y-0.5">
+            <div className="px-1 text-[11px] font-semibold leading-snug text-muted-foreground"><span className="text-primary">{o.codigo}</span> {o.descricao}</div>
+            <div className="-mx-1">{o.estrategicos.map((l) => <Folha key={l.i.id} l={l} rotulo="" />)}</div>
+            {o.taticos.length > 0 && (
+              <button type="button" onClick={() => irPara(`pr-persp-${p.chave}`)}
+                className="flex w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md px-1 py-1 text-left hover:bg-muted/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                <span className="text-[11px] text-muted-foreground">{o.taticos.length} {o.taticos.length === 1 ? "tático" : "táticos"}:</span>
+                <ContagemSituacoes linhas={o.taticos} compacta />
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Faixa({ titulo, ajuda, children }: { titulo: string; ajuda?: string; children: ReactNode }) {
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-center gap-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        {titulo}{ajuda && <Explicacao id={ajuda} />}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** Ligação simples entre faixas (tela larga). */
+function Tronco() {
+  return <div className="mx-auto hidden h-8 w-0.5 rounded-full bg-primary/40 md:block" aria-hidden />;
+}
+
+export function ArvoreVisual({ nsm, bsc, okrs, tituloOkrs }: {
+  nsm: LinhaPainel | undefined; bsc: PerspectivaArvore[];
+  okrs: { id: string; titulo: string; linhas: LinhaPainel[] }[]; tituloOkrs: string;
+}) {
+  return (
+    <section aria-label="Árvore de KPIs" className="pr-cena space-y-4 md:space-y-0">
+      {nsm && <MedalhaoNsm l={nsm} />}
+      {bsc.length > 0 && (
+        <>
+          {nsm && <Galhos n={bsc.length} />}
+          <Faixa titulo="Árvore de KPIs · BSC" ajuda="estrategia.painel.arvore-bsc">
+            <div className={cn("grid grid-cols-1 gap-4 md:grid-cols-2", bsc.length >= 4 && "xl:grid-cols-4", bsc.length === 3 && "xl:grid-cols-3")}>
+              {bsc.map((p) => <CartaoPerspectiva key={p.chave} p={p} />)}
+            </div>
+          </Faixa>
+        </>
+      )}
+      {okrs.length > 0 && (
+        <>
+          {(nsm || bsc.length > 0) && <Tronco />}
+          <Faixa titulo={tituloOkrs}>
+            <div className={cn("grid grid-cols-1 gap-4 md:gap-5", okrs.length >= 3 ? "md:grid-cols-3" : okrs.length === 2 ? "md:grid-cols-2" : "")}>
+              {okrs.map((o) => <CartaoOkr key={o.id} titulo={o.titulo} linhas={o.linhas} />)}
+            </div>
+          </Faixa>
+        </>
+      )}
     </section>
   );
 }
