@@ -1,5 +1,5 @@
 // Painel de resultados da árvore de KPIs (cr06 / c04): NSM → OKRs → KRs, e a cesta de metas por cadeira.
-// Só leitura, mesmo cálculo da Matriz de apontamentos (lib/painelResultados). Nasce visível só para a Governança.
+// Só leitura, mesmo cálculo da Matriz de apontamentos (lib/painelResultados). Visível só para Naira, Ian e Áurea (podeVerPainel).
 import { useEffect, useMemo, useState } from "react";
 import { Flame, Link2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -88,7 +88,7 @@ export default function PainelResultados() {
               (lançamento do mês; sem lançamento, o último checkout enviado).{ultimoComDado ? ` Último mês com número: ${mesCurto(ultimoComDado)}.` : ""}
             </p>
           </div>
-          <Badge variant="outline" className="ml-auto shrink-0">Prévia: só a Governança vê</Badge>
+          <Badge variant="outline" className="ml-auto shrink-0">Prévia: só Naira, Ian e Áurea veem</Badge>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
           <Explicacao id="estrategia.painel.resumo-situacoes" />

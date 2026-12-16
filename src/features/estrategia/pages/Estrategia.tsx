@@ -15,7 +15,7 @@ import { Target, Compass, Trophy, Telescope, Rocket, Layers, Shield, TrendingUp,
 import EstrategiaToolInsights from "@/features/estrategia/components/EstrategiaToolInsights";
 import OkrsSemestrais from "@/features/estrategia/components/OkrsSemestrais";
 import PainelResultados from "@/features/estrategia/components/PainelResultados";
-import { useMetasBase } from "@/hooks/useMetasBase";
+import { podeVerPainel } from "@/features/estrategia/lib/painelResultados";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
 import { Explicacao } from "@/components/ajuda/Explicacao";
 
@@ -152,10 +152,9 @@ export default function Estrategia() { return <ConteudoRevisaoProvider documento
 
 function EstrategiaConteudo() {
   const revisaoCtx = useRevisaoContexto();
-  // Painel de resultados (cr06, 09/12/2026): prévia só para a Governança até o ok da Naira (mesma chave da Reunião mensal).
-  const metasBase = useMetasBase();
+  // Painel de resultados (cr06, 09/12/2026): só Naira, Ian e Áurea até a estrutura e a base estarem certas (d33, 14/12).
   const access = useModuleAccess();
-  const vePainel = access.roles.includes("super_admin") && metasBase.isGovernanca;
+  const vePainel = podeVerPainel(access.roles);
   const [searchParams, setSearchParams] = useSearchParams();
   const abaAtiva = abaDaEstrategia(searchParams.get("aba"), vePainel);
   const trocarAba = (aba: string) => setSearchParams(buscaComAba(searchParams.toString(), aba), { replace: true });
