@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, LayoutList, Columns3, Search, X, Edit, Eye, Archive, ChevronDown, ChevronRight, Layers, ChevronUp } from "lucide-react";
+import { Plus, LayoutList, Columns3, Search, X, Edit, Eye, Archive, ChevronDown, ChevronRight, Layers, ChevronUp, UserCog } from "lucide-react";
 import { type Projeto, type CategoriaEstrategica, objetivosBSC, okrs, categoriasEstrategicas } from "@/data/mockData";
 import { useProjetosDB } from "@/hooks/useProjetosDB";
 import BaseSubmissaoIA from "@/components/BaseSubmissaoIA";
@@ -43,6 +43,8 @@ import { useBaseOrganizacional } from '@/hooks/useBaseOrganizacional';
 import { useModuleAccess } from '@/hooks/useModuleAccess';
 import PessoaSelect from '@/components/estrutura/PessoaSelect';
 import { Explicacao } from "@/components/ajuda/Explicacao";
+import { useCadeirasPortfolio } from "@/features/pmo/hooks/useCadeirasPortfolio";
+import { passaFiltroCadeira } from "@/features/pmo/lib/cadeiraPortfolio";
 
 const statusCols: Projeto["status"][] = ["Backlog", "A Iniciar", "Em Andamento", "Validação", "Encerramento", "Concluído"];
 
@@ -52,6 +54,7 @@ export default function Portfolio() {
   const [submitOpen, setSubmitOpen] = useState(false);
   const { data: initial, referencias, usingDB, refetch } = useProjetosDB();
   const org = useBaseOrganizacional();
+  const cad = useCadeirasPortfolio();
   const access = useModuleAccess();
   const podeResponsavel = usingDB && access.canWrite('pmo');
   const [salvandoResponsavel, setSalvandoResponsavel] = useState<string | null>(null);
@@ -80,6 +83,7 @@ export default function Portfolio() {
   const [filterDir, setFilterDir] = useState<string[]>([]);
   const [filterPeriodo, setFilterPeriodo] = useState<string[]>([]);
   const [filterCategoria, setFilterCategoria] = useState<string[]>([]);
+  const [filterCadeira, setFilterCadeira] = useState<string[]>([]);
   const [editing, setEditing] = useState<Projeto | null>(null);
   useEffect(() => { setResponsaveisDraft(editing ? {diretor: referencias[editing.id]?.diretor ?? null, gerente: referencias[editing.id]?.gerente ?? null} : null); }, [editing?.id]);
   const [groupBy, setGroupBy] = useState<"none" | "wave" | "periodo" | "diretor" | "classificacao" | "categoria" | "status" | "statusBC">("none");
@@ -159,6 +163,7 @@ export default function Portfolio() {
       (!filterClass.length || filterClass.includes(p.classificacao)) &&
       (!filterStatus.length || filterStatus.includes(p.status)) &&
       (!filterDir.length || filterDir.includes(p.diretor)) &&
+      passaFiltroCadeira(cad.porCodigo[p.id], filterCadeira) &&
       (!filterCategoria.length || (p.categoria && filterCategoria.includes(p.categoria))) &&
       (!filterPeriodo.length || filterPeriodo.some(per => isInPeriodo(p, per))) &&
       (!filterObjetivo || (p.objetivos ?? []).includes(filterObjetivo))
@@ -168,7 +173,7 @@ export default function Portfolio() {
       return [...list].sort((a, b) => b.ice - a.ice);
     }
     return list;
-  }, [data, search, filterWave, filterClass, filterStatus, filterDir, filterCategoria, filterPeriodo, filterObjetivo]);
+  }, [data, search, filterWave, filterClass, filterStatus, filterDir, filterCadeira, cad.porCodigo, filterCategoria, filterPeriodo, filterObjetivo]);
 
   const grouped = useMemo<{ key: string; items: Projeto[] }[]>(() => {
     if (groupBy === "none") return [{ key: "", items: filtered }];
@@ -197,7 +202,7 @@ export default function Portfolio() {
   }, [filtered, groupBy]);
 
 
-  const clearAll = () => { setSearch(""); setFilterWave([]); setFilterClass([]); setFilterStatus([]); setFilterDir([]); setFilterPeriodo([]); setFilterCategoria([]); };
+  const clearAll = () => { setSearch(""); setFilterWave([]); setFilterClass([]); setFilterStatus([]); setFilterDir([]); setFilterCadeira([]); setFilterPeriodo([]); setFilterCategoria([]); };
 
   const toggle = (arr: string[], v: string, set: (v: string[]) => void) =>
     set(arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v]);
@@ -277,13 +282,18 @@ export default function Portfolio() {
           <FilterChip label="Classificação" options={["Institucional","Melhoria Contínua","Melhoria Contínua com EPP","Novo Produto"]} selected={filterClass} onToggle={(v) => toggle(filterClass, v, setFilterClass)} />
           <FilterChip label="Status" options={statusOpts as unknown as string[]} selected={filterStatus} onToggle={(v) => toggle(filterStatus, v, setFilterStatus)} />
           <FilterChip label="Diretor" options={diretores} selected={filterDir} onToggle={(v) => toggle(filterDir, v, setFilterDir)} />
+          {cad.opcoes.length > 0 && <>
+            <FilterChip label="Cadeira" options={cad.opcoes} selected={filterCadeira} onToggle={(v) => toggle(filterCadeira, v, setFilterCadeira)} />
+            <Explicacao id="pmo.portfolio.cadeira" />
+          </>}
           <FilterChip label="Categoria" options={categoriaOpts as unknown as string[]} selected={filterCategoria} onToggle={(v) => toggle(filterCategoria, v, setFilterCategoria)} />
           <FilterChip label="Ano/Semestre" options={periodoOptions} selected={filterPeriodo} onToggle={(v) => toggle(filterPeriodo, v, setFilterPeriodo)} />
           <Button variant="ghost" size="sm" onClick={clearAll} className="gap-1"><X className="h-3.5 w-3.5" /> Limpar</Button>
+          {cad.isGovernanca && <Link to="/pmo/responsaveis" className="ml-auto"><Button variant="outline" size="sm" className="gap-1.5"><UserCog className="h-3.5 w-3.5" /> Confirmar cadeiras{cad.aConfirmar > 0 ? ` (${cad.aConfirmar} a confirmar)` : ""}</Button></Link>}
         </div>
-        {(filterWave.length + filterClass.length + filterStatus.length + filterDir.length + filterPeriodo.length + filterCategoria.length) > 0 && (
+        {(filterWave.length + filterClass.length + filterStatus.length + filterDir.length + filterCadeira.length + filterPeriodo.length + filterCategoria.length) > 0 && (
           <div className="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-border">
-            {[...filterWave, ...filterClass, ...filterStatus, ...filterDir, ...filterCategoria, ...filterPeriodo].map(f => (
+            {[...filterWave, ...filterClass, ...filterStatus, ...filterDir, ...filterCadeira, ...filterCategoria, ...filterPeriodo].map(f => (
               <span key={f} className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/30">
                 {f}
               </span>

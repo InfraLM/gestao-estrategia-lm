@@ -66,7 +66,6 @@ const navGroups: NavGroup[] = [
       { to: "/pmo/business-case", label: "Business Case · ScoreCard LM", icon: FileCheck2 },
       { to: "/status-report", label: "Status Report de Projetos", icon: LineChart },
       { to: "/pmo/farol", label: "Farol de Status Report", icon: LineChart },
-      { to: "/pmo/responsaveis", label: "Responsáveis dos projetos", icon: UserCog },
       { to: "/gestao", label: "Gestão de Projetos", icon: FolderKanban },
       { to: "/melhorias", label: "Melhorias Estratégicas", icon: Sparkles },
     ],
