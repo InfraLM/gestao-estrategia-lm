@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
     if ((count ?? 0) >= 3) return json({ error: "Limite de 3 gerações neste mês para este tipo." }, 429);
 
     const [dec, pdec, lanc, ind, sit, sr, vig, conf, cads, extras] = await Promise.all([
-      sb.from("decisoes_estrategicas").select("codigo,titulo,data_decisao,decisao,racional,impacto_bsc").eq("acesso_reservado", false).order("data_decisao", { ascending: false }).limit(150),
+      sb.from("decisoes_estrategicas").select("codigo,titulo,data_decisao,decisao,racional,impacto_bsc,observacoes").eq("acesso_reservado", false).order("data_decisao", { ascending: false }).limit(150),
       sb.from("projeto_decisoes").select("codigo,competencia,decisao,desfecho,justificativa").order("created_at", { ascending: false }).limit(80),
       sb.from("mt_lancamentos").select("indicador_id,competencia,valor,revisao,declaracao,justificativa,status_entrega,avanco_pct"),
       sb.from("mt_indicadores").select("id,codigo,nome,origem,meta_semestre,meta_texto,tipo_apontamento,prazo_entrega").eq("status", "ativo"),
@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
     const fontes = new Set<string>();
     const L: string[] = [];
     L.push("## Decisões (Contexto e Decisões, inclui deliberações GOV)");
-    for (const d of dec.data ?? []) { fontes.add(String(d.codigo).toUpperCase()); L.push(`- ${d.codigo} (${d.data_decisao ?? ""}): ${d.titulo} — ${d.decisao ?? ""} ${d.impacto_bsc ? `[BSC ${d.impacto_bsc}]` : ""}`); }
+    for (const d of dec.data ?? []) { if (String(d.codigo).startsWith("ATA-") && !String(d.observacoes ?? "").startsWith("Confirmada por")) continue; fontes.add(String(d.codigo).toUpperCase()); L.push(`- ${d.codigo} (${d.data_decisao ?? ""}): ${d.titulo} — ${d.decisao ?? ""} ${d.impacto_bsc ? `[BSC ${d.impacto_bsc}]` : ""}`); }
     L.push("## Decisões de projeto (SR)");
     for (const d of pdec.data ?? []) { if (!d.codigo) continue; fontes.add(String(d.codigo).toUpperCase()); L.push(`- ${d.codigo} (${d.competencia}): ${d.decisao} → ${d.desfecho ?? ""}. ${d.justificativa ?? ""}`); }
     L.push("## Lançamentos mensais (código do indicador@mês)");

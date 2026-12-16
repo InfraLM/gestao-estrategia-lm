@@ -1,4 +1,5 @@
 import type { Database } from "@/integrations/supabase/types";
+import { situacaoAta } from "@/features/estrategia/lib/atasDecisoes";
 
 export type Decisao = Database["public"]["Tables"]["decisoes_estrategicas"]["Row"];
 export const TIPOS_FORUM = {
@@ -18,10 +19,19 @@ export function buscarDecisao(decisao: Decisao, busca: string) {
   const termo = semAcentos(busca.trim());
   return !termo || CAMPOS_BUSCA.some(campo => semAcentos(decisao[campo] ?? "").includes(termo));
 }
-export type FiltrosDecisoes = { busca: string; tipo: string; forum: string; impacto: string; de: string; ate: string; confirmar: boolean; origem?: "todos" | "ian" | "comites" };
+export type OrigemDecisao = "todos" | "ian" | "comites" | "atas";
+export type FiltrosDecisoes = { busca: string; tipo: string; forum: string; impacto: string; de: string; ate: string; confirmar: boolean; origem?: OrigemDecisao };
+function origemConfere(codigo: string, origem: OrigemDecisao | undefined) {
+  // Sugestão de ata descartada só aparece no filtro "Atas" (fica guardada, sem poluir a lista).
+  if (!origem || origem === "todos") return true;
+  if (origem === "ian") return /^D-\d{3}$/.test(codigo);
+  if (origem === "atas") return /^ATA-/.test(codigo);
+  return /^GOV-/.test(codigo);
+}
 export function filtrarDecisoes(decisoes: Decisao[], filtros: FiltrosDecisoes) {
   return decisoes.filter(d => buscarDecisao(d, filtros.busca)
-    && (!filtros.origem || filtros.origem === "todos" || (filtros.origem === "ian" ? /^D-\d{3}$/.test(d.codigo) : /^GOV-/.test(d.codigo)))
+    && origemConfere(d.codigo, filtros.origem)
+    && (filtros.origem === "atas" || situacaoAta(d) !== "descartada")
     && (filtros.tipo === "todos" || d.tipo_forum === filtros.tipo)
     && (filtros.forum === "todos" || d.foruns_citados?.includes(filtros.forum))
     && (filtros.impacto === "todos" || semAcentos(d.impacto_bsc ?? "").includes(semAcentos(filtros.impacto)))

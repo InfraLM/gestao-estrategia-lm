@@ -32,7 +32,7 @@ Deno.serve(async req => {
     // ALL source reads use the caller JWT and RLS, never the service client.
     const resultados = await Promise.all([
       sb.from('gov_acoes').select('id,titulo,descricao,comite_codigo').order('sincronizado_em', { ascending: false }),
-      sb.from('decisoes_estrategicas').select('id,codigo,titulo,decisao,racional,comite_codigo').or('codigo.like.D-%,codigo.like.GOV-%').order('data_decisao', { ascending: false }),
+      sb.from('decisoes_estrategicas').select('id,codigo,titulo,decisao,racional,comite_codigo,observacoes').or('codigo.like.D-%,codigo.like.GOV-%,codigo.like.ATA-%').order('data_decisao', { ascending: false }),
       sb.from('estrategia_vinculos_gov').select('origem_tipo,origem_id'),
       sb.from('estrategia_sugestoes').select('id,origem_tipo,origem_id,tipo,ref_id,status'),
       sb.from('mt_objetivos').select('id,codigo,descricao,perspectiva'),
@@ -41,7 +41,9 @@ Deno.serve(async req => {
     ]);
     const erro = resultados.find(r => r.error)?.error;
     if (erro) return resposta({ error: 'Não foi possível consultar as fontes autorizadas.' }, 400);
-    const [acoes, decisoes, vinculos, sugestoes, objetivos, indicadores, okrs] = resultados.map(r => r.data ?? []);
+    const [acoes, decisoesTodas, vinculos, sugestoes, objetivos, indicadores, okrs] = resultados.map(r => r.data ?? []);
+    // Decisões vindas de ata (ATA-) só entram depois de confirmadas por quem edita Contexto e decisões.
+    const decisoes = decisoesTodas.filter((d: any) => !String(d.codigo).startsWith('ATA-') || String(d.observacoes ?? '').startsWith('Confirmada por'));
     const f: Fonte[] = [...acoes.map((a: any) => ({ chave: `acao:${a.id}`, origem_tipo: 'acao' as const, origem_id: a.id, codigo: a.comite_codigo ?? 'Ata', titulo: a.titulo, texto: `${a.titulo}\n${a.descricao ?? ''}`, comite: a.comite_codigo ?? '' })), ...decisoes.map((d: any) => ({ chave: `decisao:${d.id}`, origem_tipo: 'decisao' as const, origem_id: d.id, codigo: d.codigo, titulo: d.titulo, texto: `${d.titulo}\n${d.decisao ?? ''}\n${d.racional ?? ''}`, comite: d.comite_codigo ?? '' }))];
     const livres = f.filter(f => !vinculos.some((v: any) => v.origem_tipo === f.origem_tipo && v.origem_id === f.origem_id));
     for (const fonte of f) fonte.texto = fonte.texto.slice(0, 4000);

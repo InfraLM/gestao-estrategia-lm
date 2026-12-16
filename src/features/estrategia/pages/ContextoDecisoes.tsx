@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { calcularReferencias, dataDecisao, filtrarDecisoes, FORUNS, IMPACTOS, parseStatus, rotuloForum, TIPOS_FORUM, type Decisao, type FiltrosDecisoes } from "@/features/estrategia/lib/contextoDecisoes";
 import { Explicacao } from "@/components/ajuda/Explicacao";
 import DecisoesProjetos from "@/features/estrategia/components/DecisoesProjetos";
+import { AcoesAta, AdicionarAta, SeloAta, usePodeEditarDecisoes } from "@/features/estrategia/components/AtasDecisoes";
 
 const CORES_STATUS = {
   premissa: "bg-warning-soft text-warning-foreground border-warning/40",
@@ -59,6 +60,7 @@ export default function ContextoDecisoes() {
     },
   });
   const decisoes = query.data ?? [];
+  const podeEditar = usePodeEditarDecisoes();
   const [filtros, setFiltros] = useState<FiltrosDecisoes>({ busca: "", tipo: "todos", forum: "todos", impacto: "todos", de: "", ate: "", confirmar: false, origem: "todos" });
   const [parametros, setParametros] = useSearchParams();
   const ficha = lerFichaEstrategica(parametros, "D", new Set(decisoes.map(d => d.codigo)), query.isSuccess);
@@ -81,11 +83,11 @@ export default function ContextoDecisoes() {
       : <Fragment key={i}>{textoComLinks(trecho.texto)}</Fragment>);
   }
   return <div className="min-w-0 space-y-6">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Contexto e decisões</h2><span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground" role="status">{filtradas.length} decisões <Explicacao id="estrategia.contexto.decisoes" /></span></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Contexto e decisões</h2><div className="flex flex-wrap items-center gap-3">{podeEditar && <AdicionarAta codigosExistentes={decisoes.map(d => d.codigo)} />}<span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground" role="status">{filtradas.length} decisões <Explicacao id="estrategia.contexto.decisoes" /></span></div></div>
     {ficha.indisponivel && <p role="status" className="text-sm text-muted-foreground">Decisão não encontrada ou sem acesso</p>}
     <div className="space-y-4 border-b pb-6">
       <div className="relative"><Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input aria-label="Buscar decisões" placeholder="Buscar decisões" className="pl-9" value={filtros.busca} onChange={e => mudar("busca", e.target.value)} /></div>
-      <div className="max-w-xs"><Label className="inline-flex items-center gap-1.5">Origem <Explicacao id="estrategia.contexto.origem" /></Label><Select value={filtros.origem} onValueChange={v => { if (v === "todos" || v === "ian" || v === "comites") mudar("origem", v); }}><SelectTrigger aria-label="Origem"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todas</SelectItem><SelectItem value="ian">Registro do Ian</SelectItem><SelectItem value="comites">Comitês</SelectItem></SelectContent></Select></div>
+      <div className="max-w-xs"><Label className="inline-flex items-center gap-1.5">Origem <Explicacao id="estrategia.contexto.origem" /></Label><Select value={filtros.origem} onValueChange={v => { if (v === "todos" || v === "ian" || v === "comites" || v === "atas") mudar("origem", v); }}><SelectTrigger aria-label="Origem"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todas</SelectItem><SelectItem value="ian">Registro do Ian</SelectItem><SelectItem value="comites">Comitês</SelectItem><SelectItem value="atas">Atas enviadas</SelectItem></SelectContent></Select></div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <FiltroSelect nome="Tipo de fórum" valor={filtros.tipo} mudar={v => mudar("tipo", v)} opcoes={Object.entries(TIPOS_FORUM).map(([valor, rotulo]) => ({ valor, rotulo }))} />
         <FiltroSelect nome="Fóruns citados" valor={filtros.forum} mudar={v => mudar("forum", v)} opcoes={FORUNS.map(valor => ({ valor, rotulo: valor }))} />
@@ -101,12 +103,13 @@ export default function ContextoDecisoes() {
         {!filtradas.length ? <TableRow><TableCell colSpan={8} className="h-40 text-center text-muted-foreground">Nenhuma decisão encontrada para os filtros</TableCell></TableRow>
           : filtradas.map(d => <TableRow key={d.id} onClick={() => setCodigo(d.codigo)} className="cursor-pointer">
             <TableCell className="whitespace-nowrap"><Button variant="link" className="h-auto p-0 font-semibold" aria-label={`Abrir decisão ${d.codigo}`} onClick={e => { e.stopPropagation(); setCodigo(d.codigo); }}>{d.codigo}</Button></TableCell>
-            <TableCell className="min-w-[220px] max-w-sm"><div className="space-y-1"><p className="font-medium">{d.titulo}</p>{d.acesso_reservado && <Reservada />}</div></TableCell>
+            <TableCell className="min-w-[220px] max-w-sm"><div className="space-y-1"><p className="font-medium">{d.titulo}</p>{d.acesso_reservado && <Reservada />}<SeloAta codigo={d.codigo} observacoes={d.observacoes} /></div></TableCell>
             <TableCell className="min-w-[160px]">{d.reuniao_origem || "—"}</TableCell><TableCell>{rotuloForum(d.tipo_forum)}</TableCell><TableCell className="whitespace-nowrap">{dataDecisao(d.data_decisao)}</TableCell><TableCell className="min-w-[150px]">{d.responsavel || "—"}</TableCell><TableCell className="min-w-[140px]">{d.impacto_bsc || "—"}</TableCell><TableCell className="min-w-[240px] max-w-sm"><p className="line-clamp-2">{d.tradeoff || "—"}</p></TableCell>
           </TableRow>)}
       </TableBody></Table>}
     <Sheet open={!!atual} onOpenChange={aberto => { if (!aberto) setCodigo(null); }}><SheetContent className="flex h-full w-full flex-col gap-0 p-0 sm:max-w-2xl">
-      {atual && <><div className="min-h-0 flex-1 overflow-y-auto px-6 pb-8 pt-8"><SheetHeader className="space-y-3 border-b pb-6 pr-5 text-left"><div className="flex flex-wrap items-center gap-2"><Badge variant="secondary">{atual.codigo}</Badge><span className="text-sm text-muted-foreground">{dataDecisao(atual.data_decisao)}</span>{atual.acesso_reservado && <Reservada />}</div><SheetDescription className="whitespace-pre-wrap break-words">{textoFormatado(atual.pergunta || "—")}</SheetDescription><SheetTitle className="break-words">{textoFormatado(atual.titulo)}</SheetTitle><div className="text-sm"><span className="text-muted-foreground">Decisor: </span>{textoFormatado(atual.decisor || "—")}</div></SheetHeader>
+      {atual && <><div className="min-h-0 flex-1 overflow-y-auto px-6 pb-8 pt-8"><SheetHeader className="space-y-3 border-b pb-6 pr-5 text-left"><div className="flex flex-wrap items-center gap-2"><Badge variant="secondary">{atual.codigo}</Badge><span className="text-sm text-muted-foreground">{dataDecisao(atual.data_decisao)}</span>{atual.acesso_reservado && <Reservada />}<SeloAta codigo={atual.codigo} observacoes={atual.observacoes} /></div><SheetDescription className="whitespace-pre-wrap break-words">{textoFormatado(atual.pergunta || "—")}</SheetDescription><SheetTitle className="break-words">{textoFormatado(atual.titulo)}</SheetTitle><div className="text-sm"><span className="text-muted-foreground">Decisor: </span>{textoFormatado(atual.decisor || "—")}</div></SheetHeader>
+        {/^ATA-/.test(atual.codigo) && <div className="pt-5"><AcoesAta id={atual.id} codigo={atual.codigo} observacoes={atual.observacoes} podeEditar={podeEditar} /></div>}
         <div className="divide-y">{BLOCOS.map(({ titulo, campo }) => {
           const bruto = atual[campo];
           const texto = campo === "tipo_forum" ? rotuloForum(atual.tipo_forum) : Array.isArray(bruto) ? bruto.join(", ") : typeof bruto === "string" ? bruto : "";
