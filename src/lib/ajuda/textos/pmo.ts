@@ -154,6 +154,12 @@ export const AJUDA_PMO: Record<string, TextoAjuda> = {
     comoLer: "W1 vem primeiro (Estrutura mínima), W2 depois (Escala com controle) e W3 por último (Aceleração e diferenciação). A wave ordena capacidades, não datas.",
     termos: ["wave"],
   },
+  "pmo.portfolio.cadeira": {
+    titulo: "Cadeira",
+    oQueE: "Filtro pela cadeira responsável pelo projeto: a principal ou uma das de apoio, conforme confirmado pela Governança.",
+    comoLer: "Marque uma ou mais cadeiras para ver os projetos em que elas são principal ou apoio. \"Sem cadeira confirmada\" mostra os projetos que ainda esperam a confirmação da Governança.",
+    termos: ["cadeira", "governanca"],
+  },
   "pmo.portfolio.objetivos": {
     titulo: "Objetivos (histórico)",
     oQueE: "Códigos dos objetivos estratégicos que o projeto já tinha registrados antes dos vínculos atuais.",
@@ -689,7 +695,8 @@ export const PAGINAS_PMO: Record<string, PaginaAjuda> = {
   "/portfolio": {
     resumo: "Lista completa dos projetos do portfólio estratégico, em tabela ou em Kanban, com filtros, agrupamentos e os vínculos de cada projeto com a estratégia.",
     comoUsar: [
-      "Use a busca e os filtros (Wave, Classificação, Status, Diretor, Categoria e Ano/Semestre) para achar projetos; \"Limpar\" tira todos.",
+      "Use a busca e os filtros (Wave, Classificação, Status, Diretor, Cadeira, Categoria e Ano/Semestre) para achar projetos; \"Limpar\" tira todos. O filtro Cadeira pega a cadeira principal e as de apoio.",
+      "A Governança vê o botão \"Confirmar cadeiras\", que abre a conferência das cadeiras responsáveis com as sugestões a confirmar.",
       "Em \"Agrupar\", escolha como organizar a lista (por wave, período, diretor, classificação, categoria, status ou status do BC).",
       "Alterne entre Tabela e Kanban. O Kanban tem uma coluna por status, de Backlog a Concluído.",
       "\"Novo Projeto Estratégico\" abre o formulário de submissão no topo da página.",
@@ -711,7 +718,7 @@ export const PAGINAS_PMO: Record<string, PaginaAjuda> = {
     termos: ["status-report", "farol-do-projeto", "plano-de-acao", "melhoria-estrategica"],
   },
   "/pmo/responsaveis": {
-    resumo: "Conferência da cadeira responsável (principal e de apoio) de cada projeto do portfólio, com sugestões a confirmar.",
+    resumo: "Conferência da cadeira responsável (principal e de apoio) de cada projeto do portfólio, com sugestões a confirmar. Não fica no menu: a Governança abre pelo botão \"Confirmar cadeiras\" do Portfólio Estratégico, e as demais pessoas filtram o Portfólio por Cadeira.",
     comoUsar: [
       "Use o filtro \"A confirmar (com sugestão)\" para ver o que tem proposta e \"Fila sem responsável\" para o que não tem.",
       "A Governança escolhe a cadeira principal e as de apoio e clica em \"Confirmar\", ou marca vários projetos para confirmar ou atribuir em lote.",
