@@ -737,6 +737,16 @@ export const PAGINAS_OUTROS: Record<string, PaginaAjuda> = {
     quemVe: "Módulo fechado por padrão: abre para quem recebeu a liberação em Gestão de usuários. Quem não tem acesso ao módulo, mas é diretor, pode ler apenas a aba Base organizacional. A edição fica com quem tem permissão e, na base, com a Governança e o CEO.",
     termos: ["cadeira", "organograma", "governanca", "nivel-de-acesso"],
   },
+  "/processos": {
+    resumo: "Página de processos, junto da Estrutura organizacional (que é a parte de pessoas). Liga o app de estratégia ao app de processos da LM: integração, correspondência de KPIs e de diretorias com cadeiras, e divergências entre os dois.",
+    comoUsar: [
+      "Veja se a integração está 'Ligada' e quantos processos foram espelhados.",
+      "Confira as correspondências de KPIs e de diretorias; só as confirmadas valem.",
+      "Divergências aparecem só para a Governança.",
+    ],
+    quemVe: "Quem tem acesso ao módulo Estratégia lê, como antes no Impacto Estratégico. Só a Governança liga a integração, sincroniza e confirma correspondências.",
+    termos: ["maturidade-de-processo", "cadeira", "diretoria"],
+  },
   "/estrutura-organizacional?aba=base": {
     resumo: "Cadastro oficial de pessoas, cadeiras e funções/cargos que os demais módulos usam, com a revisão dos nomes escritos à mão em outros cadastros.",
     comoUsar: [

@@ -875,7 +875,8 @@ export const PAGINAS_ESTRATEGIA: Record<string, PaginaAjuda> = {
       "Em 'Consolidado', veja os totais e a lista de objetivos por perspectiva.",
       "Clique em um objetivo, ou na aba com o código dele, para ver o detalhe.",
       "No detalhe, role até 'Desdobramento do objetivo' para ver tudo o que está ligado a ele.",
-      "As outras abas desta página são 'Por vínculo', 'Cadastro de iniciativas', 'Integração processos' e, para a Governança e o CEO, 'Integração orçamento' e 'Sugestões de vínculo'.",
+      "As outras abas desta página são 'Por vínculo' e, para a Governança e o CEO, 'Integração orçamento' e 'Sugestões de vínculo'.",
+      "O cadastro de iniciativas e o orçado x realizado ficam agora no Portfólio Estratégico (PMO), e a integração com processos ganhou a página Processos, junto da Estrutura organizacional (decisão da Naira, 14/12).",
     ],
     termos: ["impacto-estrategico", "objetivo-estrategico", "portfolio"],
   },
@@ -886,32 +887,6 @@ export const PAGINAS_ESTRATEGIA: Record<string, PaginaAjuda> = {
       "Vínculos propostos precisam ser validados por quem tem permissão.",
     ],
     termos: ["vinculo-principal", "vinculo-secundario", "portfolio"],
-  },
-  "/impacto-estrategico?aba=cadastro": {
-    resumo: "Cadastro das iniciativas que alimentam o Impacto Estratégico, dentro da própria tela.",
-    comoUsar: [
-      "Cadastre ou edite iniciativas e depois vincule-as a objetivos e KPIs.",
-    ],
-    quemVe: "Quem edita depende da permissão de cada pessoa.",
-  },
-  "/impacto-estrategico?aba=processos": {
-    resumo: "Liga o app de estratégia ao app de processos da LM: integração, correspondência de KPIs e de diretorias com cadeiras, e divergências entre os dois.",
-    comoUsar: [
-      "Veja se a integração está 'Ligada' e quantos processos foram espelhados.",
-      "Confira as correspondências de KPIs e de diretorias; só as confirmadas valem.",
-      "Divergências aparecem só para a Governança.",
-    ],
-    quemVe: "Todos que acessam leem. Só a Governança liga a integração, sincroniza e confirma correspondências.",
-    termos: ["maturidade-de-processo", "cadeira", "diretoria"],
-  },
-  "/impacto-estrategico?aba=orcado-realizado": {
-    resumo: "Compara o orçamento do FP&A com o realizado acumulado e a previsão do ano, e acende o alerta de estouro acima do limite escolhido.",
-    comoUsar: [
-      "Escolha a visão (competência ou caixa), o mês até onde acumular e o centro de custo (o padrão é a empresa inteira).",
-      "Ajuste o limite do alerta (padrão 5%).",
-      "Veja a coluna Situação: Estouro e Risco no ano pedem atenção.",
-    ],
-    quemVe: "Aba exclusiva da Governança e do CEO.",
   },
   "/impacto-estrategico?aba=orcamento": {
     resumo: "Traz o realizado financeiro por centro de custo e prepara o budget liberado e as metas 2030, para o Impacto Estratégico mostrar o financeiro dos projetos.",

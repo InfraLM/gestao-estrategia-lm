@@ -37,6 +37,8 @@ export function moduleForPath(path: string): AccessModule | null {
   if (path.startsWith("/okrs") || path === "/diretrizes-anuais") return "okrs";
   if (["/matriz-processos", "/gestao-processos", "/dashboard-processos", "/status-report-processos"].some(p => path.startsWith(p))) return "bpmo";
   if (["/portfolio", "/pmo", "/gestao", "/status-report", "/submissao", "/melhorias", "/melhoria-continua"].some(p => path.startsWith(p))) return "pmo";
+  // /processos saiu do Impacto Estratégico (d35, 14/12) e mantém o mesmo acesso de antes (Estratégia).
+  if (path === "/processos") return "estrategia";
   if (["/diagnostico", "/estrategia", "/backlog-estrategico", "/impacto-estrategico"].some(p => path.startsWith(p))) return "estrategia";
   return null;
 }
