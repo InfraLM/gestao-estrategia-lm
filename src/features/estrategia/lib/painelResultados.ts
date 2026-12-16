@@ -2,13 +2,23 @@
 // Só leitura: monta, por indicador, as células de jul–dez pela MESMA sequência da Matriz de apontamentos
 // (src/features/metas/pages/MatrizApontamentos.tsx, useMemo `linhas`), para os números baterem entre as telas.
 // Decisões do Arthur (09/12): 1a sem número = "sem lançamento"; 2a só a árvore da Naira (NSM, OKRs, cesta) com o BSC
-// como etiqueta; 3a sem nota ponderada; 4c quem vê é decidido com a Naira (por ora só a Governança).
+// como etiqueta; 3a sem nota ponderada; 4c quem vê é decidido com a Naira (ver podeVerPainel).
 import { celulaMes, marcarCriticos, serieDe, type Celula } from "@/features/metas/lib/matrizApontamentos";
 import { formaDe, type FormaApuracao } from "@/lib/analiseMetas";
 import { doMapaArvore } from "@/lib/bscRev03";
 import { previstoNoMes } from "@/lib/frequenciaApontamento";
 import type { CheckoutReg } from "@/lib/avaliacaoBsc";
 import type { CalendarioKpi } from "@/lib/frequenciaApontamento";
+
+/**
+ * Quem vê o Painel de resultados (decisão da Naira, áudio de 14/12/2026, d33 do projeto): só ela, o Ian e a
+ * Áurea (PMO estratégica) enquanto a estrutura e a base são conferidas; nem a Governança inteira. Hoje o papel
+ * `admin` é exatamente esse grupo (mais o Arthur, que implanta). Abre aos diretores só depois do ok dela.
+ * Trava só de tela: os números continuam saindo das mesmas consultas que a Matriz já usa.
+ */
+export function podeVerPainel(roles: readonly string[]): boolean {
+  return roles.includes("admin") || roles.includes("super_admin");
+}
 
 export const MESES_PAINEL = ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
 
