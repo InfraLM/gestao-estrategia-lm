@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { blocoDe, montarPainel, resumir, situacaoAtual, VINCULO_BSC, type IndPainel, type FontesPainel } from "@/features/estrategia/lib/painelResultados";
+import { arvoreBsc, blocoDe, montarPainel, resumir, situacaoAtual, VINCULO_BSC, type IndPainel, type FontesPainel } from "@/features/estrategia/lib/painelResultados";
 import { celulaMes, serieDe } from "@/features/metas/lib/matrizApontamentos";
 
 const ind = (o: Partial<IndPainel> = {}): IndPainel => ({
@@ -12,7 +12,7 @@ const fontes = (o: Partial<FontesPainel> = {}): FontesPainel => ({ lancs: [], me
 const metas = (id: string, v: number) => ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"].map((competencia) => ({ indicador_id: id, competencia, meta_mes: v }));
 
 describe("painel de resultados da árvore de KPIs", () => {
-  it("separa NSM, KR e cesta; ignora BSC, arquivados e componentes", () => {
+  it("separa NSM, KR e cesta; BSC sem nível estratégico/tático, arquivados e componentes ficam de fora", () => {
     expect(blocoDe({ origem: "okr", codigo: "NSM-1" })).toBe("nsm");
     expect(blocoDe({ origem: "okr", codigo: "OKR1-KR1" })).toBe("okr");
     expect(blocoDe({ origem: "cesta", codigo: "cesta.ian.01" })).toBe("cesta");
@@ -84,5 +84,35 @@ describe("painel de resultados da árvore de KPIs", () => {
     expect(new Set(Object.values(VINCULO_BSC)).size).toBe(12);
     const [l] = montarPainel([ind({ codigo: "cesta.ian.02" })], fontes());
     expect(l.bsc).toMatch(/^C01-a NPS/);
+  });
+
+  it("BSC estratégico e tático entra no bloco 'bsc' (d32); operacional e métrica-mãe não", () => {
+    expect(blocoDe({ origem: "bsc", codigo: "f01", nivel: "Estratégico" })).toBe("bsc");
+    expect(blocoDe({ origem: "bsc", codigo: "f01.01", nivel: "Tático" })).toBe("bsc");
+    expect(blocoDe({ origem: "bsc", codigo: "x", nivel: "Operacional" })).toBeNull();
+    expect(blocoDe({ origem: "bsc", codigo: "nsm", nivel: "Métrica-mãe" })).toBeNull();
+  });
+
+  it("árvore do BSC: perspectivas na ordem F, C, P, AC; objetivo sem KPI some; táticos separados", () => {
+    const objetivos = [
+      { id: "oac", codigo: "AC.01", perspectiva: "Aprendizado e Crescimento", descricao: "Líderes" },
+      { id: "of2", codigo: "F.02", perspectiva: "Financeira", descricao: "Expandir" },
+      { id: "of1", codigo: "F.01", perspectiva: "Financeira", descricao: "Crescer gerando caixa" },
+      { id: "oc", codigo: "C.01", perspectiva: "Cliente", descricao: "Aluno transformado" },
+      { id: "op", codigo: "P.01", perspectiva: "Processos Internos", descricao: "Sem KPI no painel" },
+    ];
+    const bsc = (id: string, codigo: string, nivel: string, objetivo_id: string) => ind({ id, codigo, nome: codigo.toUpperCase(), origem: "bsc", nivel, objetivo_id, cadeira_id: null });
+    const ls = montarPainel([
+      bsc("t1", "f01.02", "Tático", "of1"), bsc("e1", "f01", "Estratégico", "of1"), bsc("t2", "f01.01", "Tático", "of1"),
+      bsc("e2", "f02", "Estratégico", "of2"), bsc("e3", "c01-a", "Estratégico", "oc"), bsc("e4", "ac01", "Estratégico", "oac"),
+      bsc("op", "p01.09", "Operacional", "op"), ind(),
+    ], fontes());
+    const arv = arvoreBsc(ls, objetivos);
+    expect(arv.map((p) => p.chave)).toEqual(["F", "C", "AC"]);
+    expect(arv[0].nome).toBe("Financeira");
+    expect(arv[0].objetivos.map((o) => o.codigo)).toEqual(["F.01", "F.02"]);
+    expect(arv[0].objetivos[0].estrategicos.map((l) => l.i.id)).toEqual(["e1"]);
+    expect(arv[0].objetivos[0].taticos.map((l) => l.i.id)).toEqual(["t2", "t1"]);
+    expect(arv.flatMap((p) => p.objetivos).some((o) => o.id === "op")).toBe(false);
   });
 });

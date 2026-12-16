@@ -234,14 +234,28 @@ export const AJUDA_ESTRATEGIA: Record<string, TextoAjuda> = {
   // ===== Estratégia · Painel de resultados =====
   "estrategia.painel.visao-geral": {
     titulo: "Painel de resultados",
-    oQueE: "Visão do semestre da árvore de KPIs: a NSM, os OKRs com seus KRs e a cesta de metas de cada cadeira, em desenho e em tabela mês a mês.",
+    oQueE: "Visão do ano da estratégia: a NSM, a árvore de KPIs do BSC nas quatro perspectivas, os OKRs com seus KRs e a cesta de metas de cada cadeira, em desenho e em tabela mês a mês.",
     comoLer: "Todas as cores seguem a mesma regra de situação (veja 'Situação'). O painel só lê os dados, não grava nada.",
     deOndeVem: "Usa o mesmo cálculo da Matriz de apontamentos: o lançamento do mês e, sem lançamento, o último checkout enviado.",
-    termos: ["nsm", "okr", "cesta-de-metas", "cadeira"],
+    termos: ["nsm", "arvore-de-kpis", "okr", "cesta-de-metas", "cadeira"],
+  },
+  "estrategia.painel.ano": {
+    titulo: "Ano do painel",
+    oQueE: "Escolhe o ano que a tela mostra. Cada ano guarda a sua estrutura, para o histórico não se perder.",
+    comoLer: "2026: NSM, árvore de KPIs do BSC e os OKRs do 2º semestre (as prioridades de 2026), com os números. 2027: NSM, objetivos estratégicos, árvore de KPIs e as diretrizes de 2027; os números entram a partir de janeiro de 2027.",
+    deOndeVem: "As diretrizes vêm de Prioridade estratégica › Diretrizes anuais.",
+    termos: ["nsm", "objetivo-estrategico", "arvore-de-kpis"],
+  },
+  "estrategia.painel.arvore-bsc": {
+    titulo: "Árvore de KPIs do BSC no painel",
+    oQueE: "Os KPIs do BSC nas quatro perspectivas (Financeira, Cliente, Processos Internos, Aprendizado e Crescimento), ligando a NSM aos OKRs.",
+    comoLer: "Um cartão por perspectiva. O anel conta os KPIs estratégicos no verde, do total. Embaixo de cada objetivo estão os KPIs estratégicos (clique para ir ao mês a mês) e a contagem dos táticos por situação.",
+    deOndeVem: "KPIs ativos do BSC (níveis estratégico e tático), com o mesmo cálculo da Matriz de apontamentos.",
+    termos: ["bsc", "perspectiva-bsc", "objetivo-estrategico", "arvore-de-kpis"],
   },
   "estrategia.painel.resumo-situacoes": {
     titulo: "Resumo por grupo",
-    oQueE: "Para cada grupo (NSM, OKRs e Cesta de metas), quantos itens estão em cada situação.",
+    oQueE: "Para cada grupo (NSM, árvore de KPIs do BSC, OKRs e Cesta de metas), quantos itens estão em cada situação.",
     comoLer: "Só aparecem as situações que têm pelo menos um item. Exemplo: '3 verde, 1 vermelho' quer dizer que três itens estão na meta e um está fora.",
     termos: ["farol"],
   },

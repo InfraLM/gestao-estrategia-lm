@@ -3,6 +3,7 @@
 // (src/features/metas/pages/MatrizApontamentos.tsx, useMemo `linhas`), para os números baterem entre as telas.
 // Decisões do Arthur (09/12): 1a sem número = "sem lançamento"; 2a só a árvore da Naira (NSM, OKRs, cesta) com o BSC
 // como etiqueta; 3a sem nota ponderada; 4c quem vê é decidido com a Naira (ver podeVerPainel).
+// Naira, áudio de 14/12 (d32): entre a NSM e os OKRs entra a árvore de KPIs do BSC (4 perspectivas), com filtro por ano.
 import { celulaMes, marcarCriticos, serieDe, type Celula } from "@/features/metas/lib/matrizApontamentos";
 import { formaDe, type FormaApuracao } from "@/lib/analiseMetas";
 import { doMapaArvore } from "@/lib/bscRev03";
@@ -22,7 +23,8 @@ export function podeVerPainel(roles: readonly string[]): boolean {
 
 export const MESES_PAINEL = ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
 
-export type Bloco = "nsm" | "okr" | "cesta";
+/** Blocos do painel. "bsc" = árvore de KPIs nas 4 perspectivas (d32, áudio da Naira de 14/12): fica entre a NSM e os OKRs. */
+export type Bloco = "nsm" | "bsc" | "okr" | "cesta";
 export type Situacao = "verde" | "amarelo" | "vermelho" | "acompanhamento" | "sem_lancamento";
 export const SITUACAO_LBL: Record<Situacao, string> = {
   verde: "Verde", amarelo: "Amarelo", vermelho: "Vermelho", acompanhamento: "Em acompanhamento", sem_lancamento: "Sem lançamento",
@@ -56,7 +58,7 @@ export type IndPainel = CalendarioKpi & {
   meta_semestre: number | null; meta_texto: string | null; unidade?: string | null;
   tipo_apontamento?: "valor_mensal" | "valor_periodo" | "entrega" | null; apuracao?: "soma" | "media" | null;
   prazo_entrega?: string | null; analise_configurada_em?: string | null; analise_historico?: any[]; tolerancia?: number | null;
-  nome_anterior?: string | null; nivel?: string | null;
+  nome_anterior?: string | null; nivel?: string | null; objetivo_id?: string | null;
 };
 export type LancPainel = { indicador_id: string; competencia: string; valor?: number | string | null; revisao?: number | null; sem_medicao?: boolean | null;
   declaracao?: string | null; justificativa?: string | null; status_entrega?: string | null; avanco_pct?: number | null; updated_at?: string | null; analise_snapshot?: any };
@@ -75,8 +77,12 @@ export type LinhaPainel = {
   situacao: Situacao; mesFarol: string | null;
 };
 
-export function blocoDe(i: Pick<IndPainel, "origem" | "codigo">): Bloco | null {
+/** Níveis do BSC que entram na árvore do painel (o operacional e a métrica-mãe ficam de fora). */
+const NIVEIS_ARVORE = ["Estratégico", "Tático"];
+
+export function blocoDe(i: Pick<IndPainel, "origem" | "codigo"> & { nivel?: string | null }): Bloco | null {
   if (i.origem === "cesta") return "cesta";
+  if (i.origem === "bsc") return NIVEIS_ARVORE.includes(i.nivel ?? "") ? "bsc" : null;
   if (i.origem !== "okr") return null;
   return i.codigo.toUpperCase().startsWith("NSM") ? "nsm" : "okr";
 }
@@ -131,4 +137,40 @@ export function resumir(linhas: LinhaPainel[]): Resumo {
   const r = { verde: 0, amarelo: 0, vermelho: 0, acompanhamento: 0, sem_lancamento: 0, total: linhas.length } as Resumo;
   for (const l of linhas) r[l.situacao]++;
   return r;
+}
+
+/** Anos do filtro do painel (d32): 2026 = NSM → árvore de KPIs → OKRs; 2027 = NSM → objetivos estratégicos → árvore → diretrizes. */
+export const ANOS_PAINEL = ["2027", "2026"];
+
+export type ObjetivoBsc = { id: string; codigo: string; perspectiva: string; descricao: string };
+export type ObjetivoArvore = { id: string; codigo: string; descricao: string; estrategicos: LinhaPainel[]; taticos: LinhaPainel[] };
+export type PerspectivaArvore = { chave: string; nome: string; objetivos: ObjetivoArvore[] };
+
+/** Ordem do BSC pelo prefixo do código do objetivo (F, C, P, AC), igual à tela do BSC. */
+const ORDEM_PERSPECTIVA = ["F", "C", "P", "AC"];
+const prefixo = (codigo: string) => codigo.toUpperCase().split(".")[0];
+
+/**
+ * Árvore de KPIs do BSC para o painel: perspectiva → objetivo → KPIs estratégicos e táticos.
+ * Só entram objetivos com pelo menos um KPI no painel; perspectiva sem objetivo some.
+ */
+export function arvoreBsc(linhas: LinhaPainel[], objetivos: ObjetivoBsc[]): PerspectivaArvore[] {
+  const bsc = linhas.filter((l) => l.bloco === "bsc");
+  const porCodigo = (a: LinhaPainel, z: LinhaPainel) => a.i.codigo.localeCompare(z.i.codigo, "pt-BR", { numeric: true });
+  const objs = objetivos
+    .map((o) => {
+      const doObj = bsc.filter((l) => l.i.objetivo_id === o.id).sort(porCodigo);
+      return { o, estrategicos: doObj.filter((l) => l.i.nivel === "Estratégico"), taticos: doObj.filter((l) => l.i.nivel !== "Estratégico") };
+    })
+    .filter((x) => x.estrategicos.length + x.taticos.length > 0)
+    .sort((a, z) => a.o.codigo.localeCompare(z.o.codigo, "pt-BR", { numeric: true }));
+  const chaves = [...new Set(objs.map((x) => prefixo(x.o.codigo)))]
+    .sort((a, z) => (ORDEM_PERSPECTIVA.indexOf(a) + 1 || 99) - (ORDEM_PERSPECTIVA.indexOf(z) + 1 || 99) || a.localeCompare(z));
+  return chaves.map((chave) => {
+    const dela = objs.filter((x) => prefixo(x.o.codigo) === chave);
+    return {
+      chave, nome: dela[0].o.perspectiva || chave,
+      objetivos: dela.map(({ o, estrategicos, taticos }) => ({ id: o.id, codigo: o.codigo, descricao: o.descricao, estrategicos, taticos })),
+    };
+  });
 }
