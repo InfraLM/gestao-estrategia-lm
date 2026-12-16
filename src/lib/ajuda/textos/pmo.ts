@@ -400,6 +400,20 @@ export const AJUDA_PMO: Record<string, TextoAjuda> = {
     deOndeVem: "O botão \"Registrar decisão\" só aparece para a Governança e o CEO. Cada decisão ganha um código e fica ligada ao mês do report.",
     termos: ["governanca", "desvio", "farol-do-projeto"],
   },
+  "pmo.farol.custo": {
+    titulo: "Budget previsto x realizado",
+    oQueE: "Quanto foi liberado de budget para o projeto e quanto já foi gasto, segundo o relatório financeiro.",
+    comoLer: "\"Sem budget cadastrado\" quer dizer que o projeto ainda não tem budget liberado; nada é tratado como zero. O alerta vermelho aparece quando o realizado passa do previsto em mais de 5%. \"Até\" é o último mês com realizado.",
+    deOndeVem: "Budget liberado do projeto e realizado dos centros de custo confirmados dele (espelho do relatório financeiro). Só aparece para quem lê o orçamento.",
+    termos: ["status-report", "farol-do-projeto", "desvio"],
+  },
+  "pmo.status-report.farol-por-projeto": {
+    titulo: "Farol por projeto",
+    oQueE: "O farol de cada projeto num lugar só: saúde (On-Track, Alerta, Off-Track), luzes de escopo, custo e cronograma do último apontamento mensal, budget previsto x realizado e decisão sobre desvios.",
+    comoLer: "Filtre por cadeira, \"Com desvio\" ou \"Decisão pendente\". Amarelo ou vermelho em escopo, custo ou cronograma pede decisão da Governança ou do CEO (botão \"Registrar decisão\").",
+    deOndeVem: "Saúde: campo do projeto. Luzes: último status report mensal do diretor. Custo: budget liberado e relatório financeiro. Pedido da Naira (14/12): consolidar aqui a antiga página Farol de Status Report; em prévia só para super_admin.",
+    termos: ["status-report", "farol-do-projeto", "governanca"],
+  },
 
   // ============ Atualizar status ============
   "pmo.atualizar-status.permissao": {
@@ -732,6 +746,7 @@ export const PAGINAS_PMO: Record<string, PaginaAjuda> = {
       "Abra o projeto, preencha os campos e as luzes de Escopo, Cronograma, Custo e Riscos.",
       "Clique em \"Salvar Atualização\": cada clique cria um novo registro no histórico, sem apagar os anteriores.",
       "\"Adicionar Parecer\" abre uma janela para registrar um parecer; \"Gerar PDF\" ainda não gera arquivo (mostra só um aviso).",
+      "Em prévia (só super_admin, até o ok da Naira): abaixo do semáforo aparece o \"Farol por projeto\", com escopo, custo e cronograma de cada projeto, o custo como budget previsto x realizado do relatório financeiro e o \"Registrar decisão\". Ele substitui a página separada Farol de Status Report; \"?visual=atual\" mostra a tela de antes.",
     ],
     quemVe: "Quem acompanha ou atualiza os projetos ativos.",
     termos: ["status-report", "farol-do-projeto", "plano-de-acao", "melhoria-estrategica"],

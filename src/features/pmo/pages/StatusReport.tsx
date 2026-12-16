@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,6 +18,9 @@ import { faroisParaEdicao, type FarolDimensao, type CorFarol } from "@/features/
 import { exclusiveAction } from "@/lib/exclusiveAction";
 import { useRefetchOnFocus } from "@/hooks/useRefetchOnFocus";
 import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
+import { useModuleAccess } from "@/hooks/useModuleAccess";
+import { FarolPorProjeto } from "@/features/pmo/components/FarolPorProjeto";
+import { usaFarolUnico } from "@/features/pmo/lib/farolUnico";
 
 
 const periodos = ["Semanal", "Quinzenal", "Mensal"] as const;
@@ -58,6 +61,14 @@ export default function StatusReport() {
   const [saveError, setSaveError] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<string | null>(null);
   const [loadingSR, setLoadingSR] = useState(true);
+  const access = useModuleAccess();
+  const loc = useLocation();
+  // d36 (Naira, 14/12): farol único no Status Report; hoje só super_admin, "?visual=atual" mostra a tela de antes.
+  const farolUnico = usaFarolUnico(access.roles, loc.search);
+  const saudePorCodigo = useMemo(() => Object.fromEntries(projetos.map(p => [p.id, p.saude])), [projetos]);
+  useEffect(() => {
+    if (farolUnico && loc.hash === "#farol") document.getElementById("farol")?.scrollIntoView({ block: "start" });
+  }, [farolUnico, loc.hash]);
 
   const ativos = useMemo(
     () => projetos.filter(p => p.status === "Em Andamento" || p.status === "Em Avaliação"),
@@ -217,6 +228,16 @@ export default function StatusReport() {
         <SemaforoCard icon={AlertCircle} title="Alerta Médio" subtitle="Desvios gerenciáveis" value={alerta} tone="warning" ajuda="pmo.status-report.semaforo-alerta" />
         <SemaforoCard icon={ShieldAlert} title="Off-Track" subtitle="Desvios críticos" value={offTrack} tone="destructive" ajuda="pmo.status-report.semaforo-off-track" />
       </div>
+
+      {farolUnico && (
+        <section id="farol" aria-labelledby="farol-titulo" className="space-y-3 scroll-mt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <h3 id="farol-titulo" className="font-semibold"><TituloComAjuda id="pmo.status-report.farol-por-projeto">Farol por projeto · Escopo, custo e cronograma</TituloComAjuda></h3>
+            <Badge variant="outline" className="text-[11px] font-normal">Prévia: só super_admin vê; a página Farol de Status Report continua para os demais</Badge>
+          </div>
+          <FarolPorProjeto saudePorCodigo={saudePorCodigo} comCusto />
+        </section>
+      )}
 
       {/* Melhorias Estratégicas · sincronizado com página Melhorias */}
       <Card className="p-5 shadow-card">
