@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -15,37 +14,29 @@ import { objetivosBSC } from "@/data/mockData";
 import DesdobramentoObjetivo from "@/features/estrategia/components/DesdobramentoObjetivo";
 import { useSearchParams } from "react-router-dom";
 import PmoVinculos from "@/features/pmo/pages/PmoVinculos";
-import { CadastroIniciativas } from "@/features/metas/pages/Hubs";
-import IntegracaoProcessos from "@/features/estrategia/components/IntegracaoProcessos";
 import SugestoesVinculo from "@/features/estrategia/components/SugestoesVinculo";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
+import { useGovOuCeo } from "@/hooks/useGovOuCeo";
+import { abaImpactoValida, destinoAbaAntigaImpacto } from "@/features/estrategia/lib/abasImpacto";
 import IntegracaoOrcamento from '@/features/estrategia/components/IntegracaoOrcamento';
-import OrcadoRealizado from '@/features/estrategia/components/OrcadoRealizado';
 import { useImpactoFinanceiro } from '@/hooks/useImpactoFinanceiro';
 import { ResumoFinanceiroObjetivo } from '@/components/FinanceiroObjetivo';
 import { useKpisObjetivo } from '@/features/estrategia/hooks/useKpisObjetivo';
 import { Explicacao } from "@/components/ajuda/Explicacao";
 import { execucaoProjetos } from "@/features/estrategia/lib/execucaoObjetivo";
 
-/** Impacto Estratégico: objetivos com drill-down, visão por vínculo e cadastro de iniciativas. */
+/**
+ * Impacto Estratégico: objetivos com drill-down e visão por vínculo.
+ * Cadastro de iniciativas, Integração processos e Orçado x realizado saíram daqui (d35, 14/12):
+ * os links antigos redirecionam (ver lib/abasImpacto).
+ */
 export default function ImpactoEstrategico() {
   const [sp, setSp] = useSearchParams();
-  const { user } = useAuth();
-  // Abas de orçamento e sugestões: só Governança/CEO. Antes, se a consulta falhasse (banco lento),
-  // as abas sumiam em silêncio (visto em 14/12). Agora tenta de novo sozinha e, se ainda falhar, avisa.
-  const govOuCeo = useQuery({
-    queryKey: ["proj-gov-ou-ceo", user?.id],
-    enabled: !!user,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("proj_gov_ou_ceo", { _uid: user!.id });
-      if (error) throw error;
-      return data === true;
-    },
-  });
+  // Abas de orçamento e sugestões: só Governança/CEO. Se a consulta falhar, tenta de novo e avisa.
+  const govOuCeo = useGovOuCeo();
   const podeSugerir = govOuCeo.data === true;
-  const pedida = sp.get("aba") ?? "objetivos";
-  const aba = ["vinculos", "cadastro", "processos"].includes(pedida) || (["sugestoes","orcamento","orcado-realizado"].includes(pedida) && podeSugerir) ? pedida : "objetivos";
+  const destinoNovo = destinoAbaAntigaImpacto(sp.get("aba"));
+  if (destinoNovo) return <Navigate to={destinoNovo} replace />;
+  const aba = abaImpactoValida(sp.get("aba"), podeSugerir);
   return (
     <>
     {govOuCeo.isError && govOuCeo.data === undefined && (
@@ -59,17 +50,11 @@ export default function ImpactoEstrategico() {
       <TabsList className="flex h-auto flex-wrap justify-start">
         <TabsTrigger value="objetivos">Objetivos</TabsTrigger>
         <TabsTrigger value="vinculos">Por vínculo</TabsTrigger>
-        <TabsTrigger value="cadastro">Cadastro de iniciativas</TabsTrigger>
-        <TabsTrigger value="processos">Integração processos</TabsTrigger>
-        {podeSugerir && <TabsTrigger value="orcado-realizado">Orçado x realizado</TabsTrigger>}
         {podeSugerir && <TabsTrigger value="orcamento">Integração orçamento</TabsTrigger>}
         {podeSugerir && <TabsTrigger value="sugestoes">Sugestões de vínculo</TabsTrigger>}
       </TabsList>
       <TabsContent value="objetivos"><ImpactoObjetivos /></TabsContent>
       <TabsContent value="vinculos"><PmoVinculos /></TabsContent>
-      <TabsContent value="cadastro"><CadastroIniciativas /></TabsContent>
-      <TabsContent value="processos"><IntegracaoProcessos /></TabsContent>
-      {podeSugerir && <TabsContent value="orcado-realizado"><OrcadoRealizado /></TabsContent>}
       {podeSugerir && <TabsContent value="orcamento"><IntegracaoOrcamento /></TabsContent>}
       {podeSugerir && <TabsContent value="sugestoes"><SugestoesVinculo /></TabsContent>}
     </Tabs>

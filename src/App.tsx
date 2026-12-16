@@ -13,7 +13,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import AppLayout from "./components/AppLayout";
 import Dashboard from "@/features/pmo/pages/Dashboard";
 import Submissao from "@/features/pmo/pages/Submissao";
-import Portfolio from "@/features/pmo/pages/Portfolio";
+import PortfolioAbas from "@/features/pmo/pages/PortfolioAbas";
+import Processos from "@/features/estrutura/pages/Processos";
 import StatusReport from "@/features/pmo/pages/StatusReport";
 import PmoResponsaveis from "@/features/pmo/pages/PmoResponsaveis";
 import PmoFarol from "@/features/pmo/pages/PmoFarol";
@@ -88,6 +89,7 @@ const App = () => (
               <Route path="/contexto-decisoes" element={<ContextoDecisoes />} />
               <Route path="/socios/insights" element={<SociosInsights />} />
               <Route path="/estrutura-organizacional" element={<EstruturaOrganizacional />} />
+              <Route path="/processos" element={<Processos />} />
               <Route path="/incentivos" element={<Incentivos />} />
               <Route path="/cesta-metas/insights" element={<CestaInsights />} />
               <Route path="/governanca/integracao" element={<GovernancaIntegracao />} />
@@ -97,7 +99,7 @@ const App = () => (
               <Route path="/" element={<RedirInicio />} />
               <Route path="/pmo/dashboard" element={<Dashboard />} />
               <Route path="/submissao" element={<Submissao />} />
-              <Route path="/portfolio" element={<Portfolio />} />
+              <Route path="/portfolio" element={<PortfolioAbas />} />
               <Route path="/status-report" element={<StatusReport />} />
               <Route path="/pmo/responsaveis" element={<PmoResponsaveis />} />
               <Route path="/pmo/farol" element={<PmoFarol />} />
@@ -155,7 +157,7 @@ export default App;
 function RedirCadastros() {
   const [sp] = useSearchParams();
   const a = sp.get("aba");
-  const to = a === "cesta" ? "/cesta-metas?aba=cadastro" : a === "bsc" || a === "objetivos" ? "/estrategia?aba=cadastro-bsc" : a === "cadeiras" || a === "usuarios" ? "/estrutura-organizacional?aba=cadeiras" : a === "iniciativas" ? "/impacto-estrategico?aba=cadastro" : "/okrs?aba=cadastro";
+  const to = a === "cesta" ? "/cesta-metas?aba=cadastro" : a === "bsc" || a === "objetivos" ? "/estrategia?aba=cadastro-bsc" : a === "cadeiras" || a === "usuarios" ? "/estrutura-organizacional?aba=cadeiras" : a === "iniciativas" ? "/portfolio?aba=iniciativas" : "/okrs?aba=cadastro";
   return <Navigate to={to} replace />;
 }
 

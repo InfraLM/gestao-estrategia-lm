@@ -110,6 +110,7 @@ const navGroups: NavGroup[] = [
     icon: Network,
     children: [
       { to: "/estrutura-organizacional", label: "Estrutura organizacional", icon: Network },
+      { to: "/processos", label: "Processos", icon: Workflow },
       { to: "/incentivos", label: "Sistemas de incentivo", icon: Target },
     ],
   },
@@ -133,6 +134,7 @@ const titles: Record<string, string> = {
   "/contexto-decisoes": "Contexto e decisões",
   "/socios/insights": "Desejos dos Sócios 2027 · Insights sócios",
   "/estrutura-organizacional": "Estrutura organizacional",
+  "/processos": "Processos",
   "/incentivos": "Sistemas de incentivo",
   "/cesta-metas/insights": "Prioridade estratégica · Insights",
   "/diretrizes-anuais": "Prioridade estratégica · Diretrizes anuais",

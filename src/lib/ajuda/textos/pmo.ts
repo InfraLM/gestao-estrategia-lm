@@ -695,6 +695,7 @@ export const PAGINAS_PMO: Record<string, PaginaAjuda> = {
   "/portfolio": {
     resumo: "Lista completa dos projetos do portfólio estratégico, em tabela ou em Kanban, com filtros, agrupamentos e os vínculos de cada projeto com a estratégia.",
     comoUsar: [
+      "A página tem as abas Projetos, Iniciativas e melhorias e, para a Governança e o CEO, Orçado x realizado.",
       "Use a busca e os filtros (Wave, Classificação, Status, Diretor, Cadeira, Categoria e Ano/Semestre) para achar projetos; \"Limpar\" tira todos. O filtro Cadeira pega a cadeira principal e as de apoio.",
       "A Governança vê o botão \"Confirmar cadeiras\", que abre a conferência das cadeiras responsáveis com as sugestões a confirmar.",
       "Em \"Agrupar\", escolha como organizar a lista (por wave, período, diretor, classificação, categoria, status ou status do BC).",
@@ -705,6 +706,24 @@ export const PAGINAS_PMO: Record<string, PaginaAjuda> = {
     ],
     quemVe: "Quem tem acesso ao módulo PMO.",
     termos: ["portfolio", "pmo-classificacao-projeto", "wave", "pmo-ice", "vinculo-principal"],
+  },
+  "/portfolio?aba=iniciativas": {
+    resumo: "Cadastro das iniciativas e melhorias do portfólio estratégico. Iniciativas estratégicas contam como projetos de melhoria contínua. Antes ficava no Impacto Estratégico.",
+    comoUsar: [
+      "Cadastre ou edite iniciativas e depois vincule-as a objetivos e KPIs.",
+      "O Impacto Estratégico continua mostrando o resultado delas por objetivo do BSC.",
+    ],
+    quemVe: "Quem edita depende da permissão de cada pessoa.",
+    termos: ["portfolio"],
+  },
+  "/portfolio?aba=orcado-realizado": {
+    resumo: "Compara o orçamento do FP&A com o realizado acumulado e a previsão do ano, e acende o alerta de estouro acima do limite escolhido.",
+    comoUsar: [
+      "Escolha a visão (competência ou caixa), o mês até onde acumular e o centro de custo (o padrão é a empresa inteira).",
+      "Ajuste o limite do alerta (padrão 5%).",
+      "Veja a coluna Situação: Estouro e Risco no ano pedem atenção.",
+    ],
+    quemVe: "Aba exclusiva da Governança e do CEO. Antes ficava no Impacto Estratégico.",
   },
   "/status-report": {
     resumo: "Atualização periódica dos projetos ativos: avanços, desvios, faróis, causa raiz e plano de ação, com histórico de cada envio.",
