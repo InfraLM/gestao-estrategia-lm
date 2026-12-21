@@ -18,7 +18,8 @@ import { compLabel } from "@/components/StatusReportProjeto";
 import { Explicacao } from "@/components/ajuda/Explicacao";
 import { SaudeBadge } from "@/components/badges";
 import type { Saude } from "@/data/mockData";
-import { dinheiro } from "@/lib/impactoFinanceiro";
+import { dinheiro, espelhoComFpa } from "@/lib/impactoFinanceiro";
+import { lerGastosFpa } from "@/lib/orcFpaGastos";
 import { custoDoProjeto, type CustoProjeto } from "@/features/pmo/lib/farolUnico";
 
 const db = supabase as any;
@@ -50,13 +51,16 @@ export function useCustoProjetos(ativo: boolean) {
       const perm = await db.rpc("orc_pode_ler");
       if (perm.error) throw perm.error;
       if (!perm.data) return { pode: false, budgets: [], centros: [], espelho: [] };
-      const [b, c, e] = await Promise.all([
+      const [b, c, e, fpa] = await Promise.all([
         db.from("orc_projeto_budget").select("projeto_id,budget_liberado"),
         db.from("orc_projeto_centros").select("projeto_id,centro_custo,status").neq("status", "removido"),
         db.from("orc_realizado_espelho").select("centro_custo,competencia,realizado"),
+        // Realizado que chega pela API do FP&A; se a leitura falhar, fica só o espelho da planilha.
+        lerGastosFpa().catch(() => []),
       ]);
       if (b.error || c.error || e.error) throw b.error || c.error || e.error;
-      return { pode: true, budgets: b.data ?? [], centros: c.data ?? [], espelho: e.data ?? [] };
+      const centros = c.data ?? [];
+      return { pode: true, budgets: b.data ?? [], centros, espelho: espelhoComFpa(e.data ?? [], fpa, centros) };
     },
   });
 }
