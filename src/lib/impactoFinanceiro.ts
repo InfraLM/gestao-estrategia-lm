@@ -13,6 +13,43 @@ export function realizadoProjeto(id: string, centros: any[], espelho: any[], ate
   const faltantes = cs.filter(c => !linhas.some(e => e.centro_custo === c.centro_custo)).length;
   return { valor: linhas.length ? linhas.reduce((s, e) => s + Number(e.realizado), 0) : null, faltantes, centros: cs.length, ultima: linhas.map(e => e.competencia).sort().at(-1) ?? null };
 }
+/**
+ * Categorias do relatório do FP&A que contam como gasto de um centro de custo de projeto (visão competência):
+ * 04 Custo dos Serviços Prestados, 05 Despesas Comerciais e Marketing, 06 Despesas Administrativas e
+ * 10 Ativos/Bens Imobilizados. Impostos, deduções, despesas financeiras, PCLD e distribuição de lucros ficam fora.
+ */
+export const CATEGORIAS_GASTO_PROJETO = ['04', '05', '06', '10'];
+export type LinhaFpaGasto = { ano: number; mes: number; centro_custo_id: number; centro_custo_nome: string | null; item_chave: string; realizado: number | string | null };
+const chaveCentro = (s: unknown) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+/**
+ * Junta ao espelho (planilha) o realizado que já chega pela API do FP&A (orc_fpa_linhas).
+ * Cada centro confirmado de projeto é procurado no FP&A pelo número ou pelo nome (sem acento e sem diferença de
+ * maiúscula). A planilha continua valendo: centro que tem linha no espelho não recebe nada do FP&A, então nada soma
+ * duas vezes. O centro 0 (empresa consolidada) nunca entra. Só vira linha o mês que o FP&A informou.
+ */
+export function espelhoComFpa(espelho: any[], fpa: LinhaFpaGasto[], centros: any[]): any[] {
+  const naPlanilha = new Set(espelho.map((e) => e.centro_custo));
+  const confirmados = [...new Set<string>(centros.filter((c) => c.status === 'confirmado').map((c) => c.centro_custo))].filter((c) => !naPlanilha.has(c));
+  if (!confirmados.length || !fpa.length) return espelho;
+  const gastos = fpa.filter((l) => l.centro_custo_id > 0 && CATEGORIAS_GASTO_PROJETO.includes(String(l.item_chave)));
+  const extra: any[] = [];
+  for (const c of confirmados) {
+    const k = chaveCentro(c);
+    const doCentro = gastos.filter((l) => String(l.centro_custo_id) === k || chaveCentro(l.centro_custo_nome) === k);
+    const porMes = new Map<string, number>();
+    for (const l of doCentro) {
+      const comp = `${l.ano}-${String(l.mes).padStart(2, '0')}`;
+      const v = Number(l.realizado ?? 0);
+      porMes.set(comp, (porMes.get(comp) ?? 0) + (Number.isFinite(v) ? v : 0));
+    }
+    for (const [competencia, realizado] of porMes) extra.push({ centro_custo: c, competencia, realizado, origem: 'fpa' });
+  }
+  return extra.length ? [...espelho, ...extra] : espelho;
+}
+/** Nomes dos centros de custo do FP&A (sem o consolidado), para sugerir ao digitar o centro do projeto. */
+export function nomesCentrosFpa(fpa: LinhaFpaGasto[]): string[] {
+  return [...new Set(fpa.filter((l) => l.centro_custo_id > 0 && l.centro_custo_nome).map((l) => l.centro_custo_nome!.trim()))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
 export function financeiroObjetivo(obj: string, projetos: any[], vs: any[], inds: any[], budgets: any[], centros: any[], espelho: any[], ate: string) {
   const ps = projetos.filter(p => principalProjeto(p.id, vs, inds).objetivo === obj);
   let validado = 0, proposto = 0, semBudget = 0, realizado = 0, comRealizado = 0;

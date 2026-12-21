@@ -404,7 +404,7 @@ export const AJUDA_PMO: Record<string, TextoAjuda> = {
     titulo: "Budget previsto x realizado",
     oQueE: "Quanto foi liberado de budget para o projeto e quanto já foi gasto, segundo o relatório financeiro.",
     comoLer: "\"Sem budget cadastrado\" quer dizer que o projeto ainda não tem budget liberado; nada é tratado como zero. O alerta vermelho aparece quando o realizado passa do previsto em mais de 5%. \"Até\" é o último mês com realizado.",
-    deOndeVem: "Budget liberado do projeto e realizado dos centros de custo confirmados dele (espelho do relatório financeiro). Só aparece para quem lê o orçamento.",
+    deOndeVem: "Budget liberado do projeto e realizado dos centros de custo confirmados dele: vem do relatório do FP&A (custos, despesas comerciais e administrativas e imobilizado, visão competência) ou da planilha importada, quando houver. Só aparece para quem lê o orçamento.",
     termos: ["status-report", "farol-do-projeto", "desvio"],
   },
   "pmo.status-report.farol-por-projeto": {
