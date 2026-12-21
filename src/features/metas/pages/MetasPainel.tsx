@@ -66,6 +66,7 @@ export default function MetasPainel() {
   const [envios, setEnvios] = useState<any[]>([]);
   const [lancs, setLancs] = useState<any[]>([]);
   const [audit, setAudit] = useState<any[]>([]);
+  const [estadoChecks, setEstadoChecks] = useState<"carregando" | "erro" | "ok">("carregando");
   const [checks, setChecks] = useState<any[]>([]);
   const [ver, setVer] = useState<any>(null);
   const [srProj, setSrProj] = useState<any[]>([]);
@@ -85,6 +86,7 @@ export default function MetasPainel() {
       db.from("mt_checkins").select("*").gte("semana", segunda(new Date(Date.now() - 28 * 864e5))),
     ]);
     setComps(c.data ?? []); setEnvios(e.data ?? []); setLancs(l.data ?? []); setAudit(a.data ?? []); setChecks(k.data ?? []);
+    setEstadoChecks(k.error ? "erro" : "ok");
   };
   useEffect(() => { load(); }, []);
 
@@ -215,7 +217,7 @@ export default function MetasPainel() {
       {b.isGovernanca && <FilaAguardandoCard />}
       {b.isGovernanca && <ResumoExtras mes={comp} cadeiras={cadeiras} />}
       {b.isGovernanca && <AvisosCiclo />}
-      {(b.isGovernanca || b.cadeiras.some(c=>c.nome==='CEO'&&c.id===b.minhaCadeira)) && <DesviosKpiPauta indicadores={b.indicadores} cadeiras={b.cadeiras}/>}
+      {(b.isGovernanca || b.cadeiras.some(c=>c.nome==='CEO'&&c.id===b.minhaCadeira)) && <DesviosKpiPauta indicadores={b.indicadores} cadeiras={cadeiras} ciclo={ciclo} checks={checks} estadoChecks={estadoChecks} historicoCadeiras={b.cadeiras} />}
       <Card className="p-4">
         <h2 className="font-semibold mb-3"><TituloComAjuda id="metas.painel.avisos">Avisos de mudanças em dados já enviados</TituloComAjuda></h2>
         {avisos.length === 0 && reaberturas.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma alteração após envio nesta competência.</p>}
