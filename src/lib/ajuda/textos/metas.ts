@@ -349,10 +349,10 @@ export const AJUDA_METAS: Record<string, TextoAjuda> = {
     termos: ["ciclo-semanal", "governanca"],
   },
   "metas.painel.pauta-desvios": {
-    titulo: "Pauta de desvios críticos",
-    oQueE: "Lista dos indicadores que viraram desvio crítico, para a Governança e o comitê tratarem.",
+    titulo: "Pauta semanal",
+    oQueE: "Reúne os textos de apoio dos check-ins enviados no ciclo atual e os desvios críticos ainda ativos. O histórico de desvios encerrados fica separado.",
     comoLer: "\"Cobrança mensal\" significa que o indicador está sendo cobrado todo mês por causa do desvio. \"Frequência original retomada\" significa que voltou à cadência normal.",
-    deOndeVem: "Registrado quando o desvio crítico é enviado no checkout; volta ao normal depois de 2 leituras normais, em períodos diferentes.",
+    deOndeVem: "O apoio vem do check-in semanal, independentemente do mês selecionado. O desvio é registrado no checkout e o indicador volta ao normal depois de 2 leituras normais, em períodos diferentes.",
     termos: ["desvio-critico", "cadencia"],
   },
   "metas.painel.avisos": {

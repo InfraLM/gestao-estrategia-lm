@@ -1,3 +1,5 @@
+import { useOkrsSemestre } from "@/hooks/useOkrsSemestre";
+import { titulosSemestre } from "../lib/titulosSemestre";
 // Painel de resultados da árvore de KPIs (cr06 / c04): NSM → árvore de KPIs do BSC → OKRs → KRs, e a cesta de metas por
 // cadeira, com filtro por ano (d32, áudio da Naira de 14/12/2026; 2027 em Painel2027).
 // Só leitura, mesmo cálculo da Matriz de apontamentos (lib/painelResultados). Visível só para Naira, Ian e Áurea (podeVerPainel).
@@ -52,6 +54,8 @@ const corCelula = (x: Celula | undefined) =>
 
 export default function PainelResultados() {
   const b = useMetasBase();
+  const semestre = useOkrsSemestre();
+  const titulos = useMemo(() => titulosSemestre(semestre), [semestre]);
   const { regras } = useRegrasFarol();
   const [sp, setSp] = useSearchParams();
   const ano = anoInicial(ANOS_PAINEL, sp.get("ano")) ?? "2026";
@@ -70,9 +74,15 @@ export default function PainelResultados() {
     }).catch(() => setErro(true));
   }, []);
 
-  const linhas = useMemo(() => !fontes ? [] : montarPainel(b.indicadores as unknown as IndPainel[], {
+  const calculadas = useMemo(() => !fontes ? [] : montarPainel(b.indicadores as unknown as IndPainel[], {
     lancs: fontes.lancs, metas: fontes.metas, checkouts: fontes.cks, arvore: fontes.arv, farolPct: (id) => pctDoIndicador(regras, id),
   }), [b.indicadores, fontes, regras]);
+
+  const linhas = useMemo(() => calculadas.map(l => {
+    if (l.bloco !== "okr" && l.bloco !== "nsm") return l;
+    const nome = titulos.resultados.get(l.i.codigo);
+    return nome ? { ...l, i: { ...l.i, nome } } : l;
+  }), [calculadas, titulos]);
 
   if (b.loading || (!fontes && !erro)) return <p className="text-sm text-muted-foreground">Carregando…</p>;
   if (erro) return <p className="text-sm text-destructive">Não foi possível carregar os lançamentos. Recarregue a página.</p>;
@@ -95,7 +105,7 @@ export default function PainelResultados() {
             <h2 className="font-semibold inline-flex items-center gap-1.5">Painel de resultados · {ano === "2026" ? "2º semestre de 2026" : ano} <Explicacao id="estrategia.painel.visao-geral" /></h2>
             <p className="text-xs text-muted-foreground">
               {ano === "2026" ? <>
-                NSM, árvore de KPIs do BSC nas 4 perspectivas, OKRs com os KRs e a cesta de metas de cada cadeira. Mesmo cálculo da Matriz de apontamentos
+                NSM, árvore de KPIs do BSC nas 4 perspectivas, OKRs 2026/2 com os KRs e a cesta de metas de cada cadeira. Mesmo cálculo da Matriz de apontamentos
                 (lançamento do mês; sem lançamento, o último checkout enviado).{ultimoComDado ? ` Último mês com número: ${mesCurto(ultimoComDado)}.` : ""}
               </> : "NSM, objetivos estratégicos, árvore de KPIs do BSC e as diretrizes do ano."}
             </p>
@@ -123,8 +133,8 @@ export default function PainelResultados() {
 
       {ano !== "2026" ? <Painel2027 nsm={nsm} bsc={bsc} /> : <>
       <ArvoreVisual
-        nsm={nsm} bsc={bsc} tituloOkrs="OKRs do 2º semestre · prioridades de 2026"
-        okrs={[...okrs.map((o) => ({ id: o.id, titulo: o.nome, linhas: linhas.filter((l) => l.bloco === "okr" && l.i.okr_id === o.id) })),
+        nsm={nsm} bsc={bsc} tituloOkrs="OKRs 2026/2"
+        okrs={[...okrs.map((o) => ({ id: o.id, titulo: titulos.objetivos.get(o.codigo) ?? o.nome, linhas: linhas.filter((l) => l.bloco === "okr" && l.i.okr_id === o.id) })),
           ...(okrSemGrupo.length ? [{ id: "sem-okr", titulo: "KRs sem OKR", linhas: okrSemGrupo }] : [])]} />
 
       <section className="space-y-3 pt-4">

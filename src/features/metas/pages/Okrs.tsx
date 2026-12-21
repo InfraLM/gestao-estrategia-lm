@@ -1,3 +1,4 @@
+import { useOkrsSemestre } from "@/hooks/useOkrsSemestre";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Explicacao } from "@/components/ajuda/Explicacao";
 import { Badge } from "@/components/ui/badge";
@@ -9,8 +10,6 @@ import data from "@/features/metas/data/okrs20262.json";
 import bsc from "@/data/bscRev02.json";
 import { OKRS } from "@/data/okrs";
 import BaseSubmissaoIA from "@/components/BaseSubmissaoIA";
-import { useBaseOverrides } from "@/hooks/useBaseOverrides";
-import { useConteudo } from "@/hooks/useConteudo";
 import { EditarConteudo } from "@/components/EditarConteudo";
 
 const nomeObj = (c: string) => (bsc as { codigo: string; nome: string }[]).find((o) => o.codigo === c)?.nome ?? c;
@@ -31,11 +30,9 @@ function ObjBadges({ cods, destaque = [] as string[] }: { cods: string[]; destaq
 }
 
 export default function Okrs() {
+  const okrs = useOkrsSemestre();
   const hist = OKRS.find((s) => s.id === "2026-1");
-  const { aplicar } = useBaseOverrides("okrs");
   const [sem, setSem] = useState("todos");
-  const { data: okrsBase } = useConteudo<any[]>("okrs.2026-2", data.okrs as any[]);
-  const okrs = okrsBase.map((o) => ({ ...o, krs: o.krs.map((k: any) => aplicar("kr", k.codigo, k)) }));
   return (
     <TooltipProvider>
       <div className="space-y-4">
