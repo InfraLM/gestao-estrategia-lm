@@ -7914,6 +7914,10 @@ export type Database = {
         Args: { _acao: string; _centro: string; _projeto: string }
         Returns: undefined
       }
+      orc_configurar_cron: {
+        Args: { _token: string; _url: string }
+        Returns: undefined
+      }
       orc_fpa_importar: { Args: { _linhas: Json }; Returns: number }
       orc_importar: {
         Args: { _arquivo: string; _itens: Json; _modo?: string }

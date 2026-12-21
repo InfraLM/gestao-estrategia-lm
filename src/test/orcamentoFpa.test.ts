@@ -64,3 +64,19 @@ describe("API do orçamento do FP&A: conversão do resumo", () => {
     expect(anoAtual(new Date("2027-01-01T04:00:00Z"))).toBe(2027);
   });
 });
+
+import { cronAutorizado, AGENDA_DIARIA } from "../../supabase/functions/orcamento-sync/agendada";
+describe("Sincronização agendada do orçamento: cabeçalho x-cron-token", () => {
+  const segredo = "s".repeat(64);
+  it("só o valor igual ao segredo autoriza", () => {
+    expect(cronAutorizado(segredo, segredo)).toBe(true);
+    expect(cronAutorizado("x".repeat(64), segredo)).toBe(false);
+    expect(cronAutorizado(segredo.slice(1), segredo)).toBe(false);
+  });
+  it("cabeçalho ou segredo ausente/vazio nunca autoriza", () => {
+    expect(cronAutorizado(null, segredo)).toBe(false);
+    expect(cronAutorizado("", "")).toBe(false);
+    expect(cronAutorizado(segredo, undefined)).toBe(false);
+  });
+  it("agenda diária é 09:00 UTC (6h de São Paulo)", () => expect(AGENDA_DIARIA).toBe("0 9 * * *"));
+});
