@@ -7,12 +7,10 @@ import { desvioBudget } from "@/features/estrategia/lib/execucaoObjetivo";
  * e cada linha de projeto mostra escopo, custo e cronograma; o custo é o budget previsto x realizado
  * do relatório financeiro.
  *
- * Nasce só para super_admin (Naira e Arthur) até o ok dela; "?visual=atual" mostra a tela de hoje para
- * comparar. Para virar padrão de todos, basta esta função devolver true.
+ * O acesso continua sob o módulo PMO. A URL antiga fica disponível para comparação.
  */
-export function usaFarolUnico(roles: string[], busca: string): boolean {
-  if (new URLSearchParams(busca).get("visual") === "atual") return false;
-  return roles.includes("super_admin");
+export function usaFarolUnico(busca: string): boolean {
+  return new URLSearchParams(busca).get("visual") !== "atual";
 }
 
 export type SituacaoCusto = "sem-budget" | "sem-realizado" | "dentro" | "estouro";

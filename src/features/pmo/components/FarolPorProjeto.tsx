@@ -40,7 +40,7 @@ function useCadeirasEGovernanca() {
 }
 
 /** Budget previsto e realizado do relatório financeiro. Só carrega para quem lê o orçamento (orc_pode_ler). */
-function useCustoProjetos(ativo: boolean) {
+export function useCustoProjetos(ativo: boolean) {
   const { user } = useAuth();
   return useQuery({
     queryKey: ["farol-custo-projetos", user?.id ?? null],
@@ -48,22 +48,23 @@ function useCustoProjetos(ativo: boolean) {
     staleTime: 60_000,
     queryFn: async () => {
       const perm = await db.rpc("orc_pode_ler");
+      if (perm.error) throw perm.error;
       if (!perm.data) return { pode: false, budgets: [], centros: [], espelho: [] };
       const [b, c, e] = await Promise.all([
         db.from("orc_projeto_budget").select("projeto_id,budget_liberado"),
         db.from("orc_projeto_centros").select("projeto_id,centro_custo,status").neq("status", "removido"),
         db.from("orc_realizado_espelho").select("centro_custo,competencia,realizado"),
       ]);
+      if (b.error || c.error || e.error) throw b.error || c.error || e.error;
       return { pode: true, budgets: b.data ?? [], centros: c.data ?? [], espelho: e.data ?? [] };
     },
   });
 }
 
-function CelulaCusto({ c }: { c: CustoProjeto }) {
-  if (c.situacao === "sem-budget") return <span className="text-xs text-muted-foreground">Sem budget cadastrado</span>;
+export function CelulaCusto({ c }: { c: CustoProjeto }) {
   return (
     <div className="text-xs space-y-0.5">
-      <p><span className="text-muted-foreground">Previsto</span> {dinheiro(c.previsto)}</p>
+      <p><span className="text-muted-foreground">Previsto</span> {c.previsto == null ? "sem orçamento cadastrado" : dinheiro(c.previsto)}</p>
       <p><span className="text-muted-foreground">Realizado</span> {c.realizado == null ? "sem realizado" : dinheiro(c.realizado)}{c.pct != null && ` · ${c.pct.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`}</p>
       {c.situacao === "estouro" && c.desvioPct != null && <p className="text-destructive font-medium">Acima do budget em {c.desvioPct.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</p>}
       {c.ate && <p className="text-muted-foreground">Até {c.ate}</p>}
@@ -105,6 +106,7 @@ export function FarolPorProjeto({ saudePorCodigo, comCusto = false }: { saudePor
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
+        {comCusto && custo.isError && <p role="alert" className="w-full text-sm text-destructive">Não foi possível consultar o orçamento.</p>}
         <Input className="max-w-xs" placeholder="Buscar projeto" value={busca} onChange={(e) => setBusca(e.target.value)} />
         <Select value={cad} onValueChange={setCad}><SelectTrigger className="w-56" aria-label="Filtrar por cadeira"><SelectValue /></SelectTrigger>
           <SelectContent><SelectItem value="todas">Todas as cadeiras</SelectItem><SelectItem value="sem">Sem responsável</SelectItem>{cadeiras.map((c) => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}</SelectContent></Select>

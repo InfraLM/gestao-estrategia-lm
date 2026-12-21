@@ -2,15 +2,10 @@ import { describe, expect, it } from "vitest";
 import { custoDoProjeto, usaFarolUnico } from "@/features/pmo/lib/farolUnico";
 
 describe("usaFarolUnico (d36: farol consolidado no Status Report)", () => {
-  it("liga só para super_admin", () => {
-    expect(usaFarolUnico(["super_admin"], "")).toBe(true);
-    expect(usaFarolUnico(["admin"], "")).toBe(false);
-    expect(usaFarolUnico([], "")).toBe(false);
-  });
-
-  it("?visual=atual mostra a tela de hoje, até para super_admin", () => {
-    expect(usaFarolUnico(["super_admin"], "?visual=atual")).toBe(false);
-    expect(usaFarolUnico(["super_admin"], "?aba=x")).toBe(true);
+  it("é padrão no PMO, inclusive com outros filtros", () => {
+    expect(usaFarolUnico("")).toBe(true);
+    expect(usaFarolUnico("?aba=x")).toBe(true);
+    expect(usaFarolUnico("?visual=atual")).toBe(false);
   });
 });
 
