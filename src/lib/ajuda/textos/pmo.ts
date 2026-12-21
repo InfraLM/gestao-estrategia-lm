@@ -411,7 +411,7 @@ export const AJUDA_PMO: Record<string, TextoAjuda> = {
     titulo: "Farol por projeto",
     oQueE: "O farol de cada projeto num lugar só: saúde (On-Track, Alerta, Off-Track), luzes de escopo, custo e cronograma do último apontamento mensal, budget previsto x realizado e decisão sobre desvios.",
     comoLer: "Filtre por cadeira, \"Com desvio\" ou \"Decisão pendente\". Amarelo ou vermelho em escopo, custo ou cronograma pede decisão da Governança ou do CEO (botão \"Registrar decisão\").",
-    deOndeVem: "Saúde: campo do projeto. Luzes: último status report mensal do diretor. Custo: budget liberado e relatório financeiro. Pedido da Naira (14/12): consolidar aqui a antiga página Farol de Status Report; em prévia só para super_admin.",
+    deOndeVem: "Saúde: campo do projeto. Luzes: último status report mensal do diretor. Custo: budget liberado e relatório financeiro. Pedido da Naira (14/12): consolidar aqui a antiga página Farol de Status Report. Valores financeiros exigem acesso ao orçamento.",
     termos: ["status-report", "farol-do-projeto", "governanca"],
   },
 
@@ -746,7 +746,7 @@ export const PAGINAS_PMO: Record<string, PaginaAjuda> = {
       "Abra o projeto, preencha os campos e as luzes de Escopo, Cronograma, Custo e Riscos.",
       "Clique em \"Salvar Atualização\": cada clique cria um novo registro no histórico, sem apagar os anteriores.",
       "\"Adicionar Parecer\" abre uma janela para registrar um parecer; \"Gerar PDF\" ainda não gera arquivo (mostra só um aviso).",
-      "Em prévia (só super_admin, até o ok da Naira): abaixo do semáforo aparece o \"Farol por projeto\", com escopo, custo e cronograma de cada projeto, o custo como budget previsto x realizado do relatório financeiro e o \"Registrar decisão\". Ele substitui a página separada Farol de Status Report; \"?visual=atual\" mostra a tela de antes.",
+      "Abaixo do semáforo aparece o \"Farol por projeto\", com escopo, custo e cronograma de cada projeto, o custo como budget previsto x realizado do relatório financeiro e o \"Registrar decisão\". Ele substitui a página separada Farol de Status Report; \"?visual=atual\" mostra a tela de antes.",
     ],
     quemVe: "Quem acompanha ou atualiza os projetos ativos.",
     termos: ["status-report", "farol-do-projeto", "plano-de-acao", "melhoria-estrategica"],

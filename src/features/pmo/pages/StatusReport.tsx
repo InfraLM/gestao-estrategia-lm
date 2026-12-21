@@ -18,7 +18,6 @@ import { faroisParaEdicao, type FarolDimensao, type CorFarol } from "@/features/
 import { exclusiveAction } from "@/lib/exclusiveAction";
 import { useRefetchOnFocus } from "@/hooks/useRefetchOnFocus";
 import { Explicacao, TituloComAjuda } from "@/components/ajuda/Explicacao";
-import { useModuleAccess } from "@/hooks/useModuleAccess";
 import { FarolPorProjeto } from "@/features/pmo/components/FarolPorProjeto";
 import { usaFarolUnico } from "@/features/pmo/lib/farolUnico";
 
@@ -61,10 +60,9 @@ export default function StatusReport() {
   const [saveError, setSaveError] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<string | null>(null);
   const [loadingSR, setLoadingSR] = useState(true);
-  const access = useModuleAccess();
   const loc = useLocation();
-  // d36 (Naira, 14/12): farol único no Status Report; hoje só super_admin, "?visual=atual" mostra a tela de antes.
-  const farolUnico = usaFarolUnico(access.roles, loc.search);
+  // d36 (Naira, 14/12): farol único no Status Report; padrão no PMO, "?visual=atual" mostra a tela de antes.
+  const farolUnico = usaFarolUnico(loc.search);
   const saudePorCodigo = useMemo(() => Object.fromEntries(projetos.map(p => [p.id, p.saude])), [projetos]);
   useEffect(() => {
     if (farolUnico && loc.hash === "#farol") document.getElementById("farol")?.scrollIntoView({ block: "start" });
@@ -233,7 +231,6 @@ export default function StatusReport() {
         <section id="farol" aria-labelledby="farol-titulo" className="space-y-3 scroll-mt-4">
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
             <h3 id="farol-titulo" className="font-semibold"><TituloComAjuda id="pmo.status-report.farol-por-projeto">Farol por projeto · Escopo, custo e cronograma</TituloComAjuda></h3>
-            <Badge variant="outline" className="text-[11px] font-normal">Prévia: só super_admin vê; a página Farol de Status Report continua para os demais</Badge>
           </div>
           <FarolPorProjeto saudePorCodigo={saudePorCodigo} comCusto />
         </section>

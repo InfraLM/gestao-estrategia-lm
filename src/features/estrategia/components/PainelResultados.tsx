@@ -1,5 +1,5 @@
 import { useOkrsSemestre } from "@/hooks/useOkrsSemestre";
-import { titulosSemestre } from "../lib/titulosSemestre";
+import { organizarOkrs } from "../lib/okrPainel";
 // Painel de resultados da árvore de KPIs (cr06 / c04): NSM → árvore de KPIs do BSC → OKRs → KRs, e a cesta de metas por
 // cadeira, com filtro por ano (d32, áudio da Naira de 14/12/2026; 2027 em Painel2027).
 // Só leitura, mesmo cálculo da Matriz de apontamentos (lib/painelResultados). Visível só para Naira, Ian e Áurea (podeVerPainel).
@@ -55,7 +55,6 @@ const corCelula = (x: Celula | undefined) =>
 export default function PainelResultados() {
   const b = useMetasBase();
   const semestre = useOkrsSemestre();
-  const titulos = useMemo(() => titulosSemestre(semestre), [semestre]);
   const { regras } = useRegrasFarol();
   const [sp, setSp] = useSearchParams();
   const ano = anoInicial(ANOS_PAINEL, sp.get("ano")) ?? "2026";
@@ -78,22 +77,25 @@ export default function PainelResultados() {
     lancs: fontes.lancs, metas: fontes.metas, checkouts: fontes.cks, arvore: fontes.arv, farolPct: (id) => pctDoIndicador(regras, id),
   }), [b.indicadores, fontes, regras]);
 
-  const linhas = useMemo(() => calculadas.map(l => {
-    if (l.bloco !== "okr" && l.bloco !== "nsm") return l;
-    const nome = titulos.resultados.get(l.i.codigo);
-    return nome ? { ...l, i: { ...l.i, nome } } : l;
-  }), [calculadas, titulos]);
+  const { linhas, grupos, dados, pendencias, avulsas } = useMemo(
+    () => organizarOkrs(semestre, calculadas), [semestre, calculadas],
+  );
 
   if (b.loading || (!fontes && !erro)) return <p className="text-sm text-muted-foreground">Carregando…</p>;
   if (erro) return <p className="text-sm text-destructive">Não foi possível carregar os lançamentos. Recarregue a página.</p>;
 
   const cadeira = (id: string | null) => b.cadeiras.find((c) => c.id === id);
-  const dono = (l: LinhaPainel) => { const c = cadeira(l.i.cadeira_id); return c ? `${c.nome}${c.diretor_nome ? ` · ${c.diretor_nome}` : ""}` : "—"; };
+  const dono = (l: LinhaPainel) => {
+    const kr = dados.get(l.i.id);
+    if (kr) return [
+      kr.responsavel || cadeira(l.i.cadeira_id)?.nome, kr.tipo,
+      kr.peso != null ? "Peso " + fmtNum(kr.peso * 100) + "%" : null,
+      kr.meta && "Meta cadastrada: " + kr.meta, kr.objetivos?.join(", "), kr.obs,
+    ].filter(Boolean).join(" · ") || "—";
+    const c = cadeira(l.i.cadeira_id); return c ? `${c.nome}${c.diretor_nome ? ` · ${c.diretor_nome}` : ""}` : "—"; };
   const blocos: Bloco[] = ["nsm", "bsc", "okr", "cesta"];
   const bsc = arvoreBsc(linhas, b.objetivos);
   const nsm = linhas.find((l) => l.bloco === "nsm");
-  const okrs = b.okrs.filter((o) => linhas.some((l) => l.bloco === "okr" && l.i.okr_id === o.id));
-  const okrSemGrupo = linhas.filter((l) => l.bloco === "okr" && !okrs.some((o) => o.id === l.i.okr_id));
   const cadeirasCesta = b.cadeiras.filter((c) => linhas.some((l) => l.bloco === "cesta" && l.i.cadeira_id === c.id));
   const ultimoComDado = linhas.map((l) => l.ultimoMes).filter(Boolean).sort().pop() as string | undefined;
 
@@ -105,7 +107,7 @@ export default function PainelResultados() {
             <h2 className="font-semibold inline-flex items-center gap-1.5">Painel de resultados · {ano === "2026" ? "2º semestre de 2026" : ano} <Explicacao id="estrategia.painel.visao-geral" /></h2>
             <p className="text-xs text-muted-foreground">
               {ano === "2026" ? <>
-                NSM, árvore de KPIs do BSC nas 4 perspectivas, OKRs 2026/2 com os KRs e a cesta de metas de cada cadeira. Mesmo cálculo da Matriz de apontamentos
+                NSM, árvore de KPIs do BSC nas 4 perspectivas, OKRs 2026/2 com os KRs e a cesta de metas de cada cadeira. A meta cadastrada vem de OKRs do Semestre. O farol usa a meta de apuração da Matriz de apontamentos
                 (lançamento do mês; sem lançamento, o último checkout enviado).{ultimoComDado ? ` Último mês com número: ${mesCurto(ultimoComDado)}.` : ""}
               </> : "NSM, objetivos estratégicos, árvore de KPIs do BSC e as diretrizes do ano."}
             </p>
@@ -134,8 +136,15 @@ export default function PainelResultados() {
       {ano !== "2026" ? <Painel2027 nsm={nsm} bsc={bsc} /> : <>
       <ArvoreVisual
         nsm={nsm} bsc={bsc} tituloOkrs="OKRs 2026/2"
-        okrs={[...okrs.map((o) => ({ id: o.id, titulo: titulos.objetivos.get(o.codigo) ?? o.nome, linhas: linhas.filter((l) => l.bloco === "okr" && l.i.okr_id === o.id) })),
-          ...(okrSemGrupo.length ? [{ id: "sem-okr", titulo: "KRs sem OKR", linhas: okrSemGrupo }] : [])]} />
+        okrs={grupos} />
+      {(pendencias.length > 0 || avulsas.length > 0) && (
+        <details className="rounded-lg border p-3 text-sm">
+          <summary className="cursor-pointer font-medium">Conferir vínculos do semestre ({pendencias.length + avulsas.length})</summary>
+          <p className="my-2 text-muted-foreground">Itens sem vínculo único ficam fora dos totais de OKRs. Confira os códigos no cadastro do semestre e na rotina.</p>
+          <ul className="list-disc pl-5">{pendencias.map((texto, i) => <li key={i}>{texto}</li>)}</ul>
+          <Grupo titulo="Indicadores da rotina sem vínculo único" linhas={avulsas} dono={dono} />
+        </details>
+      )}
 
       <section className="space-y-3 pt-4">
         <div>
@@ -149,8 +158,7 @@ export default function PainelResultados() {
         <h3 className="font-semibold inline-flex items-center gap-1.5">Mês a mês <Explicacao id="estrategia.painel.mes-a-mes" /></h3>
         <Grupo titulo="North Star Metric (NSM)" linhas={linhas.filter((l) => l.bloco === "nsm")} dono={dono} />
         {bsc.map((p) => <Grupo key={p.chave} id={`pr-persp-${p.chave}`} titulo={`Árvore de KPIs: ${p.nome}`} linhas={p.objetivos.flatMap((o) => [...o.estrategicos, ...o.taticos])} dono={dono} />)}
-        {okrs.map((o) => <Grupo key={o.id} titulo={o.nome} linhas={linhas.filter((l) => l.bloco === "okr" && l.i.okr_id === o.id)} dono={dono} />)}
-        {okrSemGrupo.length > 0 && <Grupo titulo="KRs sem OKR" linhas={okrSemGrupo} dono={dono} />}
+        {grupos.map(o => <Grupo key={o.id} titulo={o.titulo} linhas={o.linhas} dono={dono} />)}
         {cadeirasCesta.map((c) => <Grupo key={c.id} id={`pr-cad-${c.id}`} titulo={`Cesta: ${c.nome}${c.diretor_nome ? ` (${c.diretor_nome})` : ""}`} linhas={linhas.filter((l) => l.bloco === "cesta" && l.i.cadeira_id === c.id)} dono={dono} comPeso />)}
       </section>
 
@@ -182,7 +190,7 @@ function Grupo({ id, titulo, linhas, dono, comPeso }: { id?: string; titulo: str
               <span className="tabular-nums">{textoCelula(l.atual, l.i.unidade)}{l.ultimoMes ? ` até ${mesCurto(l.ultimoMes)}` : ""}</span>
               {l.atual?.ating != null && <span className="text-muted-foreground">· {pct(l.atual.ating)}</span>}
             </div>
-            <div className="text-xs text-muted-foreground">Meta do semestre: {l.i.meta_texto || comUnidade(l.i.meta_semestre, l.i.unidade)}</div>
+            <div className="text-xs text-muted-foreground">Meta de apuração: {l.i.meta_texto || comUnidade(l.i.meta_semestre, l.i.unidade)}</div>
             <div className="grid grid-cols-6 gap-1">
               {MESES_PAINEL.map((m) => (
                 <div key={m} className={cn("rounded px-0.5 py-1 text-center text-[10px] leading-tight", corCelula(l.porMes[m]))} title={dica(l.porMes[m])}>
@@ -201,7 +209,7 @@ function Grupo({ id, titulo, linhas, dono, comPeso }: { id?: string; titulo: str
             <th className="text-left p-2 min-w-[260px]">Indicador e dono</th>
             {MESES_PAINEL.map((m) => <th key={m} className="p-2 text-center min-w-[72px]">{mesCurto(m)}</th>)}
             <th className="text-left p-2 min-w-[150px]"><span className="inline-flex items-center gap-1">Apurado <Explicacao id="estrategia.painel.apurado" /></span></th>
-            <th className="text-left p-2 min-w-[120px]">Meta do semestre</th>
+            <th className="text-left p-2 min-w-[120px]">Meta de apuração</th>
             <th className="text-left p-2 min-w-[120px]"><span className="inline-flex items-center gap-1">Situação <Explicacao id="estrategia.painel.situacao" /></span></th>
           </tr></thead>
           <tbody>{linhas.map((l) => (

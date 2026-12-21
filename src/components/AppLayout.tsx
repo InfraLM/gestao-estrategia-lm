@@ -190,8 +190,8 @@ export default function AppLayout() {
   const visibleGroups = [...navGroups, ...(isAdmin ? [integracoesGroup] : [])].map(group => ({ ...group, children: group.children.filter(child => {
     if (access.acessoPendente) return false;
     if (child.to === "/governanca/pedidos") return pedidosDecisao.ehGov;
-    // d36: com o farol único (hoje só super_admin), o farol fica dentro do Status Report.
-    if (child.to === "/pmo/farol" && usaFarolUnico(access.roles, loc.search)) return false;
+    // d36: com o farol único (padrão no PMO), o farol fica dentro do Status Report.
+    if (child.to === "/pmo/farol" && usaFarolUnico(loc.search)) return false;
     if (access.liderRestrito) return child.to === "/quick-wins";
     const module = moduleForPath(child.to);
     return !module || access.canAccessPath(module, child.to);

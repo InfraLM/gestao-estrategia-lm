@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import AbasPagina, { type Aba } from "@/components/AbasPagina";
 import { Button } from "@/components/ui/button";
 import Portfolio from "@/features/pmo/pages/Portfolio";
 import { CadastroIniciativas } from "@/features/metas/pages/Hubs";
+import OrcamentoPorProjeto from "../components/OrcamentoPorProjeto";
 import OrcadoRealizado from "@/features/estrategia/components/OrcadoRealizado";
 import { useGovOuCeo } from "@/hooks/useGovOuCeo";
 
@@ -18,7 +20,7 @@ export default function PortfolioAbas() {
     { id: "iniciativas", label: "Iniciativas e melhorias", conteudo: <CadastroIniciativas /> },
   ];
   // Mesma regra de antes no Impacto: orçado x realizado só para a Governança e o CEO.
-  if (govOuCeo.data === true) abas.push({ id: "orcado-realizado", label: "Orçado x realizado", conteudo: <OrcadoRealizado /> });
+  if (govOuCeo.data === true) abas.push({ id: "orcado-realizado", label: "Orçado x realizado", conteudo: <OrcamentoPortfolio /> });
   return (
     <>
       {govOuCeo.isError && govOuCeo.data === undefined && (
@@ -31,4 +33,15 @@ export default function PortfolioAbas() {
       <AbasPagina abas={abas} />
     </>
   );
+}
+
+function OrcamentoPortfolio() {
+  const [projetos, setProjetos] = useState(true);
+  return <div className="space-y-4">
+    <div role="group" aria-label="Detalhar orçamento" className="flex flex-wrap gap-2">
+      <Button aria-pressed={projetos} variant={projetos ? "default" : "outline"} onClick={() => setProjetos(true)}>Por projeto</Button>
+      <Button aria-pressed={!projetos} variant={!projetos ? "default" : "outline"} onClick={() => setProjetos(false)}>Empresa e centros de custo</Button>
+    </div>
+    {projetos ? <OrcamentoPorProjeto /> : <OrcadoRealizado />}
+  </div>;
 }
