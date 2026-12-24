@@ -1,5 +1,6 @@
 import { registrarUsoIa } from "../_shared/limiteIa.ts";
-import { exigirContaLiberada } from "../_shared/autorizacaoIa.ts";
+import { exigirContaLiberada, exigirDonoDoEnvio } from "../_shared/autorizacaoIa.ts";
+import { ENVIO_BACKLOG } from "../_shared/donoDoEnvio.ts";
 // Backlog Estratégico — análise IA de submissões
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
@@ -36,18 +37,19 @@ Deno.serve(async (req) => {
   }
   const negado = await exigirContaLiberada(req, corsHeaders);
   if (negado) return negado;
+  const { submissao_id } = (await req.json().catch(() => null)) ?? {};
+  if (!submissao_id) {
+    return new Response(JSON.stringify({ error: "submissao_id obrigatório" }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+  const alheio = await exigirDonoDoEnvio(req, corsHeaders, ENVIO_BACKLOG, submissao_id);
+  if (alheio) return alheio;
   const limite = await registrarUsoIa(req, "backlog-analisar", corsHeaders);
   if (limite) return limite;
 
   try {
-    const { submissao_id } = await req.json();
-    if (!submissao_id) {
-      return new Response(JSON.stringify({ error: "submissao_id obrigatório" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
 
     // Carrega submissão
@@ -227,14 +229,11 @@ Gere de 1 a 6 propostas de atualização do Backlog Estratégico.`;
   } catch (e) {
     console.error("backlog-analisar fatal", e);
     try {
-      const { submissao_id } = await req.clone().json().catch(() => ({}));
-      if (submissao_id) {
-        const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
-        await admin.from("backlog_submissoes").update({
-          status: "erro",
-          erro: e instanceof Error ? e.message : String(e),
-        }).eq("id", submissao_id);
-      }
+      const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
+      await admin.from("backlog_submissoes").update({
+        status: "erro",
+        erro: e instanceof Error ? e.message : String(e),
+      }).eq("id", submissao_id);
     } catch {}
     return new Response(
       JSON.stringify({ error: e instanceof Error ? e.message : "Erro" }),

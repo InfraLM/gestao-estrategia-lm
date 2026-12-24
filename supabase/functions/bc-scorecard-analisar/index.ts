@@ -1,5 +1,6 @@
 import { registrarUsoIa } from "../_shared/limiteIa.ts";
-import { exigirContaLiberada } from "../_shared/autorizacaoIa.ts";
+import { exigirContaLiberada, exigirDonoDoEnvio } from "../_shared/autorizacaoIa.ts";
+import { ENVIO_SCORECARD } from "../_shared/donoDoEnvio.ts";
 // Edge function: analisa um Business Case com base no framework ScoreCard LM
 // e retorna gate (saudavel/condicional/bloqueado) + análise detalhada por dimensão.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
@@ -98,13 +99,18 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   const negado = await exigirContaLiberada(req, corsHeaders);
   if (negado) return negado;
+  const { submissao_id } = (await req.json().catch(() => null)) ?? {};
+  if (!submissao_id) {
+    return new Response(JSON.stringify({ error: "submissao_id requerido" }), {
+      status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+  const alheio = await exigirDonoDoEnvio(req, corsHeaders, ENVIO_SCORECARD, submissao_id);
+  if (alheio) return alheio;
   const limite = await registrarUsoIa(req, "bc-scorecard-analisar", corsHeaders);
   if (limite) return limite;
 
   try {
-    const { submissao_id } = await req.json();
-    if (!submissao_id) throw new Error("submissao_id requerido");
-
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -267,15 +273,12 @@ Retorne JSON:
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     try {
-      const { submissao_id } = await req.clone().json().catch(() => ({}));
-      if (submissao_id) {
-        const supabase = createClient(
-          Deno.env.get("SUPABASE_URL")!,
-          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-        );
-        await supabase.from("bc_scorecard_submissoes")
-          .update({ status: "erro", ai_erro: msg }).eq("id", submissao_id);
-      }
+      const supabase = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      );
+      await supabase.from("bc_scorecard_submissoes")
+        .update({ status: "erro", ai_erro: msg }).eq("id", submissao_id);
     } catch (_) {}
     return new Response(JSON.stringify({ error: msg }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
