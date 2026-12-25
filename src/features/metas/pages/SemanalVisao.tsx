@@ -65,8 +65,8 @@ export default function SemanalVisao() {
           <h1 className="text-2xl font-bold">{periodoSemana(sem)}</h1>
           <p className="text-sm text-muted-foreground">Ciclos enviados {totCiclo}/{cads.length} · prazo {prazoCiclo(sem).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })} · {kpisFora.length} KPI(s) em atenção ou fora do trilho</p>
         </div>
-        <div className="flex items-end gap-2">
-          <div className="w-64 space-y-1"><Label>Ciclo</Label>
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="w-64 max-w-full space-y-1"><Label>Ciclo</Label>
             <Select value={sem} onValueChange={setSem}><SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>{semanas.map((s) => <SelectItem key={s} value={s}>{fmtSem(s)} (checkout {fmtSem(semanaCheckout(s))})</SelectItem>)}</SelectContent></Select>
           </div>

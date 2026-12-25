@@ -479,7 +479,7 @@ export default function MelhoriaContinua() {
       </div>
 
       <Tabs defaultValue="acoes">
-        <TabsList>
+        <TabsList className="h-auto flex-wrap justify-start">
           <TabsTrigger value="acoes" className="gap-1.5"><ListChecks className="h-3.5 w-3.5" /> Ações de Melhoria</TabsTrigger>
           <TabsTrigger value="riscos" className="gap-1.5"><AlertTriangle className="h-3.5 w-3.5" /> Riscos & Mitigação por Processo</TabsTrigger>
         </TabsList>

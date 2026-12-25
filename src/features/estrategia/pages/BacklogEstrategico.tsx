@@ -385,9 +385,9 @@ export default function BacklogEstrategico() {
       {/* Header */}
       <Card className="bg-gradient-to-br from-primary/5 via-info/5 to-success/5 border-primary/20">
         <CardHeader>
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-primary/10 grid place-items-center">
+              <div className="h-10 w-10 shrink-0 rounded-lg bg-primary/10 grid place-items-center">
                 <ListChecks className="h-5 w-5 text-primary" />
               </div>
               <div>
@@ -397,7 +397,7 @@ export default function BacklogEstrategico() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -420,7 +420,7 @@ export default function BacklogEstrategico() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-4 gap-3">
             {resumoTipos.map(({ tipo, descricao }) => {
               const Icon = tipoMeta[tipo].icon;
               return (

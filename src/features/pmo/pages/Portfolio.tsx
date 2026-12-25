@@ -224,7 +224,7 @@ export default function Portfolio() {
             {filterPeriodo.length > 0 && <span className="ml-2">· ranqueado por ICE em {filterPeriodo.join(", ")}</span>}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5 rounded-md border border-border bg-background px-2 h-9">
             <Layers className="h-3.5 w-3.5 text-muted-foreground" />
             <span className="text-xs text-muted-foreground">Agrupar:</span>

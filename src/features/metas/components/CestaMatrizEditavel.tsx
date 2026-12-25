@@ -90,7 +90,7 @@ export default function CestaMatrizEditavel({ extras }: { extras: (diretor: stri
         const prefixo = itens[0]?.codigo.split(".")[1] ?? "x";
         return (
           <Card key={c.id}>
-            <CardHeader className="pb-2 flex-row items-center justify-between space-y-0 gap-2">
+            <CardHeader className="pb-2 flex-row flex-wrap items-center justify-between space-y-0 gap-2">
               <CardTitle className="text-sm flex items-center gap-2"><Users className="h-4 w-4 text-primary" />{c.diretor_nome ?? "—"} <span className="text-muted-foreground font-normal">· {c.nome}</span><Explicacao id="metas.cesta.diretor" /></CardTitle>
               <div className="flex items-center gap-2">
                 <Badge variant={Math.round(soma) === 100 ? "outline" : "destructive"} className="text-[10px]">pesos somam {Math.round(soma * 10) / 10}%</Badge>
