@@ -53,7 +53,7 @@ export default function Gestao() {
             <span className="text-xs">Iniciativas de Melhoria Contínua estão em <Link to="/melhorias" className="underline text-primary">Gestão de Melhorias</Link>.</span>
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"

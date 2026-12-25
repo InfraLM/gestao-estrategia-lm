@@ -49,8 +49,8 @@ export default function MinhasPermissoes() {
           <div className="h-12 w-12 rounded-full bg-gradient-primary text-primary-foreground grid place-items-center font-semibold">
             {(user.email || "?").slice(0,2).toUpperCase()}
           </div>
-          <div className="flex-1">
-            <h2 className="text-lg font-semibold">{user.email}</h2>
+          <div className="flex-1 min-w-0">
+            <h2 className="text-lg font-semibold break-words">{user.email}</h2>
             <div className="flex items-center gap-2 mt-1 flex-wrap">
               <Badge variant="default" className="gap-1"><ShieldCheck className="h-3 w-3" />{tipoUsuario}</Badge><Explicacao id="outros.minhas-permissoes.tipo" />
               {p.departamento && <Badge variant="secondary" className="gap-1"><Building2 className="h-3 w-3" />{p.departamento.nome}</Badge>}

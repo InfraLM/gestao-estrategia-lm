@@ -38,13 +38,19 @@ export function useUserPermissions(): UserPermissions {
         supabase.from("user_roles").select("role").eq("user_id", user.id),
         (supabase as any).from("admin_modulos").select("modulo").eq("user_id", user.id),
         (supabase as any).from("profiles").select("departamento_id, departamentos:departamento_id(id, nome)").eq("user_id", user.id).maybeSingle(),
-        (supabase as any).from("projeto_membros").select("projeto_id, papel, projetos:projeto_id(nome)").eq("user_id", user.id),
+        (supabase as any).from("projeto_membros").select("projeto_id, papel").eq("user_id", user.id),
       ]);
+      // projeto_membros não tem ligação (FK) com projetos no banco: o nome vem numa segunda consulta.
+      const membros = (rProj.data as any[]) ?? [];
+      const rNomes = membros.length
+        ? await (supabase as any).from("projetos").select("id, nome").in("id", membros.map((p) => p.projeto_id))
+        : { data: [] };
+      const nomes = new Map<string, string>(((rNomes.data as any[]) ?? []).map((p) => [p.id, p.nome]));
       setRoles(((rRoles.data as any[]) ?? []).map((r) => r.role));
       setModulos(((rMod.data as any[]) ?? []).map((m) => m.modulo));
       const dep = (rProf.data as any)?.departamentos;
       setDepartamento(dep ? { id: dep.id, nome: dep.nome } : null);
-      setProjetos(((rProj.data as any[]) ?? []).map((p) => ({ projeto_id: p.projeto_id, papel: p.papel, nome: p.projetos?.nome })));
+      setProjetos(membros.map((p) => ({ projeto_id: p.projeto_id, papel: p.papel, nome: nomes.get(p.projeto_id) })));
       setLoading(false);
     })();
   }, [user]);

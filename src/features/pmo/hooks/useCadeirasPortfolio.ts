@@ -30,7 +30,7 @@ export function useCadeirasPortfolio() {
       const isGovernanca = !!g.data;
       let aConfirmar = 0;
       if (isGovernanca) {
-        const s = await db.from("projeto_cadeira_sugestoes").select("id", { count: "exact", head: true }).eq("status", "proposto");
+        const s = await db.from("projeto_cadeira_sugestoes").select("projeto_id", { count: "exact", head: true }).eq("status", "proposto");
         aConfirmar = s.count ?? 0;
       }
       // Sem permissão para ler as cadeiras (só e-mail da LM ou módulos de metas, rotina, cesta e OKRs leem), o filtro some.

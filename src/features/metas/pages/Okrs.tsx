@@ -60,8 +60,8 @@ export default function Okrs() {
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm flex items-center gap-2"><Target className="h-4 w-4 text-primary" />{o.titulo}<Explicacao id="metas.okrs.okr" /><Badge variant="outline" className="ml-auto text-[10px]">2026/2 · vigente</Badge></CardTitle>
                   <div className="text-[11px] text-muted-foreground space-y-1 mt-1">
-                    <div className="flex items-center gap-2"><span className="inline-flex items-center gap-1">Primários:<Explicacao id="metas.okrs.objetivos-bsc" /></span><ObjBadges cods={o.primarios} destaque={o.primarios} /></div>
-                    {o.secundarios.length > 0 && <div className="flex items-center gap-2"><span>Secundários:</span><ObjBadges cods={o.secundarios} /></div>}
+                    <div className="flex flex-wrap items-center gap-2"><span className="inline-flex items-center gap-1">Primários:<Explicacao id="metas.okrs.objetivos-bsc" /></span><ObjBadges cods={o.primarios} destaque={o.primarios} /></div>
+                    {o.secundarios.length > 0 && <div className="flex flex-wrap items-center gap-2"><span>Secundários:</span><ObjBadges cods={o.secundarios} /></div>}
                     {o.leitura && <p className="italic">{o.leitura}</p>}
                   </div>
                 </CardHeader>
@@ -70,10 +70,10 @@ export default function Okrs() {
                     const rem = k.status === "REMOVIDO";
                     return (
                     <div key={k.codigo} className={`text-xs p-2 rounded border border-border space-y-1 ${rem ? "opacity-60 border-dashed" : ""}`}>
-                      <div className="flex items-start gap-2">
+                      <div className="flex flex-wrap items-start gap-2">
                         <Badge variant="outline" className="font-mono text-[10px] shrink-0">{k.codigo}</Badge>
                         <Explicacao id="metas.okrs.kr" className="shrink-0" />
-                        <span className={`flex-1 ${rem ? "line-through" : "font-medium"}`}>{k.titulo}</span>
+                        <span className={`flex-1 min-w-[10rem] ${rem ? "line-through" : "font-medium"}`}>{k.titulo}</span>
                         <ObjBadges cods={k.objetivos} />
                         <Badge variant={rem ? "outline" : k.status === "ADICIONADO" ? "default" : "secondary"} className="text-[10px] shrink-0">{k.status}</Badge><Explicacao id="metas.okrs.kr-status" className="shrink-0" />
                         {k.__atualizado && <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/30">atualizado</Badge>}
